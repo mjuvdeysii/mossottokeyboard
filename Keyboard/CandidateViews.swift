@@ -2474,6 +2474,9 @@ final class SettingsPanelView: UIView {
     private let englishSwitch = UISwitch()
     private let fuzzySwitch = UISwitch()
     private let panguSwitch = UISwitch()
+    private let topRowDigitsSwitch = UISwitch()
+    private let doubleSpacePeriodSwitch = UISwitch()
+    private let oneHandedControl = UISegmentedControl(items: ["全宽", "左手", "右手"])
     private let appearance = UISegmentedControl(items: ["自动", "日光", "夜灯"])
     private let styleControl = UISegmentedControl(items: ["Mosto", "简洁"])
     private let lexiconChip = TelemetryChipView()
@@ -2500,11 +2503,11 @@ final class SettingsPanelView: UIView {
         super.init(frame: frame)
         backgroundColor = Theme.touchable
         tintColor = Theme.selection
-        englishSwitch.onTintColor = Theme.selection
-        fuzzySwitch.onTintColor = Theme.selection
-        panguSwitch.onTintColor = Theme.selection
+        for sw in [englishSwitch, fuzzySwitch, panguSwitch, topRowDigitsSwitch, doubleSpacePeriodSwitch] {
+            sw.onTintColor = Theme.selection
+        }
         for i in 0..<numberControl.numberOfSegments { numberControl.setWidth(78, forSegmentAt: i) }
-        for sc in [numberControl, appearance, styleControl] {
+        for sc in [numberControl, appearance, styleControl, oneHandedControl] {
             sc.selectedSegmentTintColor = Theme.selection
             sc.setTitleTextAttributes([.foregroundColor: Theme.selectionText, .font: Theme.font(13, .semibold)], for: .selected)
             sc.setTitleTextAttributes([.foregroundColor: Theme.keyText, .font: Theme.font(13, .medium)], for: .normal)
@@ -2584,7 +2587,7 @@ final class SettingsPanelView: UIView {
         guidePill.addTarget(self, action: #selector(toggleGuide), for: .touchUpInside)
         utilityRow.addSubview(guidePill)
 
-        offlineStatusLabel.text = "纯离线 · 本机运算"
+        offlineStatusLabel.text = "纯离线 · 偏好独立保存于键盘内"
         offlineStatusLabel.font = Theme.font(11.5, .medium)
         offlineStatusLabel.textColor = Theme.secondaryText
         offlineStatusLabel.adjustsFontSizeToFitWidth = true
@@ -2612,6 +2615,12 @@ final class SettingsPanelView: UIView {
             makeControlRow("模糊音", icon: "waveform", control: fuzzySwitch),
             makeControlRow("中英自动留白", icon: "space", control: panguSwitch),
             makeControlRow("123 数字键", icon: "number.square", control: numberControl),
+        ])
+
+        addSection("手感与单手", rows: [
+            makeControlRow("首行上滑数字", icon: "123.rectangle", control: topRowDigitsSwitch),
+            makeControlRow("双击空格句号", icon: "text.cursor", control: doubleSpacePeriodSwitch),
+            makeControlRow("竖屏单手", icon: "hand.point.up.left", control: oneHandedControl),
         ])
 
         addSection("外观", rows: [
@@ -2676,7 +2685,9 @@ final class SettingsPanelView: UIView {
         moreScroll.addSubview(notePill)
 
         numberControl.addTarget(self, action: #selector(numberChanged), for: .valueChanged)
-        for c in [appearance, styleControl] { c.addTarget(self, action: #selector(drawerChanged), for: .valueChanged) }
+        for c in [appearance, styleControl, oneHandedControl] { c.addTarget(self, action: #selector(drawerChanged), for: .valueChanged) }
+        topRowDigitsSwitch.addTarget(self, action: #selector(drawerChanged), for: .valueChanged)
+        doubleSpacePeriodSwitch.addTarget(self, action: #selector(drawerChanged), for: .valueChanged)
         englishSwitch.addTarget(self, action: #selector(drawerChanged), for: .valueChanged)
         fuzzySwitch.addTarget(self, action: #selector(drawerChanged), for: .valueChanged)
         panguSwitch.addTarget(self, action: #selector(drawerChanged), for: .valueChanged)
@@ -3051,6 +3062,9 @@ final class SettingsPanelView: UIView {
         englishSwitch.isOn = s.english
         fuzzySwitch.isOn = s.fuzzyPinyin
         panguSwitch.isOn = s.panguSpacing
+        topRowDigitsSwitch.isOn = s.topRowDigits
+        doubleSpacePeriodSwitch.isOn = s.doubleSpacePeriod
+        oneHandedControl.selectedSegmentIndex = s.oneHandedMode
         appearance.selectedSegmentIndex = s.appearance
         styleControl.selectedSegmentIndex = s.style
         refreshGuidePill()
@@ -3247,6 +3261,11 @@ final class SettingsPanelView: UIView {
         s.english = englishSwitch.isOn
         s.fuzzyPinyin = fuzzySwitch.isOn
         s.panguSpacing = panguSwitch.isOn
+        s.topRowDigits = topRowDigitsSwitch.isOn
+        s.doubleSpacePeriod = doubleSpacePeriodSwitch.isOn
+        if oneHandedControl.selectedSegmentIndex >= 0 {
+            s.oneHandedMode = oneHandedControl.selectedSegmentIndex
+        }
         if appearance.selectedSegmentIndex >= 0 {
             s.appearance = appearance.selectedSegmentIndex
         }
@@ -3471,6 +3490,21 @@ final class KeyboardSettings {
     var panguSpacing: Bool {
         get { d.object(forKey: "panguSpacing") as? Bool ?? false }
         set { d.set(newValue, forKey: "panguSpacing"); notify() }
+    }
+    /// 26 键首行 q–p 上滑/长按直出数字 1–0（默认关闭）.
+    var topRowDigits: Bool {
+        get { d.object(forKey: "topRowDigits") as? Bool ?? false }
+        set { d.set(newValue, forKey: "topRowDigits"); notify() }
+    }
+    /// 竖屏单手模式：0 全宽, 1 左手, 2 右手（默认 0）.
+    var oneHandedMode: Int {
+        get { max(0, min(2, d.object(forKey: "oneHandedMode") as? Int ?? 0)) }
+        set { d.set(max(0, min(2, newValue)), forKey: "oneHandedMode"); notify() }
+    }
+    /// 中英文双击空格智能句号（默认开启）.
+    var doubleSpacePeriod: Bool {
+        get { d.object(forKey: "doubleSpacePeriod") as? Bool ?? true }
+        set { d.set(newValue, forKey: "doubleSpacePeriod"); notify() }
     }
     /// Chinese typed on the 九宫格 pinyin keypad (on) or the full keyboard (off).
     var pinyinGrid: Bool {

@@ -1275,7 +1275,10 @@ final class KeyboardView: UIView {
         let rowH = min(68, rawRowH)
         let baseTop = topReach + max(0, availH - rowH * CGFloat(rows.count))
         let sideInset: CGFloat = bounds.width > 500 ? Metrics.sideInsetLandscape : Metrics.sideInset
-        let contentW = max(1, bounds.width - sideInset * 2)
+        let fullW = max(1, bounds.width - sideInset * 2)
+        let activeOneHanded = bounds.width <= 500 ? oneHandedMode : 0
+        let contentW = activeOneHanded == 0 ? fullW : (fullW * 0.84)
+        let contentOriginX: CGFloat = activeOneHanded == 2 ? (bounds.width - sideInset - contentW) : sideInset
         let unit = contentW / 10
         let gapX = Metrics.gapX
         let gapY = rowH <= 60 ? min(12, max(8, (rowH * 0.20).rounded())) : min(14, max(12, (rowH * 0.22).rounded()))
@@ -1292,7 +1295,7 @@ final class KeyboardView: UIView {
             var x = (10 - total) / 2
             for (j, spec) in row.enumerated() {
                 let w = spec.width == 0 ? flexW : spec.width
-                let originX = sideInset + x * unit
+                let originX = contentOriginX + x * unit
                 let y = baseTop + CGFloat(r) * rowH
                 let x0 = snap(originX + gapX / 2)
                 let x1 = snap(originX + w * unit - gapX / 2)
@@ -1302,8 +1305,8 @@ final class KeyboardView: UIView {
                 keyViews[i].frame = frame
                 var hit = CGRect(x: originX, y: y, width: w * unit, height: rowH)
                 if r == 0 { hit = CGRect(x: hit.minX, y: 0, width: hit.width, height: baseTop + rowH) }
-                if j == 0 { hit = CGRect(x: 0, y: hit.minY, width: hit.maxX, height: hit.height) }
-                if j == row.count - 1 { hit.size.width = bounds.width - hit.minX }
+                if j == 0, activeOneHanded != 2 { hit = CGRect(x: 0, y: hit.minY, width: hit.maxX, height: hit.height) }
+                if j == row.count - 1, activeOneHanded != 1 { hit.size.width = bounds.width - hit.minX }
                 hitRects.append(hit)
                 if spec.isLetter, case .char(let s) = spec.action, let c = s.first {
                     spatialKeys.append(.init(char: c, cx: Double(frame.midX), cy: Double(frame.midY)))
@@ -1318,6 +1321,28 @@ final class KeyboardView: UIView {
         }
         // the 九宫格 syllable column follows the keys it covers (rotation lays them out anew)
         if let o = overlay, !o.isHidden, let f = keypadSideColumn() { o.frame = f }
+        if activeOneHanded != 0 {
+            let gutterX: CGFloat = activeOneHanded == 1 ? (contentOriginX + contentW + 2) : sideInset
+            let gutterW = max(34, fullW - contentW - 4)
+            oneHandedDock.isHidden = false
+            oneHandedDock.frame = CGRect(x: gutterX, y: baseTop, width: gutterW, height: rowH * CGFloat(rows.count))
+            let tint = Theme.secondaryText
+            if let expand = oneHandedDock.viewWithTag(9101) as? UIButton {
+                expand.tintColor = tint
+                expand.frame = CGRect(x: 0, y: oneHandedDock.bounds.height * 0.22, width: gutterW, height: 44)
+            }
+            if let flip = oneHandedDock.viewWithTag(9102) as? UIButton {
+                flip.tintColor = tint
+                let sym = activeOneHanded == 1 ? "chevron.right" : "chevron.left"
+                flip.setImage(UIImage(systemName: sym, withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .medium)), for: .normal)
+                flip.frame = CGRect(x: 0, y: oneHandedDock.bounds.height * 0.56, width: gutterW, height: 44)
+            }
+            bringSubviewToFront(oneHandedDock)
+        } else if oneHandedMode == 0 || bounds.width > 500 {
+            if let dock = subviews.first(where: { $0.viewWithTag(9101) != nil }) {
+                dock.isHidden = true
+            }
+        }
         layoutTrackpadRuler(rowH: rowH)
     }
 
@@ -1340,6 +1365,34 @@ final class KeyboardView: UIView {
 
     /// A view laid over some keys that takes its own touches (the 九宫格 syllable column).
     var overlay: UIView?
+    /// Portrait one-handed mode: 0 full-width, 1 left-aligned, 2 right-aligned (narrowed 16% with spatial recalibration).
+    var oneHandedMode: Int = 0 {
+        didSet {
+            if oneHandedMode != oldValue { setNeedsLayout() }
+        }
+    }
+    var onOneHandedModeChange: ((Int) -> Void)?
+    private lazy var oneHandedDock: UIView = {
+        let v = UIView()
+        v.backgroundColor = .clear
+        v.isHidden = true
+        let expand = UIButton(type: .system)
+        expand.setImage(UIImage(systemName: "arrow.left.and.right", withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .medium)), for: .normal)
+        expand.accessibilityLabel = "恢复全宽键盘"
+        expand.addTarget(self, action: #selector(oneHandedExpandTapped), for: .touchUpInside)
+        let flip = UIButton(type: .system)
+        flip.setImage(UIImage(systemName: "chevron.right", withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .medium)), for: .normal)
+        flip.accessibilityLabel = "切换单手方向"
+        flip.addTarget(self, action: #selector(oneHandedFlipTapped), for: .touchUpInside)
+        expand.tag = 9101
+        flip.tag = 9102
+        v.addSubview(expand)
+        v.addSubview(flip)
+        addSubview(v)
+        return v
+    }()
+    @objc private func oneHandedExpandTapped() { onOneHandedModeChange?(0) }
+    @objc private func oneHandedFlipTapped() { onOneHandedModeChange?(oneHandedMode == 1 ? 2 : 1) }
 
     /// The 九宫格 keypad's left column (the punctuation keys of its first three rows), in this view's coordinates.
     func keypadSideColumn() -> CGRect? {
@@ -1363,6 +1416,9 @@ final class KeyboardView: UIView {
     }
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        if let dock = subviews.first(where: { $0.viewWithTag(9101) != nil }), !dock.isHidden, dock.frame.contains(point) {
+            return dock.hitTest(convert(point, to: dock), with: event)
+        }
         if let o = overlay, !o.isHidden, o.frame.contains(point) {
             return o.hitTest(convert(point, to: o), with: event)
         }

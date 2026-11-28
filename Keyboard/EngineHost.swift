@@ -308,6 +308,13 @@ final class EngineHost {
         }
     }
 
+    /// Offline iOS System Text Replacement shortcuts (`UILexicon`), injected once on load.
+    func setSupplementaryShortcuts(_ map: [String: String]) {
+        queue.async {
+            self.decoder?.supplementaryShortcuts = map
+        }
+    }
+
     private func run(_ taps: [Tap], literal: Bool, hasCommittedParts: Bool) -> Output? {
         guard let d = decoder else { return nil }
         let was = d.correctionEnabled

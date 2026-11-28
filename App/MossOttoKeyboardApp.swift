@@ -286,7 +286,7 @@ struct CompanionEnableCard: View {
                 VStack(alignment: .leading, spacing: 6) {
                     stepRow(index: "1", text: "打开 系统设置 › 通用 › 键盘 › 键盘")
                     stepRow(index: "2", text: "轻点 添加新键盘，选择 Mosto键盘")
-                    stepRow(index: "3", text: "不开启“允许完全访问”也能完整打字；开启后仅用于按键震动与声效")
+                    stepRow(index: "3", text: "键盘偏好独立保存在键盘内（不做跨进程同步）；不开启“允许完全访问”也能完整打字，开启后仅用于震动与声效")
                 }
             }
 

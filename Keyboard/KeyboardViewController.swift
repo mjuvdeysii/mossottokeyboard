@@ -336,6 +336,28 @@ final class KeyboardViewController: UIInputViewController {
 
         keyboard.inputController = self
         keyboard.onAction = { [weak self] action, tap in self?.handle(action, tap: tap) }
+        keyboard.onOneHandedModeChange = { [weak self] mode in
+            guard let self else { return }
+            KeyboardSettings.shared.oneHandedMode = mode
+            self.applySettings()
+            self.feel(.function)
+        }
+        if Self.inExtension && hostOverride == nil {
+            requestSupplementaryLexicon { [weak self] lexicon in
+                var map: [String: String] = [:]
+                for entry in lexicon.entries {
+                    let key = entry.userInput.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                    let val = entry.documentText
+                    if key.count >= 2, !val.isEmpty, val.lowercased() != key {
+                        map[key] = val
+                    }
+                }
+                if !map.isEmpty {
+                    self?.supplementaryShortcuts = map
+                    self?.engine.setSupplementaryShortcuts(map)
+                }
+            }
+        }
         keyboard.onShiftChordEnded = { [weak self] in
             guard let self else { return }
             self.lastShiftTap = .distantPast
@@ -1024,13 +1046,17 @@ final class KeyboardViewController: UIInputViewController {
         numberPadOn = s.numberPad
         pinyinGridOn = s.pinyinGrid
         panguSpacingOn = s.panguSpacing
+        topRowDigitsOn = s.topRowDigits
+        doubleSpacePeriodOn = s.doubleSpacePeriod
+        oneHandedMode = s.oneHandedMode
+        keyboard.oneHandedMode = oneHandedMode
         if let sp = settingsPanelIfLoaded, !sp.isHidden {
             let n = engine.counts()
             sp.setLearned("词库 \(n.lexicon) 条 · 已学习 \(n.learned) 个词")
             sp.setDiagnostics(buildDiagnosticsText())
             sp.setFeedbackAvailable(feedbackAllowed)
             sp.setNote((feedbackAllowed ? "" : "按键震动与按键音需在 设置 › 通用 › 键盘 › 键盘 › Mosto键盘 中开启“允许完全访问”。")
-                + "词库与学习记录只存在本机，键盘全程离线工作。")
+                + "偏好、词库与学习记录独立保存在键盘本机（不做跨进程同步），全程离线工作。")
         }
         reconfigure()
         applyAppearance()
@@ -1045,6 +1071,10 @@ final class KeyboardViewController: UIInputViewController {
     private var numberPadOn = false
     private var pinyinGridOn = false
     private var panguSpacingOn = false
+    private var topRowDigitsOn = false
+    private var doubleSpacePeriodOn = true
+    private var oneHandedMode = 0
+    private var supplementaryShortcuts: [String: String] = [:]
     /// Felt and heard as the table says (FeedbackModel), when the switches and 允许完全访问 allow it.
     func feel(_ event: FeedbackEvent, at point: CGPoint? = nil) {
         guard feedbackAllowed else { return }
@@ -1138,7 +1168,9 @@ final class KeyboardViewController: UIInputViewController {
                                          xiaoheGuide: guideOn && scheme == .xiaohe,
                                          xiaohePendingInitial: pendingInitial,
                                          spaceOverride: spaceOverrideLabel(),
-                                         spaceSchemeLabel: spaceSchemeLabel)
+                                         spaceSchemeLabel: spaceSchemeLabel,
+                                         topRowDigits: topRowDigitsOn,
+                                         urlOrEmailField: (host.keyboardType == .URL || host.keyboardType == .emailAddress))
         // most keystrokes change nothing on the keys: skip the work entirely (it ran twice per keystroke before)
         if ctx == lastContext { return }
         lastContext = ctx
@@ -1257,7 +1289,10 @@ final class KeyboardViewController: UIInputViewController {
             endEnglishWord()
             let swiped = clearingBySwipe ? lastDelete : nil
             let keys = swiped?.taps ?? taps
-            guard !keys.isEmpty else { break }
+            if keys.isEmpty {
+                if clearingBySwipe { deleteWord() }
+                break
+            }
             let literal = swiped?.literal ?? literalGeneration
             let text = restorableText(keys, literal: literal)
             if !taps.isEmpty { clearComposition() }
@@ -1489,8 +1524,15 @@ final class KeyboardViewController: UIInputViewController {
             return
         }
         if !chinese, !enTaps.isEmpty {
-            applyEnglishAutocorrection()
-            endEnglishWord()
+            if let expansion = supplementaryShortcuts[enTyped.lowercased()], !expansion.isEmpty {
+                lastHostWriteTime = CACurrentMediaTime()
+                for _ in enTyped { host.deleteBackward() }
+                host.insertText(expansion)
+                endEnglishWord()
+            } else {
+                applyEnglishAutocorrection()
+                endEnglishWord()
+            }
         }
         if !taps.isEmpty {
             if let c = currentResult()?.candidates.first, c.corrected, c.tapCount == taps.count, committedParts.isEmpty {
@@ -1503,14 +1545,22 @@ final class KeyboardViewController: UIInputViewController {
             return
         }
         let proxy = host
-        if !chinese, lastInsertedSpace, let before = proxy.documentContextBeforeInput,
-           before.hasSuffix(" "), let prev = before.dropLast().last, prev.isLetter || prev.isNumber {
-            proxy.deleteBackward()
-            proxy.insertText(". ")
-            lastInsertedSpace = false
-            updateAutoShift()
-            reconfigure()
-            return
+        if doubleSpacePeriodOn, lastInsertedSpace, let before = proxy.documentContextBeforeInput,
+           before.hasSuffix(" "), let prev = before.dropLast().last {
+            if !chinese, prev.isLetter || prev.isNumber {
+                proxy.deleteBackward()
+                proxy.insertText(". ")
+                lastInsertedSpace = false
+                updateAutoShift()
+                reconfigure()
+                return
+            } else if chinese, Self.isCJKHanzi(prev) || prev.isLetter || prev.isNumber {
+                proxy.deleteBackward()
+                proxy.insertText("。")
+                lastInsertedSpace = false
+                reconfigure()
+                return
+            }
         }
         // Gate closing-bracket jump-out behind pairCloseStack so ordinary Chinese spacebar pauses do 0 XPC calls.
         if chinese, let expectedClose = pairCloseStack.last {

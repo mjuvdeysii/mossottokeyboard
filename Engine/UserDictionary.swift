@@ -127,6 +127,7 @@ public final class UserDictionary {
         let p = ids.map { lexicon.syllables[Int($0)] }
         let k = Self.key(p, text)
         let now = Date().timeIntervalSince1970
+        var isNewCoinage = false
         if var it = items[k] {
             it.c += 1
             it.u = now
@@ -134,13 +135,14 @@ public final class UserDictionary {
         } else {
             items[k] = Item(p: p, t: text, c: 1, u: now)
             byFirst[ids[0], default: []].append((ids, k, nil))
+            isNewCoinage = ids.count >= 2 && lexScore(k, ids, text) == nil
         }
         if items.count > maxItems { prune() }
         dirty = true
-        // written out every so often, not only when the keyboard is put away: iOS can end the keyboard's process
-        // without notice, and what was learned since the last save would go with it
+        // Flush newly coined out-of-lexicon words immediately so iOS extension jetsam never drops them;
+        // otherwise batch every 25 commits.
         learnedSinceSave += 1
-        if learnedSinceSave >= 25 { save() }
+        if isNewCoinage || learnedSinceSave >= 25 { save() }
     }
     private var learnedSinceSave = 0
 

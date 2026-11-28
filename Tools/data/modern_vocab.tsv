@@ -1,0 +1,194 @@
+# Mosto Keyboard R111 Curated Modern & Everyday Vocabulary (2024–2026)
+# Pure original curated list (zero third-party copyleft).
+# Format: text<TAB>space_separated_pinyin<TAB>min_score (ln_freq * 100)
+# Calibrated to natural mid-band (860..1020) so common everyday words surface cleanly
+# without overriding high-frequency homophones or Xiaohe slip gates.
+
+# AI / Tech / Software / UI (2024-2026)
+大模型	da mo xing	980
+提示词	ti shi ci	960
+智能体	zhi neng ti	960
+算力	suan li	940
+微调	wei tiao	920
+开源	kai yuan	960
+闭源	bi yuan	920
+多模态	duo mo tai	940
+知识库	zhi shi ku	950
+工作流	gong zuo liu	950
+低代码	di dai ma	920
+客户端	ke hu duan	960
+服务端	fu wu duan	950
+前端	qian duan	940
+后端	hou duan	940
+全栈	quan zhan	920
+架构师	jia gou shi	940
+灰度	hui du	920
+回滚	hui gun	930
+宕机	dang ji	930
+发版	fa ban	930
+排期	pai qi	940
+对齐	dui qi	950
+拉齐	la qi	920
+闭环	bi huan	950
+复盘	fu pan	960
+盲测	mang ce	920
+冷审	leng shen	900
+红队	hong dui	920
+门禁	men jin	940
+深色模式	shen se mo shi	980
+浅色模式	qian se mo shi	960
+静音模式	jing yin mo shi	980
+单手模式	dan shou mo shi	980
+飞行模式	fei xing mo shi	970
+省电模式	sheng dian mo shi	970
+勿扰模式	wu rao mo shi	970
+护眼模式	hu yan mo shi	960
+指纹解锁	zhi wen jie suo	980
+人脸识别	ren lian shi bie	980
+人脸支付	ren lian zhi fu	960
+扫码点餐	sao ma dian can	980
+扫码支付	sao ma zhi fu	980
+无感支付	wu gan zhi fu	950
+无线充电	wu xian chong dian	970
+反向充电	fan xiang chong dian	940
+蓝牙耳机	lan ya er ji	980
+降噪耳机	jiang zao er ji	960
+充电宝	chong dian bao	980
+充电头	chong dian tou	950
+数据线	shu ju xian	970
+扩展坞	kuo zhan wu	950
+扫地机	sao di ji	970
+洗地机	xi di ji	960
+洗碗机	xi wan ji	970
+烘干机	hong gan ji	970
+空气炸锅	kong qi zha guo	970
+咖啡机	ka fei ji	960
+投影仪	tou ying yi	970
+加湿器	jia shi qi	960
+除湿机	chu shi ji	950
+净水器	jing shui qi	960
+视频号	shi pin hao	980
+小红书	xiao hong shu	990
+公众号	gong zhong hao	980
+小程序	xiao cheng xu	980
+微信群	wei xin qun	980
+朋友圈	peng you quan	990
+拼多多	pin duo duo	980
+支付宝	zhi fu bao	990
+网约车	wang yue che	970
+顺风车	shun feng che	960
+新能源	xin neng yuan	980
+电动车	dian dong che	970
+智驾	zhi jia	930
+高阶智驾	gao jie zhi jia	940
+充电桩	chong dian zhuang	970
+换电站	huan dian zhan	950
+
+# Everyday Lifestyle / Work / Food / Health (2024-2026)
+预制菜	yu zhi cai	980
+松弛感	song chi gan	970
+氛围感	fen wei gan	970
+仪式感	yi shi gan	970
+情绪价值	qing xu jia zhi	980
+精神内耗	jing shen nei hao	980
+电子榨菜	dian zi zha cai	970
+人间清醒	ren jian qing xing	960
+双向奔赴	shuang xiang ben fu	960
+遥遥领先	yao yao ling xian	960
+饭搭子	fan da zi	970
+搭子	da zi	950
+干饭人	gan fan ren	960
+打工人	da gong ren	970
+显眼包	xian yan bao	960
+班味儿	ban wei er	940
+班味	ban wei	930
+诺如	nuo ru	940
+甲流	jia liu	950
+乙流	yi liu	940
+支原体	zhi yuan ti	950
+美拉德	mei la de	940
+多巴胺	duo ba an	960
+轻食	qing shi	950
+减脂	jian zhi	960
+增肌	zeng ji	950
+轻断食	qing duan shi	940
+生椰拿铁	sheng ye na tie	950
+冰美式	bing mei shi	960
+霸王茶姬	ba wang cha ji	940
+瑞幸	rui xing	960
+库迪	ku di	930
+山姆	shan mu	960
+盒马	he ma	960
+胖东来	pang dong lai	960
+出片	chu pian	940
+种草	zhong cao	960
+拔草	ba cao	940
+避坑	bi keng	960
+踩雷	cai lei	960
+安利	an li	950
+社恐	she kong	960
+社牛	she niu	950
+社死	she si	950
+上头	shang tou	950
+下头	xia tou	940
+破防	po fang	950
+内卷	nei juan	960
+躺平	tang ping	960
+摸鱼	mo yu	960
+摆烂	bai lan	950
+真香	zhen xiang	950
+离谱	li pu	970
+无语	wu yu	970
+靠谱	kao pu	980
+大小周	da xiao zhou	960
+弹性制	tan xing zhi	950
+双休日	shuang xiu ri	960
+年终奖	nian zhong jiang	980
+公积金	gong ji jin	980
+个税	ge shui	960
+调休	tiao xiu	970
+报销	bao xiao	980
+通勤	tong qin	980
+驿站	yi zhan	960
+菜鸟驿站	cai niao yi zhan	960
+次日达	ci ri da	960
+包邮	bao you	970
+拼单	pin dan	960
+满减	man jian	960
+退货险	tui huo xian	950
+运费险	yun fei xian	970
+七天无理由	qi tian wu li you	960
+
+# Restored Everyday 3-Char Essentials (safeguard against l3_clean over-pruning)
+登机牌	deng ji pai	960
+晚高峰	wan gao feng	960
+早高峰	zao gao feng	960
+空调房	kong tiao fang	950
+垃圾袋	la ji dai	960
+湿纸巾	shi zhi jin	960
+保修卡	bao xiu ka	950
+体检表	ti jian biao	950
+发票号	fa piao hao	940
+健康码	jian kang ma	950
+行程卡	xing cheng ka	940
+付款码	fu kuan ma	970
+收款码	shou kuan ma	970
+验证码	yan zheng ma	990
+保温杯	bao wen bei	960
+防晒霜	fang shai shuang	960
+洗发水	xi fa shui	970
+沐浴露	mu yu lu	960
+洗衣液	xi yi ye	970
+便利店	bian li dian	970
+菜市场	cai shi chang	970
+奶茶店	nai cha dian	960
+咖啡馆	ka fei guan	960
+红绿灯	hong lv deng	970
+斑马线	ban ma xian	960
+身份证	shen fen zheng	990
+驾驶证	jia shi zheng	970
+居住证	ju zhu zheng	960
+医保卡	yi bao ka	970
+挂号费	gua hao fei	960
+说明书	shuo ming shu	970
+多多	duo duo	960

@@ -83,6 +83,10 @@ struct LayoutContext: Equatable {
     var spaceOverride: String? = nil
     /// Subtle current-scheme label centered on Space when idle or composing (`小鹤`, `全拼`, `九宫格`, `English`).
     var spaceSchemeLabel: String? = nil
+    /// Top-row qwertyuiop flick/long-press digits 1–0 (auto-yields when 小鹤键位提示 is active).
+    var topRowDigits: Bool = false
+    /// URL / email field: English period key offers .com / .cn / .org / .net alternates.
+    var urlOrEmailField: Bool = false
 }
 
 /// Geometry aligned with Gboard iOS & native Apple Chinese keyboard (42 pt bar + 4×54 pt = 258 pt portrait,
@@ -181,11 +185,15 @@ enum Layouts {
         var rows: [[KeySpec]] = []
         for (r, row) in letterRows.enumerated() {
             var specs: [KeySpec] = []
-            for c in row {
+            for (col, c) in row.enumerated() {
                 let upper = ctx.shifted || ctx.capsLock
                 let label = upper ? String(c).uppercased() : String(c)
-                // letters are plain: no corner digits, no long-press symbols (digits and symbols live on 123 / #+=)
                 var spec = KeySpec(action: .char(String(c)), label: label, isLetter: true)
+                if r == 0, ctx.topRowDigits, !(ctx.xiaoheGuide && ctx.chinese), col < topRowDigits.count {
+                    let digit = topRowDigits[col]
+                    spec.alt = digit
+                    spec.hint = digit
+                }
                 if ctx.xiaoheGuide, ctx.chinese, let g = XiaoheScheme.keyGuide[c] {
                     spec.guideInitial = g.initial
                     spec.guideFinals = g.finals
@@ -210,7 +218,9 @@ enum Layouts {
         bottom.append(spaceKey(ctx))
         bottom.append(ctx.chinese
             ? KeySpec(action: .char("，"), label: "，", width: 1, alt: "。", style: .function, hint: "。", moreAlts: ["？", "！", "、", "…", "《", "（"])
-            : KeySpec(action: .char("."), label: ".", width: 1, alt: ",", style: .function, hint: ",", moreAlts: ["?", "!", "'", "\"", "-"]))
+            : (ctx.urlOrEmailField
+                ? KeySpec(action: .char("."), label: ".", width: 1, alt: ".com", style: .function, hint: ".com", moreAlts: [".cn", ".org", ".net", "/", "-"])
+                : KeySpec(action: .char("."), label: ".", width: 1, alt: ",", style: .function, hint: ",", moreAlts: ["?", "!", "'", "\"", "-"])))
         bottom.append(languageKey(ctx, width: langW))
         bottom.append(returnKey(ctx, width: retW, wide: false))
         rows.append(bottom)

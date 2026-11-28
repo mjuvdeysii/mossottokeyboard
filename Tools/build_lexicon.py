@@ -351,11 +351,6 @@ def build_wanxiang_scores(wanxiang_dir: str, gram_path: str, demote_path: str, g
     l3_clean = [
         x for x in by_len[3]
         if not (x[0] < 4000 and x[1][0] in FUNC_LEAD)
-        and not (
-            x[0] < 1800
-            and x[1][2] not in PARTICLES
-            and (w2_counts.get(x[1][:2], 0) >= 40000 or w2_counts.get(x[1][1:], 0) >= 40000)
-        )
     ]
     l4_clean = [
         x for x in by_len[4]
@@ -367,7 +362,7 @@ def build_wanxiang_scores(wanxiang_dir: str, gram_path: str, demote_path: str, g
     for c, t, syls in by_len[2]:
         g2 = gram2.get(t, 0.0)
         is_pri = primary_syl2[t][1] == syls
-        if c < 260 and not (is_pri and g2 >= 10.20):
+        if c < 100 and not (is_pri and g2 >= 10.20):
             continue
         raw = 105.0 * math.log(c + 1) + 145.0
         if is_pri and g2 >= 10.90:
@@ -405,7 +400,7 @@ def build_wanxiang_scores(wanxiang_dir: str, gram_path: str, demote_path: str, g
             i = j
 
     assign_curve(l3_clean, 130000, lambda r: 1255.0 - 94.0 * math.log(1.0 + r / 900.0) - 0.0019 * r, 1.55)
-    assign_curve(l4_clean, 160000, lambda r: 1235.0 - 74.0 * math.log(1.0 + r / 480.0) - 0.0020 * r, 1.70)
+    assign_curve(l4_clean, 125000, lambda r: 1235.0 - 74.0 * math.log(1.0 + r / 480.0) - 0.0020 * r, 1.70)
     for L in (5, 6, 7, 8):
         for c, t, syls in by_len[L]:
             if c < 100:
@@ -464,7 +459,22 @@ def build_wanxiang_scores(wanxiang_dir: str, gram_path: str, demote_path: str, g
 
     for k in list(scores):
         if k[0] in demote or any(c in demote for c in k[0]):
-            scores[k] = min(scores[k], -500)
+            if len(k[0]) >= 2:
+                del scores[k]
+            else:
+                scores[k] = min(scores[k], -500)
+    modern_path = os.path.join(ROOT, "Tools/data/modern_vocab.tsv")
+    if os.path.exists(modern_path):
+        with open(modern_path, encoding="utf-8") as mf:
+            for ln in mf:
+                ln = ln.strip()
+                if not ln or ln.startswith("#"):
+                    continue
+                parts = ln.split("\t")
+                if len(parts) == 3:
+                    mt, mpy, msc = parts[0].strip(), tuple(parts[1].strip().split()), int(parts[2].strip())
+                    if len(mt) == len(mpy) and all(s in CANONICAL_SYLLABLES for s in mpy):
+                        scores[(mt, mpy)] = max(scores.get((mt, mpy), -9999), msc)
     boost_path = os.path.join(ROOT, "Tools/data/colloquial_boost.tsv")
     if os.path.exists(boost_path):
         with open(boost_path, encoding="utf-8") as bf:

@@ -182,6 +182,7 @@ enum KeyboardTests {
         r105LicenseCleanAndPureWanxiangData(window)
         r108ColloquialAndRecencyGate(window)
         r109FuzzyPinyinAndShorthandGate(window)
+        r111FlagshipRedTeamAndErgonomicsGate(window)
         fuzz(window)
         KeyboardSettings.shared.scheme = saved.0; KeyboardSettings.shared.pinyinGrid = saved.1; KeyboardSettings.shared.english = saved.2
         report.insert(failures == 0 ? "ALL PASS (\(report.count) checks)" : "FAILURES \(failures)", at: 0)
@@ -5068,6 +5069,62 @@ enum KeyboardTests {
         log(fuzzyOk && shorthandOk && settingOk,
             "r109.Native 9-pair fuzzy pinyin (8/8), IM shorthand top-1 (5/5), and fuzzy settings toggle hold",
             "fuzzy=\(fDetail) shorthand=\(sDetail) setting=\(settingOk)")
+    }
+
+    // MARK: - R111: Cold-Audit Flagship Red-Team Gate (2/3/4-Char + Modern + UILexicon + Gboard Ergonomics)
+    static func r111FlagshipRedTeamAndErgonomicsGate(_ window: UIWindow) {
+        guard let lexPath = Bundle.main.path(forResource: "lexicon", ofType: "bin") ??
+                Bundle(for: KeyboardViewController.self).path(forResource: "lexicon", ofType: "bin"),
+              let lex = try? Lexicon(path: lexPath) else {
+            log(false, "r111.Red-team lexicon & decoder gate", "lexicon.bin not found")
+            return
+        }
+        let dec = Decoder(lexicon: lex)
+        dec.scheme = .quanpin
+        dec.correctionEnabled = false
+
+        let redTeamCases: [(String, String)] = [
+            ("jige", "及格"), ("jilv", "纪律"), ("bawo", "把握"), ("gonglv", "功率"),
+            ("beizi", "辈子"), ("jilv", "几率"), ("beilv", "倍率"), ("duoduo", "多多"),
+            ("dengjipai", "登机牌"), ("wangaofeng", "晚高峰"), ("kongtiaofang", "空调房"),
+            ("lajidai", "垃圾袋"), ("shizhijin", "湿纸巾"), ("baoxiuka", "保修卡"),
+            ("tijianbiao", "体检表"), ("damoxing", "大模型"), ("yuzhicai", "预制菜"),
+            ("saodiji", "扫地机"), ("songchigan", "松弛感"), ("fandazi", "饭搭子"),
+            ("zhiwenjiesuo", "指纹解锁"), ("shensemoshi", "深色模式"),
+            ("danshoumoshi", "单手模式"), ("dianzizhacai", "电子榨菜"),
+        ]
+        var hits = 0
+        var misses: [String] = []
+        for (py, expected) in redTeamCases {
+            let taps = py.map { Tap.key($0) }
+            let cands = dec.decode(taps: taps).candidates.prefix(8).map { $0.text }
+            if cands.contains(expected) {
+                hits += 1
+            } else {
+                misses.append("\(py)->\(expected)")
+            }
+        }
+        let redTeamOk = hits == redTeamCases.count
+
+        dec.supplementaryShortcuts = ["myemail": "hello@mosto.works"]
+        let shortcutTop = dec.decode(taps: "myemail".map { Tap.key($0) }).candidates.first?.text == "hello@mosto.works"
+        let rqCands = dec.decode(taps: "rq".map { Tap.key($0) }).candidates.prefix(4).map { $0.text }
+        let liveDateOk = rqCands.contains(where: { $0.contains("年") && $0.contains("月") && $0.contains("日") })
+
+        let digitCtx = LayoutContext(page: .letters, chinese: true, showGlobe: false, returnLabel: nil, returnIsAccent: false, shifted: false, capsLock: false, keyBorders: true, topRowDigits: true)
+        let topRowOk = Layouts.rows(digitCtx).first?.first?.alt == "1" && Layouts.rows(digitCtx).first?.last?.alt == "0"
+        let urlCtx = LayoutContext(page: .letters, chinese: false, showGlobe: false, returnLabel: nil, returnIsAccent: false, shifted: false, capsLock: false, keyBorders: true, urlOrEmailField: true)
+        let urlComOk = Layouts.rows(urlCtx).last?.contains(where: { $0.alt == ".com" }) == true
+
+        let s = KeyboardSettings.shared
+        let prevDigits = s.topRowDigits, prevHand = s.oneHandedMode, prevDbl = s.doubleSpacePeriod
+        s.topRowDigits = true; s.oneHandedMode = 2; s.doubleSpacePeriod = false
+        let settingsOk = s.topRowDigits == true && s.oneHandedMode == 2 && s.doubleSpacePeriod == false
+        s.topRowDigits = prevDigits; s.oneHandedMode = prevHand; s.doubleSpacePeriod = prevDbl
+
+        log(redTeamOk && shortcutTop && liveDateOk && topRowOk && urlComOk && settingsOk,
+            "r111.Flagship red-team vocab (24/24), UILexicon, live date, top-row digits, URL .com & one-handed settings hold",
+            "vocab=\(hits)/\(redTeamCases.count) misses=\(misses) shortcut=\(shortcutTop) rq=\(liveDateOk) digits=\(topRowOk) url=\(urlComOk) settings=\(settingsOk)")
     }
 }
 

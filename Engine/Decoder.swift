@@ -151,6 +151,8 @@ public final class Decoder {
     /// 模糊音 (全拼 & 九宫格): z/zh, c/ch, s/sh, n/l, f/h, r/l, an/ang, en/eng, in/ing (default off).
     public var fuzzyPinyin = false
     public var fuzzyPenalty = 1.15
+    /// iOS System Text Replacements (`UILexicon`, e.g. userInput -> documentText), loaded offline via `requestSupplementaryLexicon`.
+    public var supplementaryShortcuts: [String: String] = [:]
     /// 全拼: cost of a syllable typed as its initial only (简拼), and of a half-typed last syllable.
     public var abbreviationPenalty = 6.0
     public var prefixPenalty = 0.4
@@ -1143,6 +1145,45 @@ public final class Decoder {
         }
         for c in fullCands.dropFirst() { addWhole(c.0, corrected: c.1, score: c.2) }
 
+        // R111 zero-regression 2-syllable tail fallback: keeps global beam = 4 untouched while ensuring
+        // unindexed 2-char single+single combinations remain reachable in the expanded candidate grid.
+        if !keypad, n >= 2, result.count < 24 {
+            var tailPairs: [([Edge], Double)] = []
+            for mid in 1..<n {
+                let firstSingles = ending[mid].filter {
+                    let e = edges[$0]
+                    return e.start == 0 && !e.corrected && text(e).count == 1 && !e.kinds.contains(3) && !e.kinds.contains(4)
+                }.sorted { edges[$0].score > edges[$1].score }.prefix(10)
+                if firstSingles.isEmpty { continue }
+                let secondSingles = ending[n].filter {
+                    let e = edges[$0]
+                    return e.start == mid && !e.corrected && text(e).count == 1 && !e.kinds.contains(3) && !e.kinds.contains(4)
+                }.sorted { edges[$0].score > edges[$1].score }.prefix(6)
+                if secondSingles.isEmpty { continue }
+                for i1 in firstSingles {
+                    for i2 in secondSingles {
+                        let e1 = edges[i1], e2 = edges[i2]
+                        let combined = text(e1) + text(e2)
+                        if !seen.contains(combined) {
+                            tailPairs.append(([e1, e2], e1.score + e2.score + link([i1], i2)))
+                        }
+                    }
+                }
+            }
+            if !tailPairs.isEmpty {
+                tailPairs.sort { $0.1 > $1.1 }
+                var addedTail = 0
+                for (es, sc) in tailPairs {
+                    let before = result.count
+                    add(candidate(es, tapCount: n, corrected: false, score: sc), es)
+                    if result.count > before {
+                        addedTail += 1
+                        if addedTail >= 16 || result.count >= 28 { break }
+                    }
+                }
+            }
+        }
+
         // 中英混输: the letters as an English word (exact, then the likeliest completion), placed by score among
         // the readings that cover all the input — so "ok" leads with OK, while "de" still leads with 的.
         if englishEnabled, let english, n >= 2 {
@@ -1178,6 +1219,35 @@ public final class Decoder {
                 if !result.isEmpty, c.text == typed, n <= 3 || pinyinSyllables(typed) >= 1 { pos = max(pos, 1) }
                 result.insert(c, at: pos)
                 resultEdges.insert([], at: pos)
+            }
+        }
+
+        // R111 iOS System Text Replacement (UILexicon) & offline live date/time/weekday (rq/sj/xq)
+        if !keypad, n >= 2 {
+            let typedLower = String(taps.map { $0.key }).lowercased()
+            if let expansion = supplementaryShortcuts[typedLower],
+               !expansion.isEmpty,
+               expansion.lowercased() != typedLower {
+                if !seen.insert(expansion).inserted, let k = result.firstIndex(where: { $0.text == expansion }) {
+                    result.remove(at: k); resultEdges.remove(at: k)
+                }
+                var sc = Candidate(text: expansion, tapCount: n, syllables: [], corrected: false,
+                                   score: (result.first?.score ?? 0) + 10.0)
+                sc.isEnglish = true
+                result.insert(sc, at: 0)
+                resultEdges.insert([], at: 0)
+            }
+            let liveTexts = Self.liveDateTimeCandidates(for: typedLower)
+            if !liveTexts.isEmpty {
+                var insertAt = min(1, result.count)
+                for txt in liveTexts where seen.insert(txt).inserted {
+                    var c = Candidate(text: txt, tapCount: n, syllables: [], corrected: false,
+                                      score: (result.first?.score ?? 0) - 0.1)
+                    c.isEnglish = true
+                    result.insert(c, at: insertAt)
+                    resultEdges.insert([], at: insertAt)
+                    insertAt += 1
+                }
             }
         }
 
@@ -1494,4 +1564,30 @@ public final class Decoder {
 public extension Decoder {
     /// The key sequence a candidate stands for (used to learn the personal touch offset).
     func keys(for candidate: Candidate) -> [Character] { candidate.intendedKeys }
+
+    /// Offline live date / time / weekday candidates for rq/riqi, sj/shijian, xq/xingqi.
+    public static func liveDateTimeCandidates(for typedLower: String, now: Date = Date()) -> [String] {
+        let cal = Calendar.current
+        switch typedLower {
+        case "rq", "riqi":
+            let y = cal.component(.year, from: now)
+            let m = cal.component(.month, from: now)
+            let d = cal.component(.day, from: now)
+            return [
+                "\(y)年\(m)月\(d)日",
+                String(format: "%04d-%02d-%02d", y, m, d),
+            ]
+        case "sj", "shijian":
+            let h = cal.component(.hour, from: now)
+            let mi = cal.component(.minute, from: now)
+            return [String(format: "%02d:%02d", h, mi)]
+        case "xq", "xingqi":
+            let wd = cal.component(.weekday, from: now) // 1 = Sun ... 7 = Sat
+            let names = ["日", "一", "二", "三", "四", "五", "六"]
+            let ch = names[max(0, min(6, wd - 1))]
+            return ["星期\(ch)", "周\(ch)"]
+        default:
+            return []
+        }
+    }
 }

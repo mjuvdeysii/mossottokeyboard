@@ -1,6 +1,6 @@
 # Mosto键盘 v1.0 App Store Connect 逐项合规上架资料包
 
-> 核对日期：2026-11-28 · 适用版本：iOS 1.0（参考基线 Build 433 / R106 收口版） · 开发者：温树垚（Mosto Works）
+> 核对日期：2026-11-28 · 适用版本：iOS 1.0（参考基线 Build 440 / R111 旗舰版） · 开发者：Mosto Works（Mosto 工坊）
 > 规范依据：[Apple App Store Connect App Information](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/)、[Platform Version Information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)、[Screenshot Specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)。
 > 商业法务原则：严格遵循顶级商用收敛规范，应用名、副标题、宣传文本、关键词与商店截图均**不出现**第三方方案商标词「小鹤」，仅在描述中以「可选双拼方案」中性呈现。
 
@@ -50,7 +50,7 @@
 结合手指在玻璃上的真实落点偏移与中文上下文语言模型，在不打扰正常打字的前提下自动扶正误触邻键、漏按、多按与顺手换位。空格上屏后在候选栏左侧保留一键撤回原键胶囊，改错了随时退回。
 
 【双段本机离线语言引擎】
-单文件双段内存映射架构（48.3 MB）将千万级开放语料蒸馏后的 2–4 元整句解码与上下文联想全部封装在本地，配合 41.3 万条中文词库与 4.4 万条英文词表，毫秒响应，无需网络等待。
+纯离线内存映射架构（64 MB 离线资源，含 48.3 MB 语法模型）将千万级开放语料蒸馏后的 2–4 元整句解码与上下文联想全部封装在本地，配合 42.6 万条中文词库与 4.4 万条英文词表，毫秒响应，无需网络等待。
 
 【纯本机离线，不开「完全访问」也能完整使用】
 iOS 的「允许完全访问」开关仅用于开启按键震动与系统按键音。即使保持关闭，全拼、九宫格、可选双拼、触点纠错与词语联想仍可完整使用。键盘扩展零联网、零剪贴板读取、零第三方统计 SDK。
@@ -133,7 +133,7 @@ Every character you type stays strictly on your device. Mosto Keyboard never con
 | 字段 | 填写内容 | 
 | ----- | ----- | 
 | **登录要求** | 取消勾选「需要登录」（无需账号） | 
-| **联系人** | 温树垚 | 
+| **联系人** | Mosto Works 支持团队 | 
 | **电话** | 填写负责人有效手机号（含国家区号，如 `+61 ...`） | 
 | **电子邮件** | `lbuiuiysdeyzxl@yeah.net` | 
 
@@ -173,10 +173,10 @@ Thank you for reviewing Mosto Keyboard (Mosto键盘).
 
 ### 已生成的 5 张 `1320 × 2868 px` 纯 RGB 市场图清单（打包于 `mosto-v1-appstore-screenshots-1320x2868.zip`）
 
-| 序号 | 文件名 | 尺寸与色彩模式 | 主标题 | 副标题 | 画面依据（Build 433 实机渲染） | 
+| 序号 | 文件名 | 尺寸与色彩模式 | 主标题 | 副标题 | 画面依据（Build 440 实机渲染） | 
 | ----- | ----- | ----- | ----- | ----- | ----- | 
 | 1 | `01_mosto_quanpin_autocorrect_1320x2868.png` | `1320×2868` RGB | 全拼顺手就准，偏键自动扶正 | 本机触点几何纠错，整句一遍过 | `day_letters_composing.png` + 暖瓷主视觉 | 
 | 2 | `02_mosto_t9_onehand_1320x2868.png` | `1320×2868` RGB | 单手九宫格，一秒随手切 | 左侧实时拼音微调，中英自然混输 | `day_t9_composing.png` | 
 | 3 | `03_mosto_offline_privacy_1320x2868.png` | `1320×2868` RGB | 不开完全访问，照常完整打字 | 纯本机离线，零联网零读剪贴板 | `day_app_privacy.png` + 零上传规格条 | 
 | 4 | `04_mosto_craft_emoji_1320x2868.png` | `1320×2868` RGB | 雕塑键帽与横滑表情面板 | 日光奶瓷 / 夜灯炭紫双材质质感 | `day_emoji.png` + `night_forced_idle.png` | 
-| 5 | `05_mosto_companion_family_1320x2868.png` | `1320×2868` RGB | 从指尖到书桌的安静伙伴 | 日光与夜灯切换，认识 OTTOSSOM 家族 | `day_app_home0.png` + `night_app_home0.png` | 
+| 5 | `05_mosto_companion_family_1320x2868.png` | `1320×2868` RGB | 从指尖到书桌的安静伙伴 | 日光与夜灯切换，认识 Mosto 与《摸索台灯》 | `day_app_home0.png` + `night_app_home0.png` | 
