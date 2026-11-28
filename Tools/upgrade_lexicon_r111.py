@@ -135,11 +135,12 @@ def main():
                 continue
             cur = scores.get((txt, py))
             protected_modern.add((txt, py))
+            capped = min(885, sc)
             if cur is None:
-                scores[(txt, py)] = sc
+                scores[(txt, py)] = capped
                 added_modern += 1
-            elif cur < sc:
-                scores[(txt, py)] = sc
+            elif cur < capped:
+                scores[(txt, py)] = capped
                 boosted_modern += 1
 
     # 5. Equal-volume trim of lowest-scored 4-char tail noise (keep total <= max_mb)
@@ -156,7 +157,7 @@ def main():
     if sz > max_bytes:
         # Sort 4-char entries by score ascending (lowest noise first)
         len4_keys = sorted(
-            [k for k in scores if len(k[0]) == 4 and k not in protected_modern],
+            [k for k in scores if len(k[0]) == 4 and scores[k] < 900 and k not in protected_modern],
             key=lambda k: (scores[k], k[0]),
         )
         # Estimate how many to drop (with small buffer)
@@ -170,7 +171,7 @@ def main():
         # Fine pass if still slightly above max_bytes
         while sz > max_bytes:
             len4_keys = sorted(
-                [k for k in scores if len(k[0]) == 4 and k not in protected_modern],
+                [k for k in scores if len(k[0]) == 4 and scores[k] < 900 and k not in protected_modern],
                 key=lambda k: (scores[k], k[0]),
             )
             if not len4_keys:

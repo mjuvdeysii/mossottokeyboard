@@ -474,7 +474,7 @@ def build_wanxiang_scores(wanxiang_dir: str, gram_path: str, demote_path: str, g
                 if len(parts) == 3:
                     mt, mpy, msc = parts[0].strip(), tuple(parts[1].strip().split()), int(parts[2].strip())
                     if len(mt) == len(mpy) and all(s in CANONICAL_SYLLABLES for s in mpy):
-                        scores[(mt, mpy)] = max(scores.get((mt, mpy), -9999), msc)
+                        scores[(mt, mpy)] = max(scores.get((mt, mpy), -9999), min(885, msc))
     boost_path = os.path.join(ROOT, "Tools/data/colloquial_boost.tsv")
     if os.path.exists(boost_path):
         with open(boost_path, encoding="utf-8") as bf:
