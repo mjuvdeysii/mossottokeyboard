@@ -183,6 +183,9 @@ def main():
             tmp_path, sz = write_and_measure(args.out_lex)
 
     os.replace(tmp_path, args.out_lex)
+    tmp_codes = tmp_path + ".codes.txt"
+    if os.path.exists(tmp_codes):
+        os.replace(tmp_codes, args.out_lex + ".codes.txt")
     print(
         f"R111 lexicon upgraded: {orig_count} -> {len(scores)} entries, "
         f"{orig_size/1024/1024:.2f} MB -> {sz/1024/1024:.2f} MB | "

@@ -340,7 +340,7 @@ final class KeyboardViewController: UIInputViewController {
             guard let self else { return }
             KeyboardSettings.shared.oneHandedMode = mode
             self.applySettings()
-            self.feel(.function)
+            self.feel(.candidate)
         }
         if Self.inExtension && hostOverride == nil {
             requestSupplementaryLexicon { [weak self] lexicon in

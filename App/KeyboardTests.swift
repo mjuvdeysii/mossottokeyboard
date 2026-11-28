@@ -5073,13 +5073,17 @@ enum KeyboardTests {
 
     // MARK: - R111: Cold-Audit Flagship Red-Team Gate (2/3/4-Char + Modern + UILexicon + Gboard Ergonomics)
     static func r111FlagshipRedTeamAndErgonomicsGate(_ window: UIWindow) {
-        guard let lexPath = Bundle.main.path(forResource: "lexicon", ofType: "bin") ??
-                Bundle(for: KeyboardViewController.self).path(forResource: "lexicon", ofType: "bin"),
+        let bundle = KeyboardViewController.resourceBundle
+        guard let lexPath = bundle.path(forResource: "lexicon", ofType: "bin"),
               let lex = try? Lexicon(path: lexPath) else {
             log(false, "r111.Red-team lexicon & decoder gate", "lexicon.bin not found")
             return
         }
         let dec = Decoder(lexicon: lex)
+        if let gp = bundle.path(forResource: "grammar", ofType: "gram"),
+           let gram = try? Grammar(path: gp) {
+            dec.grammar = gram
+        }
         dec.scheme = .quanpin
         dec.correctionEnabled = false
 
@@ -5096,8 +5100,8 @@ enum KeyboardTests {
         var hits = 0
         var misses: [String] = []
         for (py, expected) in redTeamCases {
-            let taps = py.map { Tap.key($0) }
-            let cands = dec.decode(taps: taps).candidates.prefix(8).map { $0.text }
+            let taps = Array(py).map { Tap.exact($0) }
+            let cands = dec.decode(taps).candidates.prefix(8).map { $0.text }
             if cands.contains(expected) {
                 hits += 1
             } else {
@@ -5107,8 +5111,8 @@ enum KeyboardTests {
         let redTeamOk = hits == redTeamCases.count
 
         dec.supplementaryShortcuts = ["myemail": "hello@mosto.works"]
-        let shortcutTop = dec.decode(taps: "myemail".map { Tap.key($0) }).candidates.first?.text == "hello@mosto.works"
-        let rqCands = dec.decode(taps: "rq".map { Tap.key($0) }).candidates.prefix(4).map { $0.text }
+        let shortcutTop = dec.decode(Array("myemail").map { Tap.exact($0) }).candidates.first?.text == "hello@mosto.works"
+        let rqCands = dec.decode(Array("rq").map { Tap.exact($0) }).candidates.prefix(4).map { $0.text }
         let liveDateOk = rqCands.contains(where: { $0.contains("年") && $0.contains("月") && $0.contains("日") })
 
         let digitCtx = LayoutContext(page: .letters, chinese: true, showGlobe: false, returnLabel: nil, returnIsAccent: false, shifted: false, capsLock: false, keyBorders: true, topRowDigits: true)
