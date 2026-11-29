@@ -198,6 +198,8 @@ final class KeyboardViewController: UIInputViewController {
     /// deleted, too).
     private var beforeDelete: (taps: [Tap], literal: Bool)?
     private var beforeEnDelete: (taps: [Tap], typed: String)?
+    /// The character removed by an idle delete key-down so a swipe-left word-delete includes it in the word & undo.
+    private var beforeIdleDeleteChar: Character?
     /// Words removed during a single continuous held-delete clutch gesture; promoted to `cleared` on finger lift.
     private var deletedWordsBuffer = ""
     /// A clear that comes from the swipe on delete (not the 重输 key).
@@ -815,6 +817,7 @@ final class KeyboardViewController: UIInputViewController {
         enUndo = nil
         cleared = nil
         beforeEnDelete = nil
+        beforeIdleDeleteChar = nil
         deletedWordsBuffer = ""
         lastInsertedSpace = false
         lastEmojiInserted = ""
@@ -1239,6 +1242,8 @@ final class KeyboardViewController: UIInputViewController {
         beforeDelete = nil
         let lastEnDelete = beforeEnDelete
         beforeEnDelete = nil
+        let lastIdleDelete = beforeIdleDeleteChar
+        beforeIdleDeleteChar = nil
         let undo = undoable
         undoable = nil
         if action == .delete, let undo, undoCorrection(undo) { return }
@@ -1315,7 +1320,7 @@ final class KeyboardViewController: UIInputViewController {
             let keys = swiped?.taps ?? taps
             if keys.isEmpty {
                 if clearingBySwipe {
-                    deleteWord()
+                    deleteIdleSwipeWord(landingDeleted: lastIdleDelete)
                     finalizeDeleteRepeatUndo()
                 }
                 break
@@ -1651,6 +1656,9 @@ final class KeyboardViewController: UIInputViewController {
                 return
             }
         }
+        if enTaps.isEmpty {
+            beforeIdleDeleteChar = host.documentContextBeforeInput?.last
+        }
         host.deleteBackward()
         lastCommittedWord = ""
         if !enTaps.isEmpty {
@@ -1805,6 +1813,49 @@ final class KeyboardViewController: UIInputViewController {
             deletedCount: deletedWordsBuffer.count
         )
         updatePlainLightButton()
+    }
+
+    /// Completes an idle backspace swipe-left word-delete by removing the remainder of the word whose final
+    /// character was already deleted on key-down, and buffers the full deleted word for `↩` undo.
+    private func deleteIdleSwipeWord(landingDeleted: Character?) {
+        lastInsertedSpace = false
+        endEnglishWord()
+        lastCommittedWord = ""
+        guard let firstRemoved = landingDeleted else {
+            deleteWord()
+            return
+        }
+        func isHan(_ c: Character) -> Bool { c.unicodeScalars.first.map { (0x3400...0x9FFF).contains($0.value) } ?? false }
+        let isLatin: (Character) -> Bool = { ($0.isLetter || $0.isNumber) && !isHan($0) }
+        let before = host.documentContextBeforeInput ?? ""
+        let snapshot = Array(before)
+        var extraCount = 0
+        if isHan(firstRemoved) {
+            if let prev = snapshot.last, isHan(prev) { extraCount = 1 }
+        } else if isLatin(firstRemoved) {
+            var chars = snapshot
+            while let c = chars.last, isLatin(c) { chars.removeLast(); extraCount += 1 }
+        } else if firstRemoved == " " {
+            var chars = snapshot
+            while let c = chars.last, c == " " { chars.removeLast(); extraCount += 1 }
+            if let c = chars.last, isLatin(c) {
+                while let c = chars.last, isLatin(c) { chars.removeLast(); extraCount += 1 }
+            } else if let c = chars.last, isHan(c) {
+                extraCount += min(2, chars.count)
+            } else if !chars.isEmpty {
+                extraCount += 1
+            }
+        }
+        let extraRemoved = extraCount > 0 ? String(snapshot.suffix(min(extraCount, snapshot.count))) : ""
+        if extraCount > 0 {
+            lastHostWriteTime = CACurrentMediaTime()
+            for _ in 0..<extraCount { host.deleteBackward() }
+        }
+        let totalRemoved = extraRemoved + String(firstRemoved)
+        if !totalRemoved.isEmpty, deletedWordsBuffer.count + totalRemoved.count <= 120 {
+            deletedWordsBuffer = totalRemoved + deletedWordsBuffer
+        }
+        if !chinese { updateAutoShift(); reconfigure() }
     }
 
     /// Promotes any words removed by a held-delete clutch gesture into the `↩` undo chip once the finger lifts.
@@ -2159,6 +2210,7 @@ final class KeyboardViewController: UIInputViewController {
         enUndo = nil
         beforeDelete = nil
         beforeEnDelete = nil
+        beforeIdleDeleteChar = nil
         deletedWordsBuffer = ""
         cleared = nil
         lastInsertedSpace = false
@@ -2192,6 +2244,7 @@ final class KeyboardViewController: UIInputViewController {
         cleared = nil
         beforeDelete = nil
         beforeEnDelete = nil
+        beforeIdleDeleteChar = nil
         deletedWordsBuffer = ""
         pairCloseStack.removeAll(keepingCapacity: true)
         justInsertedPair = nil

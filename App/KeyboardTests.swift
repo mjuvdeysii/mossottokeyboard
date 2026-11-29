@@ -4179,12 +4179,15 @@ enum KeyboardTests {
             defer {
                 KeyboardSettings.shared.enAutoCap = prevCap
                 KeyboardSettings.shared.enPureLetters = prevPure
+                vc.applySettings()
             }
             KeyboardSettings.shared.enAutoCap = true
             KeyboardSettings.shared.enPureLetters = false
+            vc.applySettings()
             vc.handle(.toggleLanguage, tap: nil)
             let autoCapOnStart = vc.keyboardViewForTests.context?.shifted == true && vc.keyboardViewForTests.context?.capsLock == false
             KeyboardSettings.shared.enAutoCap = false
+            vc.applySettings()
             vc.handle(.toggleLanguage, tap: nil)
             vc.handle(.toggleLanguage, tap: nil)
             let startsLower = vc.keyboardViewForTests.context?.shifted == false && vc.keyboardViewForTests.context?.capsLock == false
@@ -4651,14 +4654,14 @@ enum KeyboardTests {
         if let pair = makeKeyboard(scheme: 1, in: window) {
             let (vc, _) = pair
             let w: CGFloat = 393
-            KeyboardSettings.shared.oneHandedMode = 1
+            KeyboardSettings.shared.oneHandedMode = 1; vc.applySettings()
             let spanL = vc.keyboardViewForTests.activeContentSpan(forWidth: w)
-            KeyboardSettings.shared.oneHandedMode = 2
+            KeyboardSettings.shared.oneHandedMode = 2; vc.applySettings()
             let spanR = vc.keyboardViewForTests.activeContentSpan(forWidth: w)
-            KeyboardSettings.shared.oneHandedMode = 0
+            KeyboardSettings.shared.oneHandedMode = 0; vc.applySettings()
             let spanF = vc.keyboardViewForTests.activeContentSpan(forWidth: w)
-            let spanOK = spanL.originX == 0 && spanL.width < w * 0.90 && spanL.width > w * 0.78
-                && spanR.originX > 0 && abs((spanR.originX + spanR.width) - w) < 1.5
+            let spanOK = abs(spanL.originX - Metrics.sideInset) < 1.5 && spanL.width < w * 0.90 && spanL.width > w * 0.78
+                && spanR.originX > spanL.originX && abs((spanR.originX + spanR.width) - (w - Metrics.sideInset)) < 1.5
                 && spanF.originX == 0 && abs(spanF.width - w) < 1.5
             log(spanOK,
                 "r112.One-handed activeContentSpan aligns 84% left/right and 100% full width",
@@ -4668,14 +4671,16 @@ enum KeyboardTests {
             KeyboardSettings.shared.enAutoCap = true
             KeyboardSettings.shared.enPrediction = true
             KeyboardSettings.shared.enPureLetters = false
+            vc.applySettings()
             vc.handle(.toggleLanguage, tap: nil)
             let capAtStart = vc.keyboardViewForTests.context?.shifted == true
-            vc.handle(.char("i"), tap: nil)
+            vc.handle(.char("i"), tap: Tap.exact("i"))
             vc.handle(.space, tap: nil)
-            let hasEnPred = !vc.candidateBarForTests.candidatesForTests.isEmpty
+            let hasEnPred = !vc.testState.predictions.isEmpty
 
             KeyboardSettings.shared.enPureLetters = true
-            let pureClearsPred = vc.candidateBarForTests.candidatesForTests.isEmpty
+            vc.applySettings()
+            let pureClearsPred = vc.testState.predictions.isEmpty
             let pureDropsShift = vc.keyboardViewForTests.context?.shifted == false
             log(capAtStart && hasEnPred && pureClearsPred && pureDropsShift,
                 "r112.English supports auto-cap, offline next-word prediction, and Pure Letter ABC zero-intervention",
