@@ -1,0 +1,431 @@
+# R117 Guangdong, Shenzhen, Greater Bay Area & Tier-1 Metropolis Vocabulary (2026-2027)
+# Format: word<TAB>space-separated plain pinyin (v for ü)<TAB>min_score
+# All scores safely capped <= 885 to preserve 66/66 bilingual engine gates.
+
+# === 1. 深圳十区 / 核心片区 / 科技园 / 城中村 ===
+南山	nan shan	880
+福田	fu tian	880
+罗湖	luo hu	875
+宝安	bao an	875
+龙华	long hua	875
+龙岗	long gang	875
+光明	guang ming	875
+坪山	ping shan	870
+盐田	yan tian	870
+大鹏	da peng	870
+前海	qian hai	880
+蛇口	she kou	880
+后海	hou hai	875
+科技园	ke ji yuan	880
+高新园	gao xin yuan	875
+高新南	gao xin nan	860
+科兴科学园	ke xing ke xue yuan	855
+软件产业基地	ruan jian chan ye ji di	850
+留仙洞	liu xian dong	865
+西丽	xi li	870
+坂田	ban tian	875
+五和	wu he	865
+民治	min zhi	870
+梅林	mei lin	870
+香蜜湖	xiang mi hu	870
+华侨城	hua qiao cheng	875
+车公庙	che gong miao	880
+岗厦	gang xia	870
+岗厦北	gang xia bei	875
+石厦	shi xia	865
+皇岗	huang gang	870
+水围	shui wei	870
+上下沙	shang xia sha	870
+上沙	shang sha	860
+下沙	xia sha	860
+白石洲	bai shi zhou	875
+西乡	xi xiang	870
+固戍	gu shu	865
+沙井	sha jing	870
+福永	fu yong	870
+松岗	song gang	865
+平湖	ping hu	870
+布吉	bu ji	870
+大运	da yun	865
+横岗	heng gang	865
+观澜	guan lan	865
+公明	gong ming	865
+光明科学城	guang ming ke xue cheng	855
+盐田港	yan tian gang	870
+蛇口港	she kou gang	870
+大铲湾	da chan wan	865
+前海湾	qian hai wan	870
+红山	hong shan	865
+深圳湾	shen zhen wan	885
+深户	shen hu	875
+深漂	shen piao	875
+
+# === 2. 深圳商圈 / 地标 / 山海公园 / 口岸 / 主干道 ===
+万象天地	wan xiang tian di	880
+万象城	wan xiang cheng	880
+万象前海	wan xiang qian hai	870
+海岸城	hai an cheng	880
+壹方城	yi fang cheng	880
+卓悦中心	zhuo yue zhong xin	870
+深业上城	shen ye shang cheng	875
+皇庭广场	huang ting guang chang	865
+领展中心城	ling zhan zhong xin cheng	855
+来福士	lai fu shi	865
+欢乐港湾	huan le gang wan	875
+欢乐海岸	huan le hai an	875
+海上世界	hai shang shi jie	875
+前海石公园	qian hai shi gong yuan	855
+人才公园	ren cai gong yuan	875
+深圳湾公园	shen zhen wan gong yuan	875
+莲花山	lian hua shan	875
+笔架山	bi jia shan	870
+塘朗山	tang lang shan	870
+梧桐山	wu tong shan	875
+凤凰山	feng huang shan	870
+阳台山	yang tai shan	865
+大梅沙	da mei sha	875
+小梅沙	xiao mei sha	870
+较场尾	jiao chang wei	870
+杨梅坑	yang mei keng	870
+东西涌	dong xi chong	870
+桔钓沙	ju diao sha	860
+南澳	nan ao	865
+海滨栈道	hai bin zhan dao	865
+世界之窗	shi jie zhi chuang	875
+欢乐谷	huan le gu	875
+锦绣中华	jin xiu zhong hua	870
+东门老街	dong men lao jie	875
+华强北	hua qiang bei	885
+南头古城	nan tou gu cheng	875
+甘坑古镇	gan keng gu zhen	870
+大芬油画村	da fen you hua cun	865
+市民中心	shi min zhong xin	875
+会展中心	hui zhan zhong xin	875
+国际会展中心	guo ji hui zhan zhong xin	860
+深南大道	shen nan da dao	880
+滨海大道	bin hai da dao	875
+滨河大道	bin he da dao	870
+北环大道	bei huan da dao	875
+留仙大道	liu xian da dao	875
+南海大道	nan hai da dao	870
+沙河西路	sha he xi lu	865
+彩田路	cai tian lu	865
+皇岗路	huang gang lu	865
+广深高速	guang shen gao su	870
+沿江高速	yan jiang gao su	870
+南坪快速	nan ping kuai su	870
+水官高速	shui guan gao su	865
+梅观高速	mei guan gao su	865
+深中通道	shen zhong tong dao	880
+深圳北站	shen zhen bei zhan	880
+福田站	fu tian zhan	870
+深圳东站	shen zhen dong zhan	865
+宝安机场	bao an ji chang	880
+福田口岸	fu tian kou an	880
+罗湖口岸	luo hu kou an	880
+深圳湾口岸	shen zhen wan kou an	880
+皇岗口岸	huang gang kou an	875
+莲塘口岸	lian tang kou an	875
+文锦渡口岸	wen jin du kou an	860
+蛇口邮轮母港	she kou you lun mu gang	855
+
+# === 3. 广州 / 大湾区城市 / 港深双城 ===
+珠江新城	zhu jiang xin cheng	880
+天河城	tian he cheng	875
+太古汇	tai gu hui	875
+正佳广场	zheng jia guang chang	870
+万菱汇	wan ling hui	865
+北京路	bei jing lu	875
+上下九	shang xia jiu	870
+永庆坊	yong qing fang	875
+沙面	sha mian	875
+东山口	dong shan kou	875
+广州塔	guang zhou ta	880
+小蛮腰	xiao man yao	875
+长隆	chang long	880
+白云机场	bai yun ji chang	880
+广州南站	guang zhou nan zhan	880
+广州东站	guang zhou dong zhan	875
+琶洲	pa zhou	875
+广交会	guang jiao hui	880
+海珠	hai zhu	870
+越秀	yue xiu	875
+荔湾	li wan	870
+天河	tian he	875
+番禺	pan yu	875
+黄埔	huang pu	875
+南沙	nan sha	875
+花都	hua du	870
+增城	zeng cheng	870
+顺德	shun de	880
+禅城	chan cheng	865
+千灯湖	qian deng hu	865
+松山湖	song shan hu	880
+虎门	hu men	875
+长安	chang an	875
+厚街	hou jie	865
+横琴	heng qin	875
+拱北口岸	gong bei kou an	875
+青茂口岸	qing mao kou an	865
+港珠澳大桥	gang zhu ao da qiao	880
+情侣路	qing lv lu	870
+巽寮湾	xun liao wan	865
+双月湾	shuang yue wan	865
+粤港澳	yue gang ao	880
+大湾区	da wan qu	885
+广深港	guang shen gang	875
+西九龙	xi jiu long	880
+尖沙咀	jian sha zui	875
+铜锣湾	tong luo wan	875
+旺角	wang jiao	875
+中环	zhong huan	875
+油麻地	you ma di	870
+荃湾	quan wan	870
+沙田	sha tian	870
+屯门	tun men	870
+元朗	yuan lang	870
+上水	shang shui	870
+落马洲	luo ma zhou	870
+港铁	gang tie	875
+八达通	ba da tong	880
+回乡证	hui xiang zheng	875
+港澳通行证	gang ao tong xing zheng	880
+签注	qian zhu	880
+过关	guo guan	875
+北上消费	bei shang xiao fei	870
+港车北上	gang che bei shang	875
+澳车北上	ao che bei shang	865
+深港通	shen gang tong	870
+广漂	guang piao	870
+
+# === 4. 广东日常饮食 / 茶楼 / 糖水 / 风俗口语 ===
+靓仔	liang zai	880
+靓女	liang nv	880
+饮茶	yin cha	880
+叹茶	tan cha	875
+一盅两件	yi zhong liang jian	870
+茶位费	cha wei fei	870
+艇仔粥	ting zai zhou	875
+及第粥	ji di zhou	865
+生滚粥	sheng gun zhou	875
+猪杂粥	zhu za zhou	870
+干炒牛河	gan chao niu he	880
+湿炒牛河	shi chao niu he	865
+云吞面	yun tun mian	880
+竹升面	zhu sheng mian	875
+牛腩面	niu nan mian	875
+猪脚饭	zhu jiao fan	880
+隆江猪脚饭	long jiang zhu jiao fan	875
+烧鹅	shao e	880
+深井烧鹅	shen jing shao e	865
+脆皮烧肉	cui pi shao rou	870
+蜜汁叉烧	mi zhi cha shao	870
+盐焗鸡	yan ju ji	875
+窑鸡	yao ji	870
+老火汤	lao huo tang	880
+例汤	li tang	870
+凉茶	liang cha	880
+廿四味	nian si wei	865
+鸡骨草	ji gu cao	870
+夏枯草	xia ku cao	870
+糖水铺	tang shui pu	875
+姜撞奶	jiang zhuang nai	875
+顺德双皮奶	shun de shuang pi nai	865
+清补凉	qing bu liang	875
+杏仁糊	xing ren hu	865
+芝麻糊	zhi ma hu	875
+核桃露	he tao lu	870
+红豆沙	hong dou sha	875
+绿豆沙	lv dou sha	875
+马蹄爽	ma ti shuang	865
+海底椰	hai di ye	870
+啫啫煲	zhe zhe bao	875
+避风塘	bi feng tang	875
+白灼	bai zhuo	875
+白灼菜心	bai zhuo cai xin	865
+白灼虾	bai zhuo xia	870
+豉汁排骨	chi zhi pai gu	875
+虎皮凤爪	hu pi feng zhua	870
+凤爪	feng zhua	875
+金钱肚	jin qian du	875
+红米肠	hong mi chang	875
+糯米鸡	nuo mi ji	875
+叉烧酥	cha shao su	870
+马蹄糕	ma ti gao	870
+萝卜糕	luo bo gao	875
+榴莲酥	liu lian su	870
+菠萝包	bo luo bao	880
+西多士	xi duo shi	870
+漏奶华	lou nai hua	865
+冻鸳鸯	dong yuan yang	870
+咸柠七	xian ning qi	875
+阿华田	a hua tian	875
+好立克	hao li ke	865
+维他奶	wei ta nai	880
+沙士	sha shi	865
+回南天	hui nan tian	885
+龙舟水	long zhou shui	875
+台风天	tai feng tian	880
+挂风球	gua feng qiu	870
+八号风球	ba hao feng qiu	875
+利是	li shi	875
+派利是	pai li shi	870
+逗利是	dou li shi	870
+行花街	xing hua jie	875
+迎春花市	ying chun hua shi	870
+年桔	nian ju	865
+盆菜	pen cai	875
+拜山	bai shan	875
+醒狮	xing shi	875
+龙舟饭	long zhou fan	865
+扒龙舟	pa long zhou	865
+煲剧	bao ju	880
+拍拖	pai tuo	880
+埋单	mai dan	880
+走冰	zou bing	875
+少冰	shao bing	875
+多冰	duo bing	865
+走甜	zou tian	875
+少甜	shao tian	875
+走青	zou qing	865
+加底	jia di	865
+落单	luo dan	875
+搞掂	gao dian	880
+唔该	wu gai	875
+好彩	hao cai	875
+稳阵	wen zhen	870
+抵买	di mai	870
+抵食	di shi	870
+好抵	hao di	865
+着数	zhuo shu	870
+得闲	de xian	870
+饮胜	yin sheng	865
+冲凉	chong liang	875
+行街	xing jie	870
+吹水	chui shui	875
+搭台	da tai	870
+等位	deng wei	875
+
+# === 5. 一线都市生活 / 消费 / 通勤 / 租房 ===
+山姆	shan mu	885
+开市客	kai shi ke	880
+盒马	he ma	885
+盒马鲜生	he ma xian sheng	875
+朴朴	pu pu	880
+叮咚买菜	ding dong mai cai	875
+小象超市	xiao xiang chao shi	870
+华润万家	hua run wan jia	875
+天虹	tian hong	875
+胖东来	pang dong lai	880
+瑞幸	rui xing	885
+库迪	ku di	875
+霸王茶姬	ba wang cha ji	880
+喜茶	xi cha	885
+奈雪	nai xue	880
+茶百道	cha bai dao	875
+古茗	gu ming	875
+沪上阿姨	hu shang a yi	875
+一点点	yi dian dian	875
+蜜雪冰城	mi xue bing cheng	880
+阿嬷手作	a mo shou zuo	865
+握手楼	wo shou lou	865
+农民房	nong min fang	875
+整租	zheng zu	880
+合租	he zu	880
+押二付一	ya er fu yi	875
+押一付一	ya yi fu yi	875
+二房东	er fang dong	875
+社康	she kang	880
+社康中心	she kang zhong xin	875
+一档医保	yi dang yi bao	870
+二档医保	er dang yi bao	865
+医保卡	yi bao ka	880
+公积金	gong ji jin	885
+摇号	yao hao	880
+绿牌	lv pai	875
+限行	xian xing	880
+早高峰	zao gao feng	880
+晚高峰	wan gao feng	880
+地铁口	di tie kou	880
+接驳车	jie bo che	875
+顺风车	shun feng che	880
+网约车	wang yue che	880
+代驾	dai jia	880
+共享单车	gong xiang dan che	880
+电瓶车	dian ping che	880
+换电柜	huan dian gui	870
+充电柜	chong dian gui	870
+快递驿站	kuai di yi zhan	875
+菜鸟驿站	cai niao yi zhan	880
+丰巢	feng chao	880
+闪送	shan song	880
+跑腿	pao tui	880
+
+# === 6. 深圳一线科技 / 硬件 / 跨境 / 2026-2027 产业 ===
+腾讯	teng xun	885
+华为	hua wei	885
+比亚迪	bi ya di	885
+大疆	da jiang	885
+顺丰	shun feng	885
+招行	zhao hang	880
+迈瑞	mai rui	875
+传音	chuan yin	875
+影石	ying shi	875
+拓竹	tuo zhu	875
+安克	an ke	880
+绿联	lv lian	880
+希音	xi yin	880
+字节跳动	zi jie tiao dong	880
+米哈游	mi ha you	875
+小红书	xiao hong shu	885
+哔哩哔哩	bi li bi li	880
+拼多多	pin duo duo	885
+宁德时代	ning de shi dai	880
+小鹏	xiao peng	880
+蔚来	wei lai	880
+理想	li xiang	885
+问界	wen jie	880
+极氪	ji ke	875
+小米汽车	xiao mi qi che	875
+鸿蒙	hong meng	885
+智驾	zhi jia	885
+城市领航	cheng shi ling hang	865
+超充	chao chong	880
+液冷超充	ye leng chao chong	865
+储能	chu neng	880
+户储	hu chu	865
+便携储能	bian xie chu neng	860
+人形机器人	ren xing ji qi ren	875
+具身智能	ju shen zhi neng	875
+低空经济	di kong jing ji	875
+无人机配送	wu ren ji pei song	865
+空中出租车	kong zhong chu zu che	855
+智能眼镜	zhi neng yan jing	870
+智能戒指	zhi neng jie zhi	865
+创客	chuang ke	875
+打板	da ban	875
+贴片	tie pian	875
+手板	shou ban	875
+公模	gong mo	875
+私模	si mo	875
+开私模	kai si mo	865
+贴牌	tie pai	880
+代工	dai gong	880
+工厂直发	gong chang zhi fa	865
+档口	dang kou	880
+跨境物流	kua jing wu liu	875
+海派	hai pai	875
+空派	kong pai	875
+海卡	hai ka	870
+美森	mei sen	875
+以星	yi xing	870
+双清包税	shuang qing bao shui	875
+报关	bao guan	880
+退税	tui shui	880
+出口退税	chu kou tui shui	875
+结汇	jie hui	875
+离岸账户	li an zhang hu	870
+香港账户	xiang gang zhang hu	870
+香港公司	xiang gang gong si	875
+港股	gang gu	880
+美股	mei gu	880

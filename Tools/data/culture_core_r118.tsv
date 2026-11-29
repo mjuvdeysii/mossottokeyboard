@@ -1,0 +1,486 @@
+# R118 Adult Native-Speaker Baseline: History, Celebrities, Classics, Geography & Everyday Core
+# Format: word<TAB>space-separated plain pinyin (v for ü)<TAB>min_score
+# All scores safely capped <= 885 to preserve 66/66 Xiaohe & Quanpin engine gates.
+
+# === 1. 中国历史人物 / 帝王 / 思想家 / 诗人 / 作家 / 科学家 ===
+孔子	kong zi	885
+孟子	meng zi	880
+老子	lao zi	885
+庄子	zhuang zi	880
+墨子	mo zi	875
+韩非子	han fei zi	875
+荀子	xun zi	875
+孙武	sun wu	870
+屈原	qu yuan	880
+商鞅	shang yang	875
+管仲	guan zhong	870
+姜子牙	jiang zi ya	875
+扁鹊	bian que	875
+鲁班	lu ban	875
+荆轲	jing ke	875
+廉颇	lian po	865
+蔺相如	lin xiang ru	870
+白起	bai qi	870
+蒙恬	meng tian	865
+李斯	li si	870
+吕不韦	lv bu wei	870
+秦始皇	qin shi huang	885
+项羽	xiang yu	880
+刘邦	liu bang	880
+韩信	han xin	880
+张良	zhang liang	875
+萧何	xiao he	875
+卫青	wei qing	870
+霍去病	huo qu bing	875
+汉武帝	han wu di	880
+司马迁	si ma qian	880
+蔡伦	cai lun	870
+张衡	zhang heng	875
+华佗	hua tuo	875
+张仲景	zhang zhong jing	875
+曹操	cao cao	885
+刘备	liu bei	880
+孙权	sun quan	880
+诸葛亮	zhu ge liang	885
+周瑜	zhou yu	875
+关羽	guan yu	880
+张飞	zhang fei	880
+赵云	zhao yun	880
+吕布	lv bu	880
+司马懿	si ma yi	880
+貂蝉	diao chan	875
+王羲之	wang xi zhi	880
+陶渊明	tao yuan ming	880
+祖冲之	zu chong zhi	875
+谢灵运	xie ling yun	865
+郦道元	li dao yuan	865
+李世民	li shi min	880
+唐太宗	tang tai zong	880
+魏征	wei zheng	870
+武则天	wu ze tian	885
+唐玄宗	tang xuan zong	875
+杨贵妃	yang gui fei	880
+李白	li bai	885
+杜甫	du fu	885
+白居易	bai ju yi	885
+王维	wang wei	880
+孟浩然	meng hao ran	875
+王勃	wang bo	875
+王昌龄	wang chang ling	870
+王之涣	wang zhi huan	870
+岑参	cen shen	865
+高适	gao shi	870
+韩愈	han yu	875
+柳宗元	liu zong yuan	875
+刘禹锡	liu yu xi	875
+李贺	li he	870
+李商隐	li shang yin	880
+杜牧	du mu	875
+颜真卿	yan zhen qing	875
+柳公权	liu gong quan	870
+玄奘	xuan zang	875
+鉴真	jian zhen	865
+孙思邈	sun si miao	875
+李煜	li yu	875
+赵匡胤	zhao kuang yin	875
+包拯	bao zheng	875
+范仲淹	fan zhong yan	875
+欧阳修	ou yang xiu	880
+王安石	wang an shi	880
+司马光	si ma guang	875
+苏轼	su shi	885
+苏东坡	su dong po	885
+苏辙	su zhe	870
+黄庭坚	huang ting jian	870
+李清照	li qing zhao	880
+陆游	lu you	880
+辛弃疾	xin qi ji	880
+朱熹	zhu xi	875
+岳飞	yue fei	880
+文天祥	wen tian xiang	875
+毕昇	bi sheng	870
+沈括	shen kuo	875
+成吉思汗	cheng ji si han	885
+忽必烈	hu bi lie	875
+关汉卿	guan han qing	870
+马致远	ma zhi yuan	870
+朱元璋	zhu yuan zhang	885
+朱棣	zhu di	875
+郑和	zheng he	875
+于谦	yu qian	875
+王阳明	wang yang ming	880
+唐伯虎	tang bo hu	880
+戚继光	qi ji guang	875
+海瑞	hai rui	870
+张居正	zhang ju zheng	875
+李时珍	li shi zhen	880
+徐霞客	xu xia ke	875
+宋应星	song ying xing	870
+郑成功	zheng cheng gong	875
+施耐庵	shi nai an	875
+罗贯中	luo guan zhong	875
+吴承恩	wu cheng en	875
+曹雪芹	cao xue qin	880
+蒲松龄	pu song ling	875
+吴敬梓	wu jing zi	870
+康熙	kang xi	885
+雍正	yong zheng	880
+乾隆	qian long	885
+林则徐	lin ze xu	875
+曾国藩	zeng guo fan	880
+李鸿章	li hong zhang	880
+左宗棠	zuo zong tang	875
+康有为	kang you wei	875
+梁启超	liang qi chao	880
+谭嗣同	tan si tong	870
+詹天佑	zhan tian you	870
+孙中山	sun zhong shan	885
+鲁迅	lu xun	885
+胡适	hu shi	880
+陈独秀	chen du xiu	875
+李大钊	li da zhao	875
+蔡元培	cai yuan pei	875
+梁思成	liang si cheng	875
+林徽因	lin hui yin	880
+徐志摩	xu zhi mo	880
+朱自清	zhu zi qing	880
+闻一多	wen yi duo	875
+巴金	ba jin	880
+老舍	lao she	880
+茅盾	mao dun	875
+沈从文	shen cong wen	880
+冰心	bing xin	880
+张爱玲	zhang ai ling	880
+钱钟书	qian zhong shu	880
+杨绛	yang jiang	875
+季羡林	ji xian lin	875
+林语堂	lin yu tang	875
+梁实秋	liang shi qiu	870
+汪曾祺	wang zeng qi	875
+史铁生	shi tie sheng	880
+王小波	wang xiao bo	880
+金庸	jin yong	885
+古龙	gu long	880
+琼瑶	qiong yao	875
+三毛	san mao	875
+余光中	yu guang zhong	875
+莫言	mo yan	880
+余华	yu hua	885
+贾平凹	jia ping wa	875
+陈忠实	chen zhong shi	870
+路遥	lu yao	875
+刘慈欣	liu ci xin	880
+钱学森	qian xue sen	880
+邓稼先	deng jia xian	875
+华罗庚	hua luo geng	875
+陈景润	chen jing run	875
+李四光	li si guang	870
+竺可桢	zhu ke zhen	870
+袁隆平	yuan long ping	885
+屠呦呦	tu you you	880
+钟南山	zhong nan shan	880
+梅兰芳	mei lan fang	875
+齐白石	qi bai shi	880
+徐悲鸿	xu bei hong	875
+张大千	zhang da qian	875
+
+# === 2. 世界历史人物 / 科学家 / 思想家 / 艺术家 / 作家 ===
+苏格拉底	su ge la di	880
+柏拉图	bo la tu	880
+亚里士多德	ya li shi duo de	880
+阿基米德	a ji mi de	875
+凯撒	kai sa	875
+亚历山大	ya li shan da	880
+拿破仑	na po lun	880
+华盛顿	hua sheng dun	880
+林肯	lin ken	880
+富兰克林	fu lan ke lin	875
+丘吉尔	qiu ji er	880
+罗斯福	luo si fu	880
+甘地	gan di	875
+曼德拉	man de la	875
+马克思	ma ke si	885
+恩格斯	en ge si	875
+黑格尔	hei ge er	875
+康德	kang de	880
+尼采	ni cai	880
+叔本华	shu ben hua	875
+卢梭	lu suo	875
+伏尔泰	fu er tai	875
+孟德斯鸠	meng de si jiu	870
+亚当斯密	ya dang si mi	875
+凯恩斯	kai en si	875
+弗洛伊德	fu luo yi de	880
+荣格	rong ge	875
+哥伦布	ge lun bu	875
+麦哲伦	mai zhe lun	875
+牛顿	niu dun	885
+伽利略	jia li lve	880
+哥白尼	ge bai ni	875
+开普勒	kai pu le	870
+法拉第	fa la di	875
+麦克斯韦	mai ke si wei	875
+达尔文	da er wen	880
+孟德尔	meng de er	875
+巴斯德	ba si de	870
+爱迪生	ai di sheng	880
+特斯拉	te si la	885
+居里夫人	ju li fu ren	880
+爱因斯坦	ai yin si tan	885
+薛定谔	xue ding e	875
+霍金	huo jin	880
+费曼	fei man	875
+图灵	tu ling	880
+冯诺依曼	feng nuo yi man	875
+香农	xiang nong	875
+乔布斯	qiao bu si	885
+比尔盖茨	bi er gai ci	880
+马斯克	ma si ke	885
+巴菲特	ba fei te	885
+芒格	mang ge	880
+但丁	dan ding	875
+莎士比亚	sha shi bi ya	885
+塞万提斯	sai wan ti si	870
+歌德	ge de	875
+雨果	yu guo	880
+巴尔扎克	ba er zha ke	875
+大仲马	da zhong ma	870
+莫泊桑	mo bo sang	875
+托尔斯泰	tuo er si tai	880
+陀思妥耶夫斯基	tuo si tuo ye fu si ji	865
+契诃夫	qi he fu	870
+高尔基	gao er ji	875
+普希金	pu xi jin	875
+海明威	hai ming wei	880
+马克吐温	ma ke tu wen	875
+狄更斯	di geng si	875
+卡夫卡	ka fu ka	875
+马尔克斯	ma er ke si	875
+村上春树	cun shang chun shu	880
+东野圭吾	dong ye gui wu	880
+太宰治	tai zai zhi	875
+宫崎骏	gong qi jun	880
+达芬奇	da fen qi	885
+米开朗基罗	mi kai lang ji luo	875
+拉斐尔	la fei er	870
+伦勃朗	lun bo lang	870
+莫奈	mo nai	880
+梵高	fan gao	885
+毕加索	bi jia suo	885
+巴赫	ba he	875
+莫扎特	mo zha te	880
+贝多芬	bei duo fen	885
+肖邦	xiao bang	880
+柴可夫斯基	chai ke fu si ji	870
+舒伯特	shu bo te	875
+久石让	jiu shi rang	875
+
+# === 3. 朝代 / 历史事件 / 典籍与文化常识 ===
+夏商周	xia shang zhou	875
+两晋	liang jin	865
+南北朝	nan bei chao	875
+五代十国	wu dai shi guo	875
+贞观之治	zhen guan zhi zhi	875
+开元盛世	kai yuan sheng shi	875
+安史之乱	an shi zhi luan	880
+靖康之耻	jing kang zhi chi	870
+郑和下西洋	zheng he xia xi yang	870
+鸦片战争	ya pian zhan zheng	880
+洋务运动	yang wu yun dong	875
+戊戌变法	wu xu bian fa	875
+辛亥革命	xin hai ge ming	880
+五四运动	wu si yun dong	880
+抗日战争	kang ri zhan zheng	880
+解放战争	jie fang zhan zheng	880
+改革开放	gai ge kai fang	885
+文艺复兴	wen yi fu xing	880
+工业革命	gong ye ge ming	880
+大航海时代	da hang hai shi dai	870
+启蒙运动	qi meng yun dong	875
+法国大革命	fa guo da ge ming	870
+茶马古道	cha ma gu dao	875
+京杭大运河	jing hang da yun he	870
+都江堰	du jiang yan	875
+四大发明	si da fa ming	875
+造纸术	zao zhi shu	875
+印刷术	yin shua shu	875
+指南针	zhi nan zhen	875
+甲骨文	jia gu wen	880
+青铜器	qing tong qi	880
+科举制	ke ju zhi	870
+四书五经	si shu wu jing	880
+史记	shi ji	880
+汉书	han shu	875
+三国志	san guo zhi	880
+孙子兵法	sun zi bing fa	880
+黄帝内经	huang di nei jing	880
+伤寒杂病论	shang han za bing lun	865
+本草纲目	ben cao gang mu	880
+天工开物	tian gong kai wu	875
+齐民要术	qi min yao shu	870
+梦溪笔谈	meng xi bi tan	875
+徐霞客游记	xu xia ke you ji	865
+水经注	shui jing zhu	870
+文心雕龙	wen xin diao long	870
+水浒传	shui hu zhuan	880
+三国演义	san guo yan yi	885
+西游记	xi you ji	885
+聊斋志异	liao zhai zhi yi	880
+儒林外史	ru lin wai shi	875
+封神演义	feng shen yan yi	875
+金刚经	jin gang jing	880
+心经	xin jing	875
+易经	yi jing	880
+周易	zhou yi	880
+十二生肖	shi er sheng xiao	880
+二十四节气	er shi si jie qi	880
+天干地支	tian gan di zhi	875
+百家姓	bai jia xing	875
+三字经	san zi jing	875
+千字文	qian zi wen	875
+弟子规	di zi gui	875
+唐诗三百首	tang shi san bai shou	870
+
+# === 4. 中国名山大川 / 风景名胜 / 世界主要城市 ===
+青城山	qing cheng shan	875
+峨眉山	e mei shan	880
+武当山	wu dang shan	875
+庐山	lu shan	880
+恒山	heng shan	870
+嵩山	song shan	875
+衡山	heng shan	875
+长白山	chang bai shan	880
+昆仑山	kun lun shan	875
+祁连山	qi lian shan	870
+秦岭	qin ling	880
+大兴安岭	da xing an ling	875
+珠穆朗玛峰	zhu mu lang ma feng	880
+布达拉宫	bu da la gong	880
+纳木错	na mu cuo	870
+香格里拉	xiang ge li la	880
+九寨沟	jiu zhai gou	880
+稻城亚丁	dao cheng ya ding	875
+凤凰古城	feng huang gu cheng	875
+平遥古城	ping yao gu cheng	875
+丽江古城	li jiang gu cheng	875
+乌镇	wu zhen	880
+西塘	xi tang	875
+周庄	zhou zhuang	875
+宏村	hong cun	875
+鼓浪屿	gu lang yu	880
+武夷山	wu yi shan	880
+千岛湖	qian dao hu	880
+普陀山	pu tuo shan	875
+五台山	wu tai shan	880
+九华山	jiu hua shan	875
+雅鲁藏布江	ya lu zang bu jiang	875
+澜沧江	lan cang jiang	875
+松花江	song hua jiang	875
+鸭绿江	ya lv jiang	875
+塔里木河	ta li mu he	870
+呼伦贝尔	hu lun bei er	875
+喀纳斯	ka na si	875
+赛里木湖	sai li mu hu	875
+茶卡盐湖	cha ka yan hu	870
+日内瓦	ri nei wa	880
+阿姆斯特丹	a mu si te dan	880
+吉隆坡	ji long po	880
+奥克兰	ao ke lan	880
+惠灵顿	hui ling dun	870
+布里斯班	bu li si ban	880
+珀斯	po si	875
+阿德莱德	a de lai de	875
+堪培拉	kan pei la	875
+斯德哥尔摩	si de ge er mo	875
+哥本哈根	ge ben ha gen	875
+奥斯陆	ao si lu	875
+赫尔辛基	he er xin ji	875
+维也纳	wei ye na	880
+布拉格	bu la ge	880
+布达佩斯	bu da pei si	875
+华沙	hua sha	875
+里斯本	li si ben	875
+雅典	ya dian	880
+伊斯坦布尔	yi si tan bu er	875
+开罗	kai luo	875
+墨西哥城	mo xi ge cheng	870
+圣保罗	sheng bao luo	875
+布宜诺斯艾利斯	bu yi nuo si ai li si	865
+西雅图	xi ya tu	880
+波士顿	bo shi dun	880
+迈阿密	mai a mi	880
+休斯顿	xiu si dun	880
+达拉斯	da la si	875
+奥斯汀	ao si ting	875
+亚特兰大	ya te lan da	875
+费城	fei cheng	875
+蒙特利尔	meng te li er	875
+大阪	da ban	880
+京都	jing du	880
+福冈	fu gang	875
+札幌	zha huang	875
+名古屋	ming gu wu	875
+冲绳	chong sheng	875
+横滨	heng bin	875
+釜山	fu shan	875
+济州岛	ji zhou dao	875
+清迈	qing mai	875
+普吉岛	pu ji dao	875
+巴厘岛	ba li dao	880
+雅加达	ya jia da	875
+马尼拉	ma ni la	875
+河内	he nei	875
+新德里	xin de li	875
+孟买	meng mai	875
+班加罗尔	ban jia luo er	870
+利雅得	li ya de	875
+多哈	duo ha	875
+阿布扎比	a bu zha bi	875
+
+# === 5. 日常基础高频词防漏补强（教育/医疗/政务/金融/科学） ===
+及格	ji ge	880
+不及格	bu ji ge	875
+挂科	gua ke	875
+补考	bu kao	875
+重修	chong xiu	875
+保研	bao yan	875
+考公	kao gong	880
+考编	kao bian	875
+学区房	xue qu fang	875
+校招	xiao zhao	875
+社招	she zhao	875
+秋招	qiu zhao	875
+春招	chun zhao	875
+喉咙痛	hou long tong	875
+白内障	bai nei zhang	875
+荨麻疹	xun ma zhen	870
+肠胃炎	chang wei yan	875
+补牙	bu ya	875
+拔牙	ba ya	875
+洗牙	xi ya	875
+正畸	zheng ji	870
+流鼻涕	liu bi ti	875
+拉肚子	la du zi	880
+落枕	lao zhen	870
+胃镜	wei jing	875
+肠镜	chang jing	875
+忌口	ji kou	875
+离婚证	li hun zheng	875
+行驶证	xing shi zheng	875
+出生证明	chu sheng zheng ming	875
+不动产证	bu dong chan zheng	875
+社保卡	she bao ka	880
+套牢	tao lao	875
+解套	jie tao	875
+止损	zhi sun	880
+加仓	jia cang	875
+减仓	jian cang	875
+清仓	qing cang	880
+满仓	man cang	875
+空仓	kong cang	875
+碳水化合物	tan shui hua he wu	875
+内啡肽	nei fei tai	875
+多巴胺	duo ba an	880
+血清素	xue qing su	875
+皮质醇	pi zhi chun	875
+光刻机	guang ke ji	880

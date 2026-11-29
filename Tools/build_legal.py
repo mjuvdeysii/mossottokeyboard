@@ -9,11 +9,11 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = "https://mosto-keyboard.pages.dev"
-SUPPORT_URL = "https://mosto-keyboard.pages.dev/#support"
 MOSSLING_SITE = "https://mossotto.pages.dev/"
+SITE = MOSSLING_SITE.rstrip("/") + "/keyboard"
+SUPPORT_URL = SITE + "/#support"
 MOSSLING_STORE = "https://apps.apple.com/app/id6825856138"
-EFFECTIVE = "2026 年 11 月 24 日"
+EFFECTIVE = "2026 年 11 月 29 日"
 
 URL_RX = re.compile(r"https://[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+")
 
@@ -26,7 +26,7 @@ DOCS = [
             (
                 "一、适用范围与运营主体",
                 [
-                    "本隐私政策适用于 iOS 应用「Mosto键盘」及其配套系统键盘扩展（以下合称“本应用”）。本应用的开发者与运营主体以 Apple App Store 商品页公示的磨石工坊（Mosto Works）为准。",
+                    "本隐私政策适用于 iOS 应用「Mosto键盘」及其配套系统键盘扩展（以下合称“本应用”）。本应用的开发者与运营主体以 Apple App Store 商品页公示的磨石工坊 · Mosto Works 为准。",
                     "本应用无需注册账号，不包含广告、数据统计分析、崩溃上报或任何第三方追踪 SDK。依据《常见类型移动互联网应用程序必要个人信息范围规定》，输入法类基本功能服务无需提供任何个人信息即可完整使用。",
                 ],
             ),
@@ -72,7 +72,7 @@ DOCS = [
                 [
                     "你可以随时查阅并彻底清除本机保留的本地数据：",
                     [
-                        "清除输入学习数据：在系统键盘内点击顶栏设置 › 学习 ›“清空已学习的词语与触点习惯”，即可立即清除全部个人学习词库与触点偏移；",
+                        "清除输入学习数据：在系统键盘内点击控制台 › 更多 › 本机词库 ›“清空已学习的词语与触点习惯”，即可立即清除全部个人学习词库与触点偏移；",
                         "清除全部本机数据：卸载 Mosto键盘后，设备中保存的所有配置、词库学习记录与彩蛋最高分将被 iOS 系统彻底清除；开发者无任何云端留存。",
                     ],
                 ],
@@ -98,8 +98,8 @@ DOCS = [
             (
                 "一、条款适用与服务性质",
                 [
-                    "本协议约定你与磨石工坊（Mosto Works，下称“开发者”）之间就下载、安装与使用 Mosto键盘（下称“本应用”）所形成的权利义务。安装或继续使用本应用，即表示你已阅读并同意本协议。",
-                    "本应用为免费提供的纯离线商业工具软件，不含广告、订阅或应用内购买；后续版本更新通过 Apple App Store 统一分发。",
+                    "本协议约定你与磨石工坊 · Mosto Works（下称“开发者”）之间就下载、安装与使用 Mosto键盘（下称“本应用”）所形成的权利义务。安装或继续使用本应用，即表示你已阅读并同意本协议。",
+                    "本应用为免费提供的纯离线工具软件，不含广告、订阅或应用内购买；后续版本更新通过 Apple App Store 统一分发。",
                 ],
             ),
             (
@@ -120,8 +120,8 @@ DOCS = [
             (
                 "四、原创知识产权与品牌归属",
                 [
-                    "Mosto键盘的核心中文输入解码引擎、触点概率纠错模型、双段内存映射索引架构、滑键与游标手势交互体系、实体键帽与夜间光效视觉规范，均系开发者原创设计作品与著作权资产。",
-                    "原创角色形象（Moss、Otto 与 Mosto）、3D/2D 造型、界面视觉与名称“Mosto键盘”“摸索台灯”归开发者所有，未经书面授权不得用于商业混淆、复制或仿冒。",
+                    "Mosto键盘的核心中文输入解码引擎、触点概率纠错模型、本机离线词库索引结构、滑键与游标手势交互体系、实体键帽与夜间光效视觉规范，均系开发者原创设计作品与著作权资产。",
+                    "原创角色形象（Moss、Otto 与 Mosto）、3D/2D 造型、界面视觉与名称“磨石工坊”“Mosto Works”“Mosto键盘”“摸索台灯”归开发者所有，未经书面授权不得用于商业混淆、复制或仿冒。",
                     "本应用在构建中合规引用的第三方开放语言数据与构建组件，详见“第三方致谢与合规声明”。",
                 ],
             ),
@@ -155,7 +155,7 @@ DOCS = [
                 [
                     "Mosto键盘坚持完全本机计算、不依赖云端词库。本应用的核心解码器、触点纠错模型与交互视觉为开发者原创作品；离线词库、语言统计与表情元数据基于以下开放数据项目合规整理与署名致谢：",
                     [
-                        "万象开放词库与语法模型（rime-wanxiang-data，作者 amzxyz）：提供基础中文单字词库、现代英文补充词表与整句/联想 N-gram 语言统计语料，经本机离线筛选、重标度与双段压缩蒸馏后使用（CC-BY-4.0）",
+                        "万象开放词库与语法模型（rime-wanxiang-data，作者 amzxyz）：提供基础中文单字词库、现代英文补充词表与整句/联想语言统计语料，经本机离线筛选与压缩整理后使用（CC-BY-4.0）",
                         "SymSpell 英文词频表（frequency_dictionary_en_82_765）：提供英文基础词频统计，基于 Google Books Ngram（CC-BY-3.0）与 SCOWL（宽松许可）整理，用于中英混输候选排序（MIT）",
                         "Emojibase：提供标准 Unicode Emoji 列表、分组与版本元数据（MIT）",
                         "Unicode CLDR：提供标准中文表情名称与检索词，用于本机表情联想（Unicode-3.0）",
@@ -177,15 +177,17 @@ DOCS = [
             (
                 "三、同门产品与官方支持",
                 [
-                    "同门系列作品：《摸索台灯》（Mossling）与《Mosto键盘》均属独立厂牌「磨石工坊（Mosto Works）」，Moss、Otto 与 Mosto 均由同一独立开发者创作。",
+                    "同门系列作品：《摸索台灯》（Mossling）与《Mosto键盘》均属独立厂牌「磨石工坊 · Mosto Works」，Moss、Otto 与 Mosto 均由同一独立开发者创作。",
                     "如需获取使用帮助、查阅最新说明或提交意见反馈，请通过下方官方支持中心联系我们。",
                 ],
             ),
         ],
         [
-            ("访问 Mosto键盘 官网与支持", "查看《摸索台灯》与官方帮助", SUPPORT_URL),
-            ("在 App Store 查看《摸索台灯》", "同门床头夜灯与亲子陪伴应用", MOSSLING_STORE),
+            ("访问 Mosto键盘 官网与支持", "查看启用指南、常见问答与反馈渠道", SUPPORT_URL),
+            ("在 App Store 查看《摸索台灯》", "磨石工坊 · Mosto Works 同门亲子陪伴应用", MOSSLING_STORE),
             ("查看 CC-BY-4.0 许可协议", "Creative Commons 官方条款", "https://creativecommons.org/licenses/by/4.0/"),
+            ("查看 MIT 许可协议", "Open Source Initiative 官方条款", "https://opensource.org/license/mit"),
+            ("查看 Unicode-3.0 许可协议", "Unicode Consortium 官方条款", "https://www.unicode.org/license.txt"),
         ],
     ),
 ]
@@ -277,12 +279,11 @@ a:hover{text-decoration:underline}
   color:var(--ink);
   letter-spacing:-.01em;
 }
-.brand-dot{
-  width:10px;
-  height:10px;
-  border-radius:999px;
-  background:linear-gradient(135deg,var(--violet),var(--amber));
-  box-shadow:0 0 12px color-mix(in srgb,var(--amber) 55%,transparent);
+.brand picture,.brand img{
+  display:block;
+  width:24px;
+  height:24px;
+  border-radius:6px;
 }
 nav{
   display:flex;
@@ -338,19 +339,36 @@ footer{
   font-size:13px;
   display:flex;
   justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap;
+}
+.footer-brand{
+  display:inline-flex;
+  align-items:center;
   gap:12px;
   flex-wrap:wrap;
+}
+.footer-brand picture,.footer-brand img{
+  display:block;
+  height:22px;
+  width:auto;
 }
 .footer-links{display:flex;gap:16px;flex-wrap:wrap}
 .footer-links a{color:var(--sub)}
 """
+
+FAVICON_TAGS = (
+    '<link rel="icon" type="image/svg+xml" href="brand/mosto-works-mark.svg" media="(prefers-color-scheme: light)">\n'
+    '<link rel="icon" type="image/svg+xml" href="brand/mosto-works-mark-dark.svg" media="(prefers-color-scheme: dark)">'
+)
 
 
 def nav_html(current="index"):
     links = [
         ("index.html", "首页", "index"),
         ("index.html#features", "核心能力", "features"),
-        ("index.html#family", "摸索台灯", "family"),
+        ("index.html#family", "磨石工坊", "family"),
         ("index.html#support", "官方支持", "support"),
         ("privacy.html", "隐私政策", "privacy"),
         ("terms.html", "用户协议", "terms"),
@@ -362,7 +380,10 @@ def nav_html(current="index"):
         nav_items.append(f'<a href="{href}"{cur}>{html.escape(label)}</a>')
     return (
         '<header class="topbar"><div class="topbar-inner">'
-        '<a class="brand" href="index.html"><span class="brand-dot"></span><span>Mosto键盘</span></a>'
+        '<a class="brand" href="index.html">'
+        '<picture><source srcset="brand/mosto-works-mark-dark.svg" media="(prefers-color-scheme: dark)">'
+        '<img src="brand/mosto-works-mark.svg" alt="磨石工坊 · Mosto Works" width="24" height="24"></picture>'
+        '<span>Mosto键盘</span></a>'
         f'<nav>{"".join(nav_items)}</nav>'
         "</div></header>"
     )
@@ -371,8 +392,13 @@ def nav_html(current="index"):
 def footer_html():
     return (
         "<footer>"
-        "<div>Mosto键盘 · 磨石工坊 · 纯离线零追踪 · © 2026 磨石工坊 Mosto Works</div>"
+        '<div class="footer-brand">'
+        '<a href="' + MOSSLING_SITE + '" aria-label="磨石工坊 · Mosto Works">'
+        '<picture><source srcset="brand/mosto-works-lockup-dark.svg" media="(prefers-color-scheme: dark)">'
+        '<img src="brand/mosto-works-lockup.svg" alt="磨石工坊 · Mosto Works" height="22"></picture></a>'
+        "<span>Mosto键盘 · 纯离线零追踪 · © 2026 磨石工坊 · Mosto Works</span></div>"
         '<div class="footer-links">'
+        '<a href="' + MOSSLING_SITE + '">磨石工坊总站</a>'
         '<a href="privacy.html">隐私政策</a>'
         '<a href="terms.html">用户协议</a>'
         '<a href="notices.html">第三方致谢与合规声明</a>'
@@ -387,6 +413,7 @@ LEGAL_PAGE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · Mosto键盘</title>
+{favicons}
 <style>
 {css}
 .doc-head{{margin-bottom:20px}}
@@ -417,7 +444,7 @@ LEGAL_PAGE = """<!doctype html>
 {nav}
 <main class="wrap narrow">
   <div class="doc-head">
-    <span class="pill">Mosto键盘 官方文档</span>
+    <span class="pill">磨石工坊 · Mosto键盘 官方文档</span>
     <h1>{title}</h1>
     <div class="doc-meta">生效日期：{effective}</div>
   </div>
@@ -464,7 +491,8 @@ def render_index_html():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mosto键盘 · 全拼九宫格离线精准中文输入法</title>
-<meta name="description" content="Mosto键盘是一款纯离线 iOS 中文输入法，原生支持全拼全键盘与单手九宫格，并内置可选双拼方案，以触点几何纠错与零联网隐私守护每天的高频输入。">
+<meta name="description" content="Mosto键盘是磨石工坊 · Mosto Works 出品的纯离线 iOS 中文输入法，原生支持全拼全键盘与单手九宫格，并内置可选双拼方案，以触点几何纠错与零联网隐私守护每天的高频输入。">
+{FAVICON_TAGS}
 <style>
 {SHARED_CSS}
 .hero{{
@@ -572,10 +600,10 @@ details p{{margin:8px 0 0;color:var(--sub);font-size:14.5px}}
         <span class="pill pill-moss">100% 本机离线 · 零联网</span>
       </div>
       <h1>把每天触碰最多次的屏幕，打磨到硬件级准度</h1>
-      <p>Mosto键盘是一款独立打造的纯离线中文 iOS 键盘。开箱即用全拼全键盘与九宫格全拼，融合触点几何纠错、48.3 MB 本机双段离线引擎与零“完全访问”隐私边界——由手机里的 Mosto，引出你书桌上的 Moss 与 Otto《摸索台灯》。</p>
+      <p>Mosto键盘是磨石工坊 · Mosto Works 独立打造的纯离线中文 iOS 键盘。开箱即用全拼全键盘与单手九宫格，融合触点几何纠错、48.3 MB 本机离线语言模型与零“完全访问”隐私边界，让每天的高频打字安静而顺手。</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="#support">App Store 即将上架 · 启用指引</a>
-        <a class="btn btn-secondary" href="#family">探索《摸索台灯》家族</a>
+        <a class="btn btn-secondary" href="#features">了解六大核心能力</a>
       </div>
     </div>
     <div class="hero-stage" aria-label="Mosto键盘触点纠错示意">
@@ -618,8 +646,8 @@ details p{{margin:8px 0 0;color:var(--sub);font-size:14.5px}}
     </article>
     <article class="card">
       <div class="icon-box">语</div>
-      <h3>48.3 MB 本机双段离线引擎</h3>
-      <p>单文件 8-bit 量化双段内存映射架构，同时承担 1204 万条 2–4 元整句解码与 38 万条上下文联想，毫秒响应零卡顿。</p>
+      <h3>48.3 MB 纯本机离线语言模型</h3>
+      <p>千万级开放中文语料离线蒸馏，同时承担整句解码与 38 万条上下文联想，毫秒响应、零网络等待。</p>
     </article>
     <article class="card">
       <div class="icon-box moss">隐</div>
@@ -634,9 +662,9 @@ details p{{margin:8px 0 0;color:var(--sub);font-size:14.5px}}
   </section>
 
   <div id="family" class="section-head">
-    <span class="pill pill-amber">Mosto键盘 IP 宇宙</span>
+    <span class="pill pill-amber">磨石工坊 · Mosto Works</span>
     <h2>认识住在键盘与书桌上的三位伙伴</h2>
-    <p>Mosto键盘是《摸索台灯》的日常高频入口先锋，在同一套日光暖瓷与夜间微光设计语言下陪伴左右。</p>
+    <p>Mosto键盘与《摸索台灯》同属磨石工坊 · Mosto Works，在同一套日光暖瓷与夜间微光设计语言下陪伴左右。</p>
   </div>
   <section class="family-grid">
     <article class="card">
@@ -664,6 +692,7 @@ details p{{margin:8px 0 0;color:var(--sub);font-size:14.5px}}
     </div>
     <div class="hero-cta">
       <a class="btn btn-primary" href="{MOSSLING_STORE}">前往 App Store 了解《摸索台灯》</a>
+      <a class="btn btn-secondary" href="{MOSSLING_SITE}">访问磨石工坊总站</a>
     </div>
   </section>
 
@@ -681,7 +710,7 @@ details p{{margin:8px 0 0;color:var(--sub);font-size:14.5px}}
         <li>在任意输入框长按地球键切换至 Mosto键盘即可使用（不开启“允许完全访问”也可正常完成全部输入与纠错）。</li>
       </ol>
       <div style="margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--surface-muted);font-size:14px;color:var(--sub)">
-        反馈与协助：请通过 <strong>App Store 商品页支持入口</strong> 或 <strong>TestFlight 反馈功能</strong> 与 Mosto Works 取得联系，我们会在第一时间跟进处理。
+        反馈与协助：请通过 <strong>App Store 商品页支持入口</strong> 或 <strong>TestFlight 反馈功能</strong> 与磨石工坊 · Mosto Works 取得联系，我们会在第一时间跟进处理。
       </div>
     </div>
     <div class="card">
@@ -696,7 +725,7 @@ details p{{margin:8px 0 0;color:var(--sub);font-size:14.5px}}
       </details>
       <details>
         <summary>如何清除我学过的词和触点习惯？</summary>
-        <p>在键盘内打开控制台 › 学习，轻点“清空已学习的词语与触点习惯”即可立即清空；卸载应用后所有本地记录也会随系统容器彻底删除。</p>
+        <p>在键盘内打开控制台 › 更多 › 本机词库，轻点“清空已学习的词语与触点习惯”即可立即清空；卸载应用后所有本地记录也会随系统容器彻底删除。</p>
       </details>
       <details>
         <summary>键盘内为什么不支持联网云同步？</summary>
@@ -720,6 +749,7 @@ def render_compat_stub(filename, title):
 <meta http-equiv="refresh" content="0; url=notices.html">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} · Mosto键盘</title>
+{FAVICON_TAGS}
 <style>{SHARED_CSS}</style>
 </head>
 <body>
@@ -745,6 +775,7 @@ def main():
                 LEGAL_PAGE.format(
                     title=html.escape(title),
                     effective=html.escape(EFFECTIVE),
+                    favicons=FAVICON_TAGS,
                     css=SHARED_CSS,
                     nav=nav_html(did),
                     body=render_legal_body(sections),

@@ -186,6 +186,7 @@ enum KeyboardTests {
         r112FlagshipMaturityAndErgonomicsGate(window)
         r113BlindAuditAnd2027VocabGate(window)
         r115FluencyAndMostoWorksBrandGate(window)
+        r116IdiomCoverageAndAntiNoiseGate(window)
         fuzz(window)
         KeyboardSettings.shared.scheme = saved.0; KeyboardSettings.shared.pinyinGrid = saved.1; KeyboardSettings.shared.english = saved.2
         report.insert(failures == 0 ? "ALL PASS (\(report.count) checks)" : "FAILURES \(failures)", at: 0)
@@ -5373,6 +5374,124 @@ enum KeyboardTests {
         log(redTeamOk && shortcutTop && liveDateOk && topRowOk && urlComOk && settingsOk,
             "r111.Flagship red-team vocab (24/24), UILexicon, live date, top-row digits, URL .com & one-handed settings hold",
             "vocab=\(hits)/\(redTeamCases.count) misses=\(misses) shortcut=\(shortcutTop) rq=\(liveDateOk) digits=\(topRowOk) url=\(urlComOk) settings=\(settingsOk)")
+    }
+
+    /// R116: Everyday idiom coverage (full pinyin + 4-letter 简拼 + 2+2 联想) and low-frequency fragment (碎话) pruning.
+    static func r116IdiomCoverageAndAntiNoiseGate(_ window: UIWindow) {
+        guard let lexURL = Bundle.main.url(forResource: "lexicon", withExtension: "bin"),
+              let lex = try? Lexicon(url: lexURL) else {
+            log(false, "r116.Idiom coverage & anti-noise gate", "lexicon load failed")
+            return
+        }
+        let dec = Decoder(lexicon: lex)
+        if let gURL = Bundle.main.url(forResource: "grammar", withExtension: "gram") {
+            dec.grammar = try? Grammar(url: gURL)
+        }
+        dec.scheme = .quanpin
+
+        func taps(_ s: String) -> [Tap] { s.map { Tap(key: $0, alternatives: [($0, 0)]) } }
+        let fullCases: [(String, String)] = [
+            ("wanshiruyi", "万事如意"),
+            ("yiyanweiding", "一言为定"),
+            ("tongzhougongji", "同舟共济"),
+            ("shuixiebutong", "水泄不通"),
+            ("lishangwanglai", "礼尚往来"),
+            ("dujujiangxin", "独具匠心"),
+            ("qingsongqieyi", "轻松惬意"),
+            ("tiezhengrushan", "铁证如山"),
+            ("congrongbupo", "从容不迫"),
+            ("shouzhudaitu", "守株待兔"),
+        ]
+        var fullMisses: [String] = []
+        for (py, want) in fullCases {
+            let top = dec.decode(taps(py)).candidates.first?.text ?? ""
+            if top != want { fullMisses.append("\(py)->\(top)") }
+        }
+
+        let abbrCases: [(String, String)] = [
+            ("yffs", "一帆风顺"),
+            ("bzbj", "不知不觉"),
+            ("wsry", "万事如意"),
+            ("qsqy", "轻松惬意"),
+            ("sxbt", "水泄不通"),
+            ("yjld", "一举两得"),
+        ]
+        var abbrMisses: [String] = []
+        for (ab, want) in abbrCases {
+            let top3 = dec.decode(taps(ab)).candidates.prefix(3).map { $0.text }
+            if !top3.contains(want) { abbrMisses.append("\(ab)->\(top3)") }
+        }
+
+        let predCases: [(String, String)] = [
+            ("一帆", "风顺"),
+            ("万事", "如意"),
+            ("雪中", "送炭"),
+            ("水落", "石出"),
+        ]
+        let predOk = predCases.allSatisfy { ctx, want in
+            dec.predictions(after: Array(ctx), limit: 6).contains(want)
+        }
+
+        // Verify low-frequency compositional fragments (碎话) are pruned from lexicon
+        let sylId = Dictionary(uniqueKeysWithValues: lex.syllables.enumerated().map { ($1, UInt16($0)) })
+        let noiseChecks: [(String, [String])] = [
+            ("挨个的", ["ai", "ge", "de"]),
+            ("不帅了", ["bu", "shuai", "le"]),
+            ("诧异地问", ["cha", "yi", "di", "wen"]),
+            ("不要活在", ["bu", "yao", "huo", "zai"]),
+            ("铵根离子", ["an", "gen", "li", "zi"]),
+        ]
+        let noiseClean = noiseChecks.allSatisfy { text, pys in
+            let ids = pys.compactMap { sylId[$0] }
+            guard ids.count == pys.count else { return true }
+            return lex.score(of: ids, text: text) == nil
+        }
+
+        // R117: Guangdong, Shenzhen, Greater Bay Area & Tier-1 Metropolis terms
+        let gbaCases: [(String, String)] = [
+            ("shenzhenwan", "深圳湾"),
+            ("wanxiangtiandi", "万象天地"),
+            ("futiankouan", "福田口岸"),
+            ("shenzhongtongdao", "深中通道"),
+            ("huinantian", "回南天"),
+            ("longjiangzhujiaofan", "隆江猪脚饭"),
+            ("ganchaoniuhe", "干炒牛河"),
+            ("gangchebeishang", "港车北上"),
+            ("shekangzhongxin", "社康中心"),
+            ("shuangqingbaoshui", "双清包税"),
+        ]
+        var gbaMisses: [String] = []
+        for (py, want) in gbaCases {
+            let top = dec.decode(taps(py)).candidates.first?.text ?? ""
+            if top != want { gbaMisses.append("\(py)->\(top)") }
+        }
+        let gbaPredOk = [("深圳", "湾"), ("深中", "通道"), ("回南", "天"), ("双清", "包税")].allSatisfy { ctx, want in
+            dec.predictions(after: Array(ctx), limit: 6).contains(want)
+        }
+
+        // R118: Adult native-speaker baseline (historical figures, classics, geography, everyday core)
+        let r118Top1: [(String, String)] = [
+            ("baijuyi", "白居易"),
+            ("chengjisihan", "成吉思汗"),
+            ("zhugeliang", "诸葛亮"),
+            ("sudongpo", "苏东坡"),
+            ("aiyinsitan", "爱因斯坦"),
+            ("budalagong", "布达拉宫"),
+            ("houlongtong", "喉咙痛"),
+        ]
+        var r118Misses: [String] = []
+        for (py, want) in r118Top1 {
+            let top = dec.decode(taps(py)).candidates.first?.text ?? ""
+            if top != want { r118Misses.append("\(py)->\(top)") }
+        }
+        for (py, want) in [("libai", "李白"), ("jige", "及格")] {
+            let top3 = dec.decode(taps(py)).candidates.prefix(3).map { $0.text }
+            if !top3.contains(want) { r118Misses.append("\(py)->\(top3)") }
+        }
+
+        log(fullMisses.isEmpty && abbrMisses.isEmpty && predOk && noiseClean && gbaMisses.isEmpty && gbaPredOk && r118Misses.isEmpty,
+            "r116-r118.Idioms, GBA/Shenzhen Tier-1, history/culture baseline, anti-noise predictions & fragment pruning hold",
+            "fullMiss=\(fullMisses) abbrMiss=\(abbrMisses) pred=\(predOk) noiseClean=\(noiseClean) gbaMiss=\(gbaMisses) gbaPred=\(gbaPredOk) r118Miss=\(r118Misses)")
     }
 }
 

@@ -1547,6 +1547,86 @@ public final class Decoder {
         "早点": ["睡", "休息", "回家", "出发"],
         "辅食": ["机", "添加", "食谱", "碗"],
         "绘本": ["故事", "推荐", "共读"],
+        // R116 高频成语 2+2 前后半段联想
+        "一帆": ["风顺"],
+        "万事": ["如意", "大吉", "顺遂"],
+        "心想": ["事成"],
+        "雪中": ["送炭"],
+        "锦上": ["添花"],
+        "脚踏": ["实地"],
+        "实事": ["求是"],
+        "循序": ["渐进"],
+        "持之": ["以恒"],
+        "坚持": ["不懈", "下去", "就是"],
+        "精益": ["求精"],
+        "全力": ["以赴", "支持"],
+        "迫不": ["及待"],
+        "豁然": ["开朗"],
+        "恍然": ["大悟"],
+        "游刃": ["有余"],
+        "事半": ["功倍"],
+        "未雨": ["绸缪"],
+        "亡羊": ["补牢"],
+        "络绎": ["不绝"],
+        "蒸蒸": ["日上"],
+        "焕然": ["一新"],
+        "独具": ["匠心", "特色"],
+        "栩栩": ["如生"],
+        "一言": ["为定", "难尽", "不合"],
+        "一诺": ["千金"],
+        "理所": ["当然"],
+        "毋庸": ["置疑"],
+        "显而": ["易见"],
+        "顺其": ["自然"],
+        "相濡": ["以沫"],
+        "同舟": ["共济"],
+        "礼尚": ["往来"],
+        "水落": ["石出"],
+        "真相": ["大白", "是什么"],
+        "铁证": ["如山"],
+        "板上": ["钉钉"],
+        "从容": ["不迫", "应对"],
+        "临危": ["不乱"],
+        "水泄": ["不通"],
+        "车水": ["马龙"],
+        "人山": ["人海"],
+        "精打": ["细算"],
+        "物美": ["价廉"],
+        "货比": ["三家"],
+        "赏心": ["悦目"],
+        "流连": ["忘返"],
+        "回味": ["无穷"],
+        "意犹": ["未尽"],
+        "轻松": ["惬意", "搞定", "一点"],
+        // R117 广东 / 深圳 / 粤港澳大湾区一线都市联想
+        "深圳": ["湾", "北站", "科技园", "前海", "天气"],
+        "福田": ["口岸", "中心", "站", "车公庙"],
+        "罗湖": ["口岸", "万象城", "东门"],
+        "南山": ["科技园", "万象天地", "海岸城", "蛇口"],
+        "宝安": ["机场", "壹方城", "西乡"],
+        "前海": ["湾", "万象前海", "山姆"],
+        "深中": ["通道"],
+        "港珠": ["澳大桥"],
+        "港澳": ["通行证", "大湾区", "签注"],
+        "香港": ["西九龙", "账户", "公司", "过关"],
+        "北上": ["消费", "港车"],
+        "港车": ["北上"],
+        "回南": ["天"],
+        "龙舟": ["水", "赛"],
+        "八号": ["风球"],
+        "隆江": ["猪脚饭"],
+        "干炒": ["牛河"],
+        "豉汁": ["排骨"],
+        "一盅": ["两件"],
+        "社康": ["中心"],
+        "一档": ["医保"],
+        "押二": ["付一"],
+        "菜鸟": ["驿站"],
+        "人形": ["机器人"],
+        "具身": ["智能"],
+        "低空": ["经济"],
+        "双清": ["包税"],
+        "出口": ["退税"],
     ]
 
     /// Next-word suggestions for the text before the cursor: what the language model has seen right after it (the
@@ -1558,7 +1638,7 @@ public final class Decoder {
         var scored: [(String, Double)] = []
         for (t, v) in grammar.continuations(after: context, limit: 40) {
             let chars = Array(t)
-            if chars.count == 2, wordScore(chars[0], chars[1]) == nil { continue }   // fragments, not words
+            if chars.count == 2, (wordScore(chars[0], chars[1]) ?? -Double.infinity) < predictionMinWord { continue }   // filter fragments & rare words
             // a lone character must be one people type on its own often (的 我 了, not 歹 of 好歹)
             if chars.count == 1, charScore(chars[0]) < predictionMinChar { continue }
             var score = v
@@ -1586,6 +1666,7 @@ public final class Decoder {
         for (t, _) in scored.sorted(by: { $0.1 > $1.1 }) where !out.contains(t) { out.append(t) }
         return Array(out.prefix(limit))
     }
+    public var predictionMinWord = 7.2
     public var predictionSplitWord = 11.0
     public var predictionSplitPenalty = 3.0
 

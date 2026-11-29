@@ -2,7 +2,7 @@
 
 
 
-> 核对日期：2026-11-29 · 适用版本：iOS 1.0（参考基线 Build 445 / R112 旗舰版） · 开发者：磨石工坊（Mosto Works）
+> 核对日期：2026-11-29 · 适用版本：iOS 1.0（参考基线 R114 旗舰版） · 开发者：磨石工坊 · Mosto Works
 
 > 规范依据：[Apple App Store Connect App Information](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/)、[Platform Version Information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)、[Screenshot Specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)。
 
@@ -32,7 +32,7 @@
 
 | **年龄分级（Age Rating）** | 必选 | `4+`（全部内容问卷均选「无 / 否」） | `4+` | 预计 4+ | 
 
-| **隐私政策网址（Privacy Policy URL）** | 必填 | `https://mosto-keyboard.pages.dev/privacy.html`（独立官网上线后填入） | 同左 | 须公开 HTTPS 可访问 | 
+| **隐私政策网址（Privacy Policy URL）** | 必填 | `https://mossotto.pages.dev/keyboard/privacy.html`（已接入磨石工坊统一官网） | 同左 | 须公开 HTTPS 可访问 | 
 
 | **中国大陆 App 备案号** | 中国区必填 | 取得后填写；未取得前先不勾选中国大陆店面 | — | 不阻断海外首发 | 
 
@@ -84,7 +84,7 @@
 
 ```
 
-每天被触碰最多次的交互面，值得与硬件同等级的准度、手势节奏与隐私边界。Mosto键盘是磨石工坊（Mosto Works）出品的纯离线中文 iOS 键盘——安静、克制，所有输入计算 100% 在你的设备本机完成。
+每天被触碰最多次的交互面，值得与硬件同等级的准度、手势节奏与隐私边界。Mosto键盘是磨石工坊 · Mosto Works出品的纯离线中文 iOS 键盘——安静、克制，所有输入计算 100% 在你的设备本机完成。
 
 
 
@@ -100,9 +100,9 @@
 
 
 
-【双段本机离线语言引擎】
+【纯本机离线语言引擎】
 
-纯离线内存映射架构（64 MB 离线资源，含 48.3 MB 语法模型）将千万级开放语料蒸馏后的 2–4 元整句解码与上下文联想全部封装在本地，配合 42 万+ 条中文词库与 4.4 万条英文词表，毫秒响应，无需网络等待。
+纯本机离线语言引擎（64 MB 离线资源，含 48.3 MB 语法模型）将千万级开放语料整理后的整句解码与上下文联想全部封装在本地，配合 42 万+ 条中文词库与 4.4 万条英文词表，毫秒响应，无需网络等待。
 
 
 
@@ -188,7 +188,7 @@ Key Features
 
 - Mainstream Full Pinyin & 9-Key T9: Fast whole-sentence Full Pinyin decoding, initials shorthand, inline mixed Chinese-English typing, 84% portrait one-handed alignment, and an 8-tile hardware control deck.
 
-- Touch-Geometry-Aware Autocorrect & Mature English: Combines spatial touch-offset modeling with a 48 MB on-device language model to correct adjacent-key slips, missed or extra taps, and transpositions, with one-tap undo right after Space; English mode adds sentence-start auto-capitalization, offline next-word prediction, and Pure Letter ABC mode.
+- Touch-Geometry-Aware Autocorrect & Mature English: Combines spatial touch-offset modeling with a 48.3 MB on-device language model to correct adjacent-key slips, missed or extra taps, and transpositions, with one-tap undo right after Space; English mode adds sentence-start auto-capitalization, offline next-word prediction, and Pure Letter ABC mode.
 
 - 100% Offline, No Full Access Required: All core typing, autocorrect, prediction, and emoji panels work completely without enabling "Allow Full Access". Zero network requests, zero clipboard reading, zero analytics SDKs.
 
@@ -216,9 +216,9 @@ Every character you type stays strictly on your device. Mosto Keyboard never con
 
 | ----- | ----- | 
 
-| **技术支持网址（Support URL）** | `https://mosto-keyboard.pages.dev/#support` | 
+| **技术支持网址（Support URL）** | `https://mossotto.pages.dev/keyboard/#support` | 
 
-| **营销网址（Marketing URL）** | `https://mosto-keyboard.pages.dev/` | 
+| **营销网址（Marketing URL）** | `https://mossotto.pages.dev/keyboard/` | 
 
 | **版权（Copyright）** | `© 2026 磨石工坊 · Mosto Works` | 
 
@@ -268,7 +268,7 @@ Every character you type stays strictly on your device. Mosto Keyboard never con
 
 | **登录要求** | 取消勾选「需要登录」（无需账号） | 
 
-| **联系人** | 磨石工坊（Mosto Works）支持团队 | 
+| **联系人** | 磨石工坊 · Mosto Works支持团队 | 
 
 | **电话** | 填写负责人有效手机号（含国家区号，如 `+61 ...`） | 
 
@@ -294,7 +294,7 @@ Thank you for reviewing Mosto Keyboard (Mosto键盘).
 
 2. No "Allow Full Access" Required:
 
-   All core features—Full Pinyin (QWERTY), 9-key T9, optional Shuangpin layout, touch-offset autocorrect, dual-section on-device language model, and Emoji/Kaomoji panels—work completely without enabling "Allow Full Access". Enabling Full Access is strictly optional and only enables tactile haptics and system key click sounds.
+   All core features—Full Pinyin (QWERTY), 9-key T9, optional Shuangpin layout, touch-offset autocorrect, on-device language model, and Emoji/Kaomoji panels—work completely without enabling "Allow Full Access". Enabling Full Access is strictly optional and only enables tactile haptics and system key click sounds.
 
 
 

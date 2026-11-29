@@ -288,7 +288,11 @@ def build_wanxiang_scores(wanxiang_dir: str, gram_path: str, demote_path: str, g
         os.path.join(wanxiang_dir, "jichu.dict.yaml"),
         os.path.join(wanxiang_dir, "duoyin.dict.yaml"),
     ])
-    wx_diming = read_wanxiang_counts([os.path.join(wanxiang_dir, "diming.dict.yaml")])
+    extra_dicts = [os.path.join(wanxiang_dir, "diming.dict.yaml")]
+    mingren_path = os.path.join(wanxiang_dir, "mingren.dict.yaml")
+    if os.path.exists(mingren_path):
+        extra_dicts.append(mingren_path)
+    wx_diming = read_wanxiang_counts(extra_dicts)
     wx_multi = dict(wx_jichu)
     for k, c in wx_diming.items():
         if k not in wx_multi or c > wx_multi[k]:
