@@ -265,7 +265,7 @@ enum SnapshotRenderer {
                             panel.setDiagnostics("本次按键 128 次 · 内存 18 MB · 引擎就绪 14 ms · 震动：开")
                             panel.toggleMoreForTests()
                             panel.layoutIfNeeded()
-                            let fitH = min(760, max(440, ceil(panel.preferredFullHeightForTests)))
+                            let fitH = min(840, max(440, ceil(panel.preferredFullHeightForTests)))
                             root.frame.size.height = fitH
                             tint.frame = root.bounds
                             panel.frame = root.bounds

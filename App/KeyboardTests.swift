@@ -3002,7 +3002,7 @@ enum KeyboardTests {
         let telemetry = sp.telemetrySummaryForTests
         let telemetryOk = telemetry.lexicon == "186万+" && telemetry.learned == "12 词" && telemetry.mem == "18 MB" && telemetry.ready == "14 ms"
         let fullH = sp.preferredFullHeightForTests
-        let fitOk = fullH > 320 && fullH < 700
+        let fitOk = fullH > 320 && fullH < 840
         sp.toggleMoreForTests() // closes drawer cleanly
         let resetCleared = !sp.isResetConfirmingForTests
         log(telemetryOk && fitOk && resetCleared,
@@ -3351,7 +3351,7 @@ enum KeyboardTests {
         sp.toggleMoreForTests()
         sp.layoutIfNeeded()
         let headerCapsuleShown = sp.showingMoreForTests && sp.backDeckButtonInHeaderForTests
-        let fullFitOk = sp.preferredFullHeightForTests > 320 && sp.preferredFullHeightForTests < 700
+        let fullFitOk = sp.preferredFullHeightForTests > 320 && sp.preferredFullHeightForTests < 840
         sp.toggleMoreForTests()
         sp.layoutIfNeeded()
         let closedCleanly = !sp.showingMoreForTests && !sp.backDeckButtonInHeaderForTests

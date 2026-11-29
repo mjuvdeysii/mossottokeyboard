@@ -30,7 +30,14 @@ from build_lexicon import (
     write_lexicon,
 )
 
-FUNC_LEAD = set("的在了被把让给向从于对和与")
+FUNC_LEAD = set("的在了被把让给向从于对和与以比跟往朝")
+FUNC_TAIL = set("起了着过的地得们吗呢吧呀啊啦")
+COMP_PREFIX_2 = (
+    "有点", "这么", "那么", "非常", "特别", "比较", "稍微", "更加", "真是", "真的",
+    "可以", "不能", "不会", "不要", "不想", "不敢", "没有", "已经", "正在", "还是",
+    "就是", "都是", "不是", "应该", "需要", "开始", "喜欢", "觉得",
+)
+COMP_SUFFIX_2 = ("很好", "不好", "太好", "真好", "挺好", "很快", "很大", "很多", "很少", "太贵", "太难")
 
 
 def load_demote(path: str):
@@ -118,7 +125,12 @@ def main():
             scores[(t, syls)] = min(640, int(round(raw)))
             added_2 += 1
         elif L == 3 and c >= 800:
-            if c < 4000 and (t[0] in FUNC_LEAD or t[:2] in ("有点","这么","那么","非常","特别","比较","稍微","更加","真是","真的")):
+            if c < 4000 and (
+                t[0] in FUNC_LEAD
+                or t[-1] in FUNC_TAIL
+                or t.startswith(COMP_PREFIX_2)
+                or t.endswith(COMP_SUFFIX_2)
+            ):
                 continue
             raw = 85.0 * math.log(c + 1) + 120.0
             sc = max(460, min(640, int(round(raw))))
