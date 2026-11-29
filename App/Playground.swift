@@ -160,7 +160,7 @@ final class FamilyStageModel: ObservableObject {
         verificationCelebrated = true
         activeMember = .moss
         triggerReaction(member: .moss, secondary: .mosto, duration: 1.25)
-        statusLine = "真机键盘已验通，随时来《摸索台灯》找 Moss 和 Otto 玩"
+        statusLine = "真机键盘已验通，随时在任意 App 顺手开打"
     }
 
     func syncSoundFromSettings() {

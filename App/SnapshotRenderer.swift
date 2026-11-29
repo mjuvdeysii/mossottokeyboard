@@ -108,7 +108,7 @@ enum SnapshotRenderer {
             Shot(name: "land_emoji", page: .letters, state: "idle", borders: true, panel: "emoji", land: true),
         ]
         // 表情 opens on 常用 when something was used: a few, as after some use
-        for e in ["👍", "😭", "❤️", "🙏", "😂"] { EmojiPanelView.remember(e) }
+        for e in ["\u{1F44D}", "\u{1F62D}", "\u{2764}\u{FE0F}", "\u{1F64F}", "\u{1F602}"] { EmojiPanelView.remember(e) }
         for night in [false, true] {
             for shot in shots {
                 Theme.plain = shot.name.hasPrefix("plain")   // 简洁 (无主题)

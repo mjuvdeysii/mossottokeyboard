@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/mosto-works-lockup-dark.svg">
+    <img src="docs/brand/mosto-works-lockup.svg" alt="磨石工坊 · Mosto Works" height="40">
+  </picture>
+</p>
+
 # Mosto键盘 · Mosto Keyboard（iOS）
 
 ![Mosto](docs/images/mosto_sheet.png)
@@ -48,7 +55,7 @@
 
 ## 许可
 
-Mosto键盘应用代码、解码算法与视觉资产为磨石工坊（Mosto Works）原创专有作品，见 `LICENSE`。
+Mosto键盘应用代码、解码算法与视觉资产为 **磨石工坊 · Mosto Works** 原创专有作品，见 `LICENSE`。
 
 内置离线数据全部采用宽松开放许可或署名许可（无传染性开源协议），完整许可文本见 `ThirdParty/` 与 App「关于 › 第三方致谢与合规声明」：
 

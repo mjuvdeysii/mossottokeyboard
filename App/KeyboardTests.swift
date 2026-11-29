@@ -185,6 +185,7 @@ enum KeyboardTests {
         r111FlagshipRedTeamAndErgonomicsGate(window)
         r112FlagshipMaturityAndErgonomicsGate(window)
         r113BlindAuditAnd2027VocabGate(window)
+        r115FluencyAndMostoWorksBrandGate(window)
         fuzz(window)
         KeyboardSettings.shared.scheme = saved.0; KeyboardSettings.shared.pinyinGrid = saved.1; KeyboardSettings.shared.english = saved.2
         report.insert(failures == 0 ? "ALL PASS (\(report.count) checks)" : "FAILURES \(failures)", at: 0)
@@ -4799,6 +4800,54 @@ enum KeyboardTests {
         log(copyClean,
             "r113.Public LegalText omits unreleased 咩哞 and cross-process jargon",
             "clean=\(copyClean)")
+    }
+
+    static func r115FluencyAndMostoWorksBrandGate(_ window: UIWindow) {
+        _ = window
+        // 1. Official 磨石工坊 · Mosto Works vector assets load cleanly in both Light & Dark
+        let markLight = UIImage(named: "MostoWorksMark", in: .main, compatibleWith: UITraitCollection(userInterfaceStyle: .light))
+        let markDark = UIImage(named: "MostoWorksMark", in: .main, compatibleWith: UITraitCollection(userInterfaceStyle: .dark))
+        let lockupLight = UIImage(named: "MostoWorksLockup", in: .main, compatibleWith: UITraitCollection(userInterfaceStyle: .light))
+        let lockupDark = UIImage(named: "MostoWorksLockup", in: .main, compatibleWith: UITraitCollection(userInterfaceStyle: .dark))
+        let brandAssetsOK = (markLight?.size.width ?? 0) > 0 && (markDark?.size.width ?? 0) > 0
+            && (lockupLight?.size.width ?? 0) > 0 && (lockupDark?.size.width ?? 0) > 0
+        log(brandAssetsOK,
+            "r115.MostoWorksMark and MostoWorksLockup load cleanly in Light and Dark modes",
+            "mark=(\(markLight?.size.width ?? 0),\(markDark?.size.width ?? 0)) lockup=(\(lockupLight?.size.width ?? 0),\(lockupDark?.size.width ?? 0))")
+
+        // 2. MostoWorksBrandCard renders cleanly via ImageRenderer
+        let cardSize = MostoWorksBrandCard.renderSnapshotSizeForTests(width: 370)
+        log(cardSize.width > 300 && cardSize.height > 120,
+            "r115.MostoWorksBrandCard renders cleanly with ImageRenderer",
+            "size=\(cardSize)")
+
+        // 3. Upgraded 磨石工坊 (Theme.plain) Celadon/Obsidian palette passes WCAG AA (>= 4.5:1) in Day and Night
+        let prevPlain = Theme.plain
+        Theme.plain = true
+        defer { Theme.plain = prevPlain }
+        func relLum(_ color: UIColor, style: UIUserInterfaceStyle) -> CGFloat {
+            let resolved = color.resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            resolved.getRed(&r, green: &g, blue: &b, alpha: &a)
+            func lin(_ c: CGFloat) -> CGFloat { c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
+            return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+        }
+        func cr(_ fg: UIColor, _ bg: UIColor, _ style: UIUserInterfaceStyle) -> CGFloat {
+            let l1 = relLum(fg, style: style), l2 = relLum(bg, style: style)
+            return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
+        }
+        let dayKeyCR = cr(Theme.keyText, Theme.key, .light)
+        let nightKeyCR = cr(Theme.keyText, Theme.key, .dark)
+        let dayAccentCR = cr(Theme.accentText, Theme.accentKey, .light)
+        let nightAccentCR = cr(Theme.accentText, Theme.accentKey, .dark)
+        let daySelCR = cr(Theme.selectionText, Theme.selection, .light)
+        let nightSelCR = cr(Theme.selectionText, Theme.selection, .dark)
+        let studioPaletteOK = dayKeyCR >= 4.5 && nightKeyCR >= 4.5
+            && dayAccentCR >= 4.5 && nightAccentCR >= 4.5
+            && daySelCR >= 4.5 && nightSelCR >= 4.5
+        log(studioPaletteOK,
+            "r115.Studio (磨石工坊) plain keyboard theme passes WCAG AA contrast in Day and Night",
+            "key=(\(String(format: "%.1f", dayKeyCR)),\(String(format: "%.1f", nightKeyCR))) accent=(\(String(format: "%.1f", dayAccentCR)),\(String(format: "%.1f", nightAccentCR))) sel=(\(String(format: "%.1f", daySelCR)),\(String(format: "%.1f", nightSelCR)))")
     }
 
     static func fuzz(_ window: UIWindow) {

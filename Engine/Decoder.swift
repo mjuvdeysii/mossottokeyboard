@@ -1145,20 +1145,21 @@ public final class Decoder {
         }
         for c in fullCands.dropFirst() { addWhole(c.0, corrected: c.1, score: c.2) }
 
-        // R111 zero-regression 2-syllable tail fallback: keeps global beam = 4 untouched while ensuring
-        // unindexed 2-char single+single combinations remain reachable in the expanded candidate grid.
-        if !keypad, n >= 2, result.count < 24 {
+        // R111 zero-regression 2-syllable tail fallback: bounded strictly to 2-syllable spans so multi-word
+        // sentences never pay hundreds of extra grammar.query() calls per keystroke.
+        let tailMaxTaps = scheme == .xiaohe ? 4 : 8
+        if !keypad, n >= 2, n <= tailMaxTaps, result.count < 12 {
             var tailPairs: [([Edge], Double)] = []
             for mid in 1..<n {
                 let firstSingles = ending[mid].filter {
                     let e = edges[$0]
                     return e.start == 0 && !e.corrected && text(e).count == 1 && !e.kinds.contains(3) && !e.kinds.contains(4)
-                }.sorted { edges[$0].score > edges[$1].score }.prefix(10)
+                }.sorted { edges[$0].score > edges[$1].score }.prefix(6)
                 if firstSingles.isEmpty { continue }
                 let secondSingles = ending[n].filter {
                     let e = edges[$0]
                     return e.start == mid && !e.corrected && text(e).count == 1 && !e.kinds.contains(3) && !e.kinds.contains(4)
-                }.sorted { edges[$0].score > edges[$1].score }.prefix(6)
+                }.sorted { edges[$0].score > edges[$1].score }.prefix(4)
                 if secondSingles.isEmpty { continue }
                 for i1 in firstSingles {
                     for i2 in secondSingles {
@@ -1178,7 +1179,7 @@ public final class Decoder {
                     add(candidate(es, tapCount: n, corrected: false, score: sc), es)
                     if result.count > before {
                         addedTail += 1
-                        if addedTail >= 16 || result.count >= 28 { break }
+                        if addedTail >= 12 || result.count >= 20 { break }
                     }
                 }
             }

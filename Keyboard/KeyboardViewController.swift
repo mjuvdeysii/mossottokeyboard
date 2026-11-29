@@ -130,6 +130,22 @@ final class KeyboardViewController: UIInputViewController {
     private var useInlineMarkedText: Bool { !Self.inExtension || hostOverride != nil }
     private var cachedReturnKeyType: UIReturnKeyType = .default
     private var cachedShowGlobe = false
+    private var cachedKeyboardType: UIKeyboardType = .default
+    private var cachedKeyboardAppearance: UIKeyboardAppearance = .default
+    private var cachedAutoCapType: UITextAutocapitalizationType = .sentences
+    private var cachedIsSecureField = false
+    private var cachedIsUrlOrEmailField: Bool {
+        cachedKeyboardType == .URL || cachedKeyboardType == .emailAddress
+    }
+
+    private func refreshCachedFieldTraits(from proxy: UITextDocumentProxy? = nil) {
+        let p = proxy ?? host
+        cachedReturnKeyType = p.returnKeyType ?? .default
+        cachedKeyboardType = p.keyboardType ?? .default
+        cachedKeyboardAppearance = p.keyboardAppearance ?? .default
+        cachedAutoCapType = p.autocapitalizationType ?? .sentences
+        cachedIsSecureField = p.isSecureTextEntry ?? false
+    }
     private static let zhReturnTitles: [UIReturnKeyType: String] = [
         .go: "前往", .search: "搜索", .send: "发送", .done: "完成",
         .next: "下一项", .join: "加入", .route: "路线", .continue: "继续",
@@ -425,7 +441,9 @@ final class KeyboardViewController: UIInputViewController {
         }
         keyboard.canIdleDeleteWord = { [weak self] in
             guard let self else { return false }
-            return self.taps.isEmpty && self.enTaps.isEmpty && !(self.host.documentContextBeforeInput ?? "").isEmpty
+            guard self.taps.isEmpty && self.enTaps.isEmpty else { return false }
+            if !self.lastCommittedContext.isEmpty || !self.cachedFieldContext.isEmpty { return true }
+            return self.host.hasText
         }
         keyboard.onClearPreview = { [weak self] on in
             guard let self else { return }
@@ -494,7 +512,7 @@ final class KeyboardViewController: UIInputViewController {
         for v in [candidateBar, keyboard] as [UIView] { root.addSubview(v) }
         candidateBar.onLightToggle = { [weak self] in self?.candidateBar.onMostoDoubleTap?() }
         candidateBar.onMostoLongPress = { [weak self] in self?.triggerMostoYawn() }
-        cachedReturnKeyType = host.returnKeyType ?? .default
+        refreshCachedFieldTraits()
         cachedShowGlobe = needsInputModeSwitchKey
         applySettings()
         let off = KeyboardSettings.shared.touchOffset
@@ -682,7 +700,6 @@ final class KeyboardViewController: UIInputViewController {
         let vb = view.bounds
         guard vb.width > 0, vb.height > 0 else { return }
         applyAppearance()
-        cachedShowGlobe = needsInputModeSwitchKey
         let b = CGRect(origin: .zero, size: vb.size)
         let actualLand = resolvedIsLandscape(forWidth: b.width)
         let explosionThreshold: CGFloat = actualLand ? 260 : 360
@@ -730,6 +747,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func textWillChange(_ textInput: UITextInput?) {
         super.textWillChange(textInput)
+        cachedKeyboardAppearance = host.keyboardAppearance ?? .default
         applyAppearance()
     }
 
@@ -754,7 +772,8 @@ final class KeyboardViewController: UIInputViewController {
             // late, after the next keys may already be typed): never throw those keys away; adapt the layout only
             // when nothing is being composed and the field is actually of another kind.
             lastDocumentID = id
-            cachedReturnKeyType = host.returnKeyType ?? .default
+            cachedShowGlobe = needsInputModeSwitchKey
+            refreshCachedFieldTraits()
             if taps.isEmpty {
                 // a field of another kind gets its page and language; any field gets its shift and light
                 if traitsChanged { adaptToField() } else if !chinese { updateAutoShift(); reconfigure() }
@@ -770,9 +789,12 @@ final class KeyboardViewController: UIInputViewController {
             }
             return
         }
+        cachedKeyboardAppearance = host.keyboardAppearance ?? .default
         applyAppearance()
         let wasSecure = lastFieldTraits.count >= 4 && lastFieldTraits[3] == 1
-        if isSecureField != wasSecure {
+        let liveSecure = host.isSecureTextEntry ?? false
+        if liveSecure != wasSecure {
+            cachedIsSecureField = liveSecure
             adaptToField()
             return
         }
@@ -878,7 +900,9 @@ final class KeyboardViewController: UIInputViewController {
         onCandidatesUpdated?()
     }
 
-    private var isSecureField: Bool { host.isSecureTextEntry ?? false }
+    private var isSecureField: Bool {
+        (Self.inExtension && hostOverride == nil) ? cachedIsSecureField : (host.isSecureTextEntry ?? false)
+    }
 
     /// What `adaptToField` looks at: a new identifier with the same traits is the same kind of field.
     private func fieldTraits() -> [Int] {
@@ -948,7 +972,10 @@ final class KeyboardViewController: UIInputViewController {
     /// The system's own light: dark mode, or a host that asks for a dark keyboard (Spotlight, dark search bars).
     /// Check explicit `host.keyboardAppearance` first, then fall back to the controller's own view traits.
     private var systemIsDark: Bool {
-        switch host.keyboardAppearance {
+        let appearance: UIKeyboardAppearance = (Self.inExtension && hostOverride == nil)
+            ? cachedKeyboardAppearance
+            : (host.keyboardAppearance ?? .default)
+        switch appearance {
         case .dark:
             return true
         case .light:
@@ -1127,7 +1154,7 @@ final class KeyboardViewController: UIInputViewController {
         lastFieldTraits = fieldTraits()
         if lastFieldTraits.first != prevKind || isSecureField != wasSecure { userToggledModeInField = false }
         let proxy = host
-        cachedReturnKeyType = proxy.returnKeyType ?? .default
+        refreshCachedFieldTraits(from: proxy)
         if isSecureField {
             endEnglishWord()
             clearPredictions()
@@ -1143,7 +1170,7 @@ final class KeyboardViewController: UIInputViewController {
             return
         }
         if !userToggledModeInField {
-                                    switch proxy.keyboardType ?? .default {
+                                    switch cachedKeyboardType {
         case .numberPad, .decimalPad, .phonePad, .asciiCapableNumberPad:
             page = .numpad   // digits-only fields (phone, code, amount) get the 九宫格 number pad
         case .numbersAndPunctuation:
@@ -1205,7 +1232,7 @@ final class KeyboardViewController: UIInputViewController {
                                          spaceOverride: spaceOverrideLabel(),
                                          spaceSchemeLabel: spaceSchemeLabel,
                                          topRowDigits: topRowDigitsOn,
-                                         urlOrEmailField: (host.keyboardType == .URL || host.keyboardType == .emailAddress))
+                                         urlOrEmailField: cachedIsUrlOrEmailField)
         // most keystrokes change nothing on the keys: skip the work entirely (it ran twice per keystroke before)
         if ctx == lastContext { return }
         lastContext = ctx
@@ -1289,7 +1316,7 @@ final class KeyboardViewController: UIInputViewController {
             pairCloseStack.removeAll(keepingCapacity: true)
             justInsertedPair = nil
             chinese.toggle(); userToggledModeInField = true
-            switch host.keyboardType ?? .default {
+            switch cachedKeyboardType {
             case .emailAddress, .URL, .asciiCapable, .twitter: break
             default: preferredChinese = chinese
             }
@@ -1672,8 +1699,15 @@ final class KeyboardViewController: UIInputViewController {
                 return
             }
         }
-        if enTaps.isEmpty {
-            beforeIdleDeleteChar = host.documentContextBeforeInput?.last
+        if enTaps.isEmpty && !keyboard.isDeleteRepeating {
+            if !useInlineMarkedText && !lastCommittedContext.isEmpty {
+                beforeIdleDeleteChar = lastCommittedContext.removeLast()
+            } else {
+                beforeIdleDeleteChar = host.documentContextBeforeInput?.last
+                if !lastCommittedContext.isEmpty { lastCommittedContext.removeLast() }
+            }
+        } else if !lastCommittedContext.isEmpty {
+            lastCommittedContext.removeLast()
         }
         host.deleteBackward()
         lastCommittedWord = ""
@@ -1908,7 +1942,9 @@ final class KeyboardViewController: UIInputViewController {
             shifted = false
             return
         }
-        let type = host.autocapitalizationType ?? .sentences
+        let type: UITextAutocapitalizationType = (Self.inExtension && hostOverride == nil)
+            ? cachedAutoCapType
+            : (host.autocapitalizationType ?? .sentences)
         switch type {
         case .allCharacters:
             shifted = true

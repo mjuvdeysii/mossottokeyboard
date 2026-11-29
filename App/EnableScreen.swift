@@ -148,6 +148,18 @@ struct EnableContent: View {
             .onChange(of: verified) { ok in
                 if ok { UINotificationFeedbackGenerator().notificationOccurred(.success) }
             }
+
+            HStack(spacing: 6) {
+                Image("MostoWorksMark")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 16, height: 16)
+                    .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                Text("磨石工坊 · Mosto Works · 纯离线输入")
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(MossOttoStyle.inkSecondary.opacity(0.75))
+            }
+            .padding(.top, 2)
         }
     }
 }

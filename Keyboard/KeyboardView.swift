@@ -629,6 +629,7 @@ final class KeyPreview: UIView {
     let label = UILabel()
     private let surfaceLayer = CAGradientLayer()
     private var lastRadiusBounds: CGRect = .zero
+    private var lastStyleSig: (UIUserInterfaceStyle, Bool, Bool)?
     private(set) var isFlicked = false
 
     override init(frame: CGRect) {
@@ -651,8 +652,11 @@ final class KeyPreview: UIView {
     }
     required init?(coder: NSCoder) { fatalError() }
 
-    func refreshStyle() {
+    func refreshStyle(force: Bool = true) {
         let t = traitCollection
+        let sig = (t.userInterfaceStyle, isFlicked, Theme.plain)
+        if !force, let last = lastStyleSig, last == sig { return }
+        lastStyleSig = sig
         let bubbleResolved = Theme.bubble.resolvedColor(with: t)
         let fnResolved = Theme.functionKey.resolvedColor(with: t)
         let top = bubbleResolved.cgColor
@@ -664,7 +668,7 @@ final class KeyPreview: UIView {
         surfaceLayer.borderColor = isFlicked ? Theme.correctedMark.resolvedColor(with: t).cgColor : nil
         CATransaction.commit()
         layer.shadowOpacity = t.userInterfaceStyle == .dark ? 0.36 : 0.16
-        layer.shadowColor = (Theme.plain ? UIColor.black : Theme.deepViolet).cgColor
+        layer.shadowColor = (Theme.plain ? Theme.hex(0x13241E) : Theme.deepViolet).cgColor
         label.font = Theme.font(28, .medium)
         label.textColor = isFlicked ? Theme.correctedMark : Theme.keyText
     }
@@ -687,7 +691,7 @@ final class KeyPreview: UIView {
         capX = min(max(limit.minX + 2, capX), limit.maxX - capW - 2)
         let top = max(limit.minY + 1, key.minY - capH - 4 - upwardLift)
         frame = CGRect(x: capX, y: top, width: capW, height: capH)
-        refreshStyle()
+        refreshStyle(force: false)
         if bounds != lastRadiusBounds {
             lastRadiusBounds = bounds
             CATransaction.begin()
@@ -826,7 +830,7 @@ final class AltPopup: UIView {
         surfaceLayer.colors = [bubbleResolved.cgColor, Theme.mix(bubbleResolved, fnResolved, 0.22).cgColor]
         CATransaction.commit()
         layer.shadowOpacity = t.userInterfaceStyle == .dark ? 0.36 : 0.16
-        layer.shadowColor = (Theme.plain ? UIColor.black : Theme.deepViolet).cgColor
+        layer.shadowColor = (Theme.plain ? Theme.hex(0x13241E) : Theme.deepViolet).cgColor
         let reduceMotion = UIAccessibility.isReduceMotionEnabled
         let indicatorColor = (Theme.plain ? Theme.selectionText : Theme.correctedMark).resolvedColor(with: t).cgColor
 
@@ -1035,6 +1039,10 @@ final class KeyboardView: UIView {
     /// True while a finger is holding Shift down without having glided onto a character key.
     var isShiftChordHeld: Bool {
         tracked.values.contains { !$0.finished && $0.shiftOriginIndex != nil && !$0.shiftGlided }
+    }
+    /// True while a held-delete repeat gesture is actively firing.
+    var isDeleteRepeating: Bool {
+        tracked.values.contains { !$0.finished && $0.deleteRepeating }
     }
 
     init(spatial: SpatialModel) {

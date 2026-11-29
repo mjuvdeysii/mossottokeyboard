@@ -85,10 +85,12 @@ for dirpath, _dirs, files in os.walk(KEYBOARD):
             if sel and "engine.trim()" in sel:
                 problems.append(f"{path}: select() calls engine.trim() on commit hot path (causes disk write + cache re-parse storm)")
 
-            # Rule 7: No UserDefaults reads inside reconfigure() per-keystroke hot path
+            # Rule 7: No UserDefaults reads or synchronous host XPC inside reconfigure() per-keystroke hot path
             rec = extract_func(code, r'private\s+func\s+reconfigure\b')
             if rec and "KeyboardSettings.shared" in rec:
                 problems.append(f"{path}: reconfigure() reads KeyboardSettings.shared on keystroke hot path (cache flags in applySettings)")
+            if rec and re.search(r'host\.(keyboardType|returnKeyType|keyboardAppearance|documentContext)', rec):
+                problems.append(f"{path}: reconfigure() performs synchronous host XPC on every keystroke (cache traits in adaptToField/refreshCachedFieldTraits)")
 
             # Rule 8: Never eagerly allocate panels inside applyAppearance()
             app = extract_func(code, r'private\s+func\s+applyAppearance\b')

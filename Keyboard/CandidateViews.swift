@@ -605,6 +605,10 @@ final class CandidateBarView: UIView, UIScrollViewDelegate {
     func setClearProgress(_ progress: CGFloat, armed: Bool, dimContent: Bool = true,
                           deletedText: String = "", deletedCount: Int = 0, cueTitle: String = "松手清空") {
         let p = armed ? 1.0 : min(1, max(0, progress))
+        let oldArmed = clearSwipeArmed
+        let oldProgress = clearSwipeProgress
+        let oldCount = deleteClutchCount
+        let oldTitle = clearSwipeCueTitle
         clearSwipeProgress = p
         clearSwipeArmed = armed
         clearSwipeDimContent = dimContent
@@ -617,7 +621,9 @@ final class CandidateBarView: UIView, UIScrollViewDelegate {
         preeditDock.alpha = a
         updateIdleControlsVisibility()
         setNeedsLayout()
-        layoutIfNeeded()
+        if armed != oldArmed || (p == 0 && oldProgress > 0) || deleteClutchCount != oldCount || cueTitle != oldTitle {
+            layoutIfNeeded()
+        }
     }
 
     /// A swipe left off delete is armed: the candidates fade to show they are about to go (no animation: it follows
@@ -701,10 +707,7 @@ final class CandidateBarView: UIView, UIScrollViewDelegate {
             let useAmberHighlight = showClearOrClutch || cursorScrubEndStop != 0
             if Theme.plain {
                 clearArmedPill.backgroundColor = useAmberHighlight
-                    ? Theme.dyn(
-                        UIColor(red: 0.94, green: 0.90, blue: 0.97, alpha: 1),
-                        UIColor(red: 0.22, green: 0.18, blue: 0.28, alpha: 1)
-                    )
+                    ? Theme.dyn(Theme.hex(0xDFEFE5), Theme.hex(0x1D2E27))
                     : Theme.preeditPillBg
                 clearArmedPill.textColor = useAmberHighlight ? Theme.correctedMark : Theme.keyText
             } else if useAmberHighlight {
@@ -2488,7 +2491,7 @@ final class SettingsPanelView: UIView {
     private let doubleSpacePeriodSwitch = UISwitch()
     private let soundSwitch = UISwitch()
     private let appearance = UISegmentedControl(items: ["自动", "日光", "夜灯"])
-    private let styleControl = UISegmentedControl(items: ["Mosto", "简洁"])
+    private let styleControl = UISegmentedControl(items: ["Mosto", "工坊"])
     private let lexiconChip = TelemetryChipView()
     private let learnedChip = TelemetryChipView()
     private let learnedLabel = UILabel()
@@ -2692,7 +2695,7 @@ final class SettingsPanelView: UIView {
         note.font = Theme.font(11.5, .medium)
         note.textColor = Theme.secondaryText
         note.tag = Self.tagSecondary
-        note.text = "纯离线本机运算 · 零联网零跨进程共享"
+        note.text = "磨石工坊 · Mosto Works · 纯离线本机运算"
         notePill.addSubview(noteIcon)
         notePill.addSubview(note)
         moreScroll.addSubview(notePill)
@@ -3003,7 +3006,7 @@ final class SettingsPanelView: UIView {
     private func updateStatus(night: Bool? = nil) {
         let s = KeyboardSettings.shared
         let light = night.map { $0 ? "夜灯" : "日光" } ?? (["自动", "日光", "夜灯"][s.appearance])
-        statusLabel.text = "\(s.style == 1 ? "简洁" : light) · \(s.scheme == 0 ? "双拼" : "全拼") · \(s.pinyinGrid ? "九宫格" : "全键盘")"
+        statusLabel.text = "\(s.style == 1 ? "工坊 · \(light)" : light) · \(s.scheme == 0 ? "双拼" : "全拼") · \(s.pinyinGrid ? "九宫格" : "全键盘")"
     }
 
     func load() {
@@ -3070,8 +3073,8 @@ final class SettingsPanelView: UIView {
         let lightIcon: String
         let lightTitle: String
         if s.style == 1 {
-            lightIcon = "sparkles"
-            lightTitle = "简洁"
+            lightIcon = "leaf.fill"
+            lightTitle = "工坊"
         } else {
             lightIcon = ["circle.lefthalf.filled", "sun.max.fill", "moon.stars.fill"][s.appearance]
             lightTitle = ["自动", "日光", "夜灯"][s.appearance]
@@ -3081,7 +3084,7 @@ final class SettingsPanelView: UIView {
             eyebrow: "光效",
             value: lightTitle,
             active: s.style == 0,
-            spoken: "台灯光效：\(lightTitle)"
+            spoken: "风格光效：\(s.style == 1 ? "磨石工坊" : lightTitle)"
         )
 
         numberControl.selectedSegmentIndex = s.numberPad ? 1 : 0
@@ -3108,7 +3111,7 @@ final class SettingsPanelView: UIView {
         noteIcon.tintColor = (needsAccess ? Theme.correctedMark : Theme.secondaryText).resolvedColor(with: traitCollection)
         note.text = needsAccess
             ? "需在「设置 › Mosto键盘」开启完全访问以启用震动与声音 · 词库全程离线"
-            : "纯离线本机运算 · 零联网零跨进程共享"
+            : "磨石工坊 · Mosto Works · 纯离线本机运算"
         setNeedsLayout()
     }
 
@@ -3463,31 +3466,15 @@ extension Notification.Name {
 }
 
 final class KeyboardSettings {
-    static let appGroupID = "group.app.mossling.keyboard"
     static let shared = KeyboardSettings()
     private let d: UserDefaults
 
     /// Every choice is stored the moment it is made and only ever changed by the user: an update never resets it
-    /// (the keyboard's defaults live in its own container, which iOS keeps across updates).
-    /// When the local App Group container is available, settings are migrated once from standard defaults so the
-    /// companion app and keyboard share preferences strictly on-device.
+    /// (the keyboard's defaults live strictly in its own standard container, which iOS keeps across updates).
     /// A first install starts in 全拼. Earlier versions started in 小鹤双拼 without storing it: a keyboard that has
     /// been used before (it stored touch habits or any setting) keeps 小鹤双拼, written down now so it stays.
     private init() {
-        let standard = UserDefaults.standard
-        if FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Self.appGroupID) != nil,
-           let group = UserDefaults(suiteName: Self.appGroupID) {
-            if !group.bool(forKey: "migratedToAppGroup") {
-                let keys = ["scheme", "autocorrect", "xiaoheGuide", "english", "fuzzyPinyin", "panguSpacing", "pinyinGrid", "numberPad", "style", "appearance", "feedback", "hapticProfile", "keySound", "keyOffsets", "offsetX", "offsetY"]
-                for k in keys where group.object(forKey: k) == nil {
-                    if let v = standard.object(forKey: k) { group.set(v, forKey: k) }
-                }
-                group.set(true, forKey: "migratedToAppGroup")
-            }
-            d = group
-        } else {
-            d = standard
-        }
+        d = UserDefaults.standard
         if d.object(forKey: "scheme") == nil {
             let usedBefore = ["offsetX", "keyOffsets", "appearance", "autocorrect", "english", "pinyinGrid", "feedback", "keySound"]
                 .contains { d.object(forKey: $0) != nil }

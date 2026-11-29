@@ -513,7 +513,6 @@ struct CompanionCapabilitiesSection: View {
             Text(item.detail)
                 .font(.caption)
                 .foregroundStyle(MossOttoStyle.inkSecondary)
-                .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: 0)
@@ -893,9 +892,16 @@ struct AboutCompanionContent: View {
                         Text("Mosto键盘")
                             .font(.title3.weight(.bold))
                             .foregroundStyle(MossOttoStyle.inkPrimary)
-                        Text("纯离线中文输入法")
-                            .font(.caption)
-                            .foregroundStyle(MossOttoStyle.inkSecondary)
+                        HStack(spacing: 5) {
+                            Image("MostoWorksMark")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 14, height: 14)
+                                .clipShape(RoundedRectangle(cornerRadius: 3.5, style: .continuous))
+                            Text("磨石工坊 · Mosto Works 出品")
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(MossOttoStyle.inkSecondary)
+                        }
                     }
                     Spacer(minLength: 4)
 
@@ -1009,6 +1015,8 @@ struct AboutCompanionContent: View {
                     .accessibilityElement(children: .combine)
                 }
             }
+
+            MostoWorksBrandCard()
 
             MostoStoryCard()
 
@@ -1132,13 +1140,13 @@ private struct MostoStoryCard: View {
                 Text("为什么从零重写一把纯离线键盘")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(MossOttoStyle.inkPrimary)
-                Text("手机上陪伴时间最长的界面，是每天升起数百次的键盘。我们用 Swift 原生写下触点几何纠错与 48 MB 本机离线语言模型，只为把安静、准确与零联网边界还给每一次敲击。")
+                Text("手机上陪伴时间最长的界面，是每天升起数百次的键盘。我们从零打磨触点几何纠错与 48.3 MB 本机离线语言模型，只为把安静、准确与零联网边界还给每一次敲击。")
                     .font(.caption)
                     .foregroundStyle(MossOttoStyle.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if expanded {
-                    Text("住在键盘左下角的紫色小魔王 Mosto，白天安静守在你的指尖扶正偏键；夜晚回到书桌旁，与同属独立厂牌「磨石工坊（Mosto Works）」的《摸索台灯》一起温柔陪伴。")
+                    Text("住在键盘左下角的紫色小魔王 Mosto，白天安静守在你的指尖扶正偏键；夜晚回到书桌旁，与同属「磨石工坊 · Mosto Works」的《摸索台灯》一起温柔陪伴。")
                         .font(.caption)
                         .foregroundStyle(MossOttoStyle.inkSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1163,23 +1171,99 @@ private struct MostoStoryCard: View {
     }
 }
 
-private struct StudioVersionFooter: View {
-    private var versionLine: String {
-        let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
-        return "Mosto键盘 v\(short) · 磨石工坊 · 纯离线零追踪"
+/// Official 磨石工坊 · Mosto Works master brand identity card (v1.0 Celadon Liquid Glass mark + pure-vector lockup).
+struct MostoWorksBrandCard: View {
+    @MainActor
+    static func renderSnapshotSizeForTests(width: CGFloat) -> CGSize {
+        let r = ImageRenderer(content: MostoWorksBrandCard().frame(width: width))
+        r.scale = 2.0
+        return r.uiImage?.size ?? .zero
     }
 
     var body: some View {
-        VStack(spacing: 4) {
+        Card(title: "出品厂牌 · 磨石工坊") {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .center, spacing: 10) {
+                    Image("MostoWorksLockup")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: 36, alignment: .leading)
+                        .accessibilityLabel("磨石工坊 · Mosto Works")
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, 2)
+
+                Text("独立工具与陪伴软件工坊，坚持纯离线、零追踪与硬件级交互打磨。每一件作品都以真实手感与长期克制为先。")
+                    .font(.caption)
+                    .foregroundStyle(MossOttoStyle.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                HStack(spacing: 8) {
+                    brandWorkChip(title: "Mosto键盘", subtitle: "离线输入法", active: true)
+                    brandWorkChip(title: "摸索台灯", subtitle: "亲子夜灯", active: false)
+                    brandWorkChip(title: "咩哞", subtitle: "声学窑陶", active: false)
+                }
+            }
+        }
+    }
+
+    private func brandWorkChip(title: String, subtitle: String, active: Bool) -> some View {
+        HStack(spacing: 6) {
+            Circle()
+                .fill(active ? MossOttoStyle.violet : MossOttoStyle.moss)
+                .frame(width: 6, height: 6)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(MossOttoStyle.inkPrimary)
+                Text(subtitle)
+                    .font(.caption2)
+                    .foregroundStyle(MossOttoStyle.inkSecondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                .fill(MossOttoStyle.canvas)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                .strokeBorder(active ? MossOttoStyle.violet.opacity(0.28) : MossOttoStyle.hairline, lineWidth: 0.65)
+        )
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct StudioVersionFooter: View {
+    private var versionLine: String {
+        let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+        return "Mosto键盘 v\(short) · 纯离线零追踪"
+    }
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 6) {
+                Image("MostoWorksMark")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 22, height: 22)
+                    .clipShape(RoundedRectangle(cornerRadius: 5.5, style: .continuous))
+                Text("磨石工坊出品 · Mosto Works")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(MossOttoStyle.inkPrimary.opacity(0.88))
+            }
             Text(versionLine)
                 .font(.caption2.weight(.medium).monospacedDigit())
-                .foregroundStyle(MossOttoStyle.inkSecondary.opacity(0.85))
+                .foregroundStyle(MossOttoStyle.inkSecondary.opacity(0.82))
             Text("© 2026 磨石工坊 · Mosto Works")
                 .font(.caption2)
-                .foregroundStyle(MossOttoStyle.inkSecondary.opacity(0.6))
+                .foregroundStyle(MossOttoStyle.inkSecondary.opacity(0.68))
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 8)
+        .padding(.vertical, 10)
     }
 }
 
@@ -1366,6 +1450,8 @@ struct LegalView: View {
                         }
                     }
                 }
+
+                StudioVersionFooter()
             }
             .padding(16)
         }
