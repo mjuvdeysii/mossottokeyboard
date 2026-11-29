@@ -620,9 +620,11 @@ final class CandidateBarView: UIView, UIScrollViewDelegate {
         expandButton.alpha = (armed || cursorScrubActive) ? 0 : a
         preeditDock.alpha = a
         updateIdleControlsVisibility()
-        setNeedsLayout()
         if armed != oldArmed || (p == 0 && oldProgress > 0) || deleteClutchCount != oldCount || cueTitle != oldTitle {
+            setNeedsLayout()
             layoutIfNeeded()
+        } else if abs(p - oldProgress) > 0.001 {
+            layoutClearFilament()
         }
     }
 

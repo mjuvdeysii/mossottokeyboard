@@ -1201,7 +1201,6 @@ struct MostoWorksBrandCard: View {
                 HStack(spacing: 8) {
                     brandWorkChip(title: "Mosto键盘", subtitle: "离线输入法", active: true)
                     brandWorkChip(title: "摸索台灯", subtitle: "亲子夜灯", active: false)
-                    brandWorkChip(title: "咩哞", subtitle: "声学窑陶", active: false)
                 }
             }
         }
