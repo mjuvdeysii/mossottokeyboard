@@ -9,7 +9,7 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MOSSLING_SITE = "https://mossotto.pages.dev/"
+MOSSLING_SITE = "https://mostoworks.pages.dev/"
 SITE = MOSSLING_SITE.rstrip("/") + "/keyboard"
 SUPPORT_URL = SITE + "/#support"
 MOSSLING_STORE = "https://apps.apple.com/app/id6825856138"
