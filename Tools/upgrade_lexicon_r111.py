@@ -118,7 +118,7 @@ def main():
             scores[(t, syls)] = min(640, int(round(raw)))
             added_2 += 1
         elif L == 3 and c >= 800:
-            if c < 4000 and t[0] in FUNC_LEAD:
+            if c < 4000 and (t[0] in FUNC_LEAD or t[:2] in ("有点","这么","那么","非常","特别","比较","稍微","更加","真是","真的")):
                 continue
             raw = 85.0 * math.log(c + 1) + 120.0
             sc = max(460, min(640, int(round(raw))))

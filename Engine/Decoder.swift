@@ -1566,7 +1566,7 @@ public extension Decoder {
     func keys(for candidate: Candidate) -> [Character] { candidate.intendedKeys }
 
     /// Offline live date / time / weekday candidates for rq/riqi, sj/shijian, xq/xingqi.
-    public static func liveDateTimeCandidates(for typedLower: String, now: Date = Date()) -> [String] {
+    static func liveDateTimeCandidates(for typedLower: String, now: Date = Date()) -> [String] {
         let cal = Calendar.current
         switch typedLower {
         case "rq", "riqi":
