@@ -183,6 +183,7 @@ enum KeyboardTests {
         r108ColloquialAndRecencyGate(window)
         r109FuzzyPinyinAndShorthandGate(window)
         r111FlagshipRedTeamAndErgonomicsGate(window)
+        r112FlagshipMaturityAndErgonomicsGate(window)
         fuzz(window)
         KeyboardSettings.shared.scheme = saved.0; KeyboardSettings.shared.pinyinGrid = saved.1; KeyboardSettings.shared.english = saved.2
         report.insert(failures == 0 ? "ALL PASS (\(report.count) checks)" : "FAILURES \(failures)", at: 0)
@@ -1041,9 +1042,10 @@ enum KeyboardTests {
         // 4. up and left (Δx −60, Δy −40)
         r = ab(pr, setup: "nihao") { _ in swipe(from: dc, to: CGVector(dx: -60, dy: -40), duration: 0.2) }
         log(r.same && r.clears == 0, "clearSwipe.up-left Δx −60 Δy −40: no clear", r.detail)
-        // 5. nothing composed: 60 pt left deletes one character
+        // 5. nothing composed: 60 pt left deletes committed word with ↩ undo (B without clearSwipe deletes one character)
         r = ab(pr, setup: "nihao", commit: true) { _ in swipe(from: dc, to: CGVector(dx: -60, dy: 0), duration: 0.2) }
-        log(r.same && r.clears == 0 && pr.ha.string == "你", "clearSwipe.nothing composed: 60 pt left deletes one character", r.detail)
+        log(r.clears == 1 && pr.ha.string.isEmpty && pr.a.candidateBarForTests.undoTextForTests == "你好" && pr.hb.string == "你",
+            "clearSwipe.nothing composed: 60 pt left deletes committed word and offers undo", r.detail)
         // 6. 先右划再左划 on the keys: from m over to delete and back
         if let m = kbA.keyRectsForTests(.char("m"))?.cap {
             r = ab(pr, setup: "nihao") { _ in path(from: center(m), legs: [(CGVector(dx: dc.x - m.midX, dy: dc.y - m.midY), 0.2), (.zero, 0.2)]) }
@@ -1469,8 +1471,8 @@ enum KeyboardTests {
         sp.toggleMoreForTests()
         let openedDrawer = sp.showingMoreForTests
         sp.toggleMoreForTests()
-        log(sp.hardwareTileCountForTests == 6 && toggledScheme == 0 && restoredScheme == 1 && !initialDrawer && openedDrawer && !sp.showingMoreForTests,
-            "r52.SettingsPanelView exposes 6 hardware tiles, toggles scheme cleanly, and switches secondary drawer",
+        log(sp.hardwareTileCountForTests == 8 && toggledScheme == 0 && restoredScheme == 1 && !initialDrawer && openedDrawer && !sp.showingMoreForTests,
+            "r52.SettingsPanelView exposes 8 hardware tiles, toggles scheme cleanly, and switches secondary drawer",
             "tiles=\(sp.hardwareTileCountForTests) scheme=(\(toggledScheme),\(restoredScheme)) drawer=(\(initialDrawer),\(openedDrawer))")
 
         // 2. EmojiPanelView 10-mood Kaomoji tape & 228 unique expressions
@@ -4169,9 +4171,21 @@ enum KeyboardTests {
             }
         }
 
-        // 4. English defaults to lowercase (WeChat fix) and double-tap Shift locks Caps Lock in 2 taps (Bug #6)
+        // 4. English sentence-start auto-cap defaults on (R112), respects enAutoCap=false, and double-tap Shift locks Caps Lock in 2 taps
         if let pair = makeKeyboard(scheme: 1, in: window) {
             let (vc, _) = pair
+            let prevCap = KeyboardSettings.shared.enAutoCap
+            let prevPure = KeyboardSettings.shared.enPureLetters
+            defer {
+                KeyboardSettings.shared.enAutoCap = prevCap
+                KeyboardSettings.shared.enPureLetters = prevPure
+            }
+            KeyboardSettings.shared.enAutoCap = true
+            KeyboardSettings.shared.enPureLetters = false
+            vc.handle(.toggleLanguage, tap: nil)
+            let autoCapOnStart = vc.keyboardViewForTests.context?.shifted == true && vc.keyboardViewForTests.context?.capsLock == false
+            KeyboardSettings.shared.enAutoCap = false
+            vc.handle(.toggleLanguage, tap: nil)
             vc.handle(.toggleLanguage, tap: nil)
             let startsLower = vc.keyboardViewForTests.context?.shifted == false && vc.keyboardViewForTests.context?.capsLock == false
             vc.handle(.shift, tap: nil)
@@ -4179,9 +4193,9 @@ enum KeyboardTests {
             let lockedInTwo = vc.keyboardViewForTests.context?.capsLock == true && vc.keyboardViewForTests.context?.shifted == true
             vc.handle(.shift, tap: nil)
             let unlockedClean = vc.keyboardViewForTests.context?.capsLock == false && vc.keyboardViewForTests.context?.shifted == false
-            log(startsLower && lockedInTwo && unlockedClean,
-                "r94.English starts lowercase cleanly and double-tap Shift locks Caps Lock in 2 taps",
-                "lower=\(startsLower) locked=\(lockedInTwo) unlocked=\(unlockedClean)")
+            log(autoCapOnStart && startsLower && lockedInTwo && unlockedClean,
+                "r94.English respects enAutoCap and double-tap Shift locks Caps Lock in 2 taps",
+                "autoCap=\(autoCapOnStart) lower=\(startsLower) locked=\(lockedInTwo) unlocked=\(unlockedClean)")
         }
     }
 
@@ -4604,6 +4618,78 @@ enum KeyboardTests {
         log(gramV2Ok && paramOk && xiaoheTuningOk && quanpinTuningOk && vcOk,
             "r101.Mosto::GramV2 loads dual quantized tries and improves Xiaohe/Quanpin missing & transpose decoding",
             "v2=\(gramV2Ok) param=\(paramOk) xh=\(xiaoheTuningOk) qp=\(quanpinTuningOk) xhVc=\(xhVcCand) qpVc=\(qpVcCand)")
+    }
+
+    /// R112: Flagship maturity & ergonomics gate (8-tile deck, 84% portrait one-handed span, English auto-cap/prediction/pure-letter ABC, master brand).
+    static func r112FlagshipMaturityAndErgonomicsGate(_ window: UIWindow) {
+        let prevOneHand = KeyboardSettings.shared.oneHandedMode
+        let prevAutoCap = KeyboardSettings.shared.enAutoCap
+        let prevPred = KeyboardSettings.shared.enPrediction
+        let prevPure = KeyboardSettings.shared.enPureLetters
+        defer {
+            KeyboardSettings.shared.oneHandedMode = prevOneHand
+            KeyboardSettings.shared.enAutoCap = prevAutoCap
+            KeyboardSettings.shared.enPrediction = prevPred
+            KeyboardSettings.shared.enPureLetters = prevPure
+        }
+
+        // 1. 8-tile settings console & one-handed tile cycling + 84% activeContentSpan alignment
+        KeyboardSettings.shared.oneHandedMode = 0
+        let sp = SettingsPanelView(frame: CGRect(x: 0, y: 0, width: 393, height: 260))
+        sp.layoutIfNeeded()
+        let tiles8 = sp.hardwareTileCountForTests == 8
+        sp.tapOneHandedTileForTests()
+        let modeLeft = KeyboardSettings.shared.oneHandedMode == 1
+        sp.tapOneHandedTileForTests()
+        let modeRight = KeyboardSettings.shared.oneHandedMode == 2
+        sp.tapOneHandedTileForTests()
+        let modeFull = KeyboardSettings.shared.oneHandedMode == 0
+        log(tiles8 && modeLeft && modeRight && modeFull,
+            "r112.SettingsPanelView exposes 8 tiles and cycles one-handed mode 0->1->2->0",
+            "tiles=\(sp.hardwareTileCountForTests) seq=(\(modeLeft),\(modeRight),\(modeFull))")
+
+        if let pair = makeKeyboard(scheme: 1, in: window) {
+            let (vc, _) = pair
+            let w: CGFloat = 393
+            KeyboardSettings.shared.oneHandedMode = 1
+            let spanL = vc.keyboardViewForTests.activeContentSpan(forWidth: w)
+            KeyboardSettings.shared.oneHandedMode = 2
+            let spanR = vc.keyboardViewForTests.activeContentSpan(forWidth: w)
+            KeyboardSettings.shared.oneHandedMode = 0
+            let spanF = vc.keyboardViewForTests.activeContentSpan(forWidth: w)
+            let spanOK = spanL.originX == 0 && spanL.width < w * 0.90 && spanL.width > w * 0.78
+                && spanR.originX > 0 && abs((spanR.originX + spanR.width) - w) < 1.5
+                && spanF.originX == 0 && abs(spanF.width - w) < 1.5
+            log(spanOK,
+                "r112.One-handed activeContentSpan aligns 84% left/right and 100% full width",
+                "L=\(spanL) R=\(spanR) F=\(spanF)")
+
+            // 2. Mature English: sentence-start auto-cap + offline prediction + Pure Letter ABC mode
+            KeyboardSettings.shared.enAutoCap = true
+            KeyboardSettings.shared.enPrediction = true
+            KeyboardSettings.shared.enPureLetters = false
+            vc.handle(.toggleLanguage, tap: nil)
+            let capAtStart = vc.keyboardViewForTests.context?.shifted == true
+            vc.handle(.char("i"), tap: nil)
+            vc.handle(.space, tap: nil)
+            let hasEnPred = !vc.candidateBarForTests.candidatesForTests.isEmpty
+
+            KeyboardSettings.shared.enPureLetters = true
+            let pureClearsPred = vc.candidateBarForTests.candidatesForTests.isEmpty
+            let pureDropsShift = vc.keyboardViewForTests.context?.shifted == false
+            log(capAtStart && hasEnPred && pureClearsPred && pureDropsShift,
+                "r112.English supports auto-cap, offline next-word prediction, and Pure Letter ABC zero-intervention",
+                "cap=\(capAtStart) pred=\(hasEnPred) pureClear=\(pureClearsPred) pureLower=\(pureDropsShift)")
+        }
+
+        // 3. Master brand identity consistency in LegalText
+        let legalJoined = LegalText.docs.flatMap { $0.sections.flatMap { $0.1 } }.map {
+            switch $0 { case .text(let s): return s; case .bullets(let arr): return arr.joined(separator: " ") }
+        }.joined(separator: " ")
+        let brandOK = legalJoined.contains("磨石工坊") && legalJoined.contains("Mosto Works")
+        log(brandOK,
+            "r112.LegalText reflects master brand 磨石工坊 (Mosto Works)",
+            "brandOK=\(brandOK)")
     }
 
     static func fuzz(_ window: UIWindow) {

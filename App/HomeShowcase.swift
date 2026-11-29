@@ -4,7 +4,8 @@ import UIKit
 /// Full-resolution 3D studio vinyl sprites from the app asset catalog (Moss, Otto, Mosto).
 func mostoImage(_ name: String) -> UIImage { UIImage(named: name) ?? UIImage() }
 
-/// OTTOSSOM (摸索台灯) studio design tokens aligned with `Tools/ip/ip3d.py` and R50 keycap materials.
+/// 磨石工坊（Mosto Works）studio design tokens aligned with《摸索台灯》(Mossling) warm milk-ceramic paper,
+/// warm charcoal ink, desk-lamp amber, Moss sprout green, and R50 keycap materials.
 enum MossOttoStyle {
     static func dynamic(_ day: UIColor, _ night: UIColor) -> Color {
         Color(UIColor { $0.userInterfaceStyle == .dark ? night : day })
@@ -19,26 +20,26 @@ enum MossOttoStyle {
         )
     }
 
-    /// Warm ceramic desk paper in Day; deep desk-lamp obsidian in Night.
-    static let canvas = dynamic(hex(0xF7F4EE), hex(0x14121D))
-    /// Elevated matte vinyl card surface.
-    static let surface = dynamic(hex(0xFFFFFF), hex(0x1F1B2E))
-    /// Recessed tray / instrument socket surface.
-    static let surfaceMuted = dynamic(hex(0xEFEAE0), hex(0x28233B))
+    /// Warm milk-ceramic paper in Day (#FAF7F1, matching 摸索台灯); warm desk-lamp obsidian in Night (#17151C).
+    static let canvas = dynamic(hex(0xFAF7F1), hex(0x17151C))
+    /// Elevated warm-porcelain matte card surface.
+    static let surface = dynamic(hex(0xFFFDF9), hex(0x221E29))
+    /// Recessed warm-linen tray / instrument socket surface.
+    static let surfaceMuted = dynamic(hex(0xF2ECE1), hex(0x2B2635))
     /// Delicate physical 0.5pt contour line.
-    static let hairline = dynamic(hex(0xE4DDD0), UIColor.white.withAlphaComponent(0.11))
+    static let hairline = dynamic(hex(0xE6DFD2), UIColor.white.withAlphaComponent(0.11))
 
     /// Shared IP studio family accents: Mosto violet, lamp-bead amber, Moss sprout green, Otto indigo.
     static let violet = dynamic(hex(0x633EBF), hex(0xA78BFA))
     /// WCAG AA+ ink on `MossOttoStyle.violet` (Day: #FFFFFF on #633EBF = 7.56:1; Night: #1A1429 on #A78BFA = 6.59:1).
     static let onViolet = dynamic(hex(0xFFFFFF), hex(0x1A1429))
-    static let lampAmber = dynamic(hex(0xD69A34), hex(0xFFC45A))
-    static let correctionAccent = dynamic(hex(0x633EBF), hex(0xFFC45A))
-    static let moss = dynamic(hex(0x55704A), hex(0x7EA86E))
+    static let lampAmber = dynamic(hex(0xD99B30), hex(0xFFC861))
+    static let correctionAccent = dynamic(hex(0x633EBF), hex(0xFFC861))
+    static let moss = dynamic(hex(0x56754B), hex(0x84B074))
     static let ottoIndigo = dynamic(hex(0x203872), hex(0x7FA6E8))
 
-    static let inkPrimary = dynamic(hex(0x1E192B), hex(0xF4F1FA))
-    static let inkSecondary = dynamic(hex(0x6A6478), hex(0xA7A1B8))
+    static let inkPrimary = dynamic(hex(0x241E1A), hex(0xF5F1EA))
+    static let inkSecondary = dynamic(hex(0x6E665E), hex(0xAEA79D))
 
     /// R50 single-layer ceramic/obsidian keycap colors mirrored from `KeyboardLayout.swift`.
     static func keyFace(plain: Bool, night: Bool) -> Color {

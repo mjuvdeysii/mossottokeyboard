@@ -164,7 +164,7 @@ private struct CompanionHomeScreen: View {
 private struct CompanionSpecStrip: View {
     private let metrics: [(value: String, label: String)] = [
         ("48.3 MB", "本机双段引擎"),
-        ("41.3 万", "离线中文词库"),
+        ("42 万+", "离线中文词库"),
         ("0 KB", "云端联网上传"),
     ]
 
@@ -651,18 +651,24 @@ struct GestureAtlasContent: View {
                 Divider()
                 atlasRow(
                     symbol: "delete.left",
-                    title: "左划清空与逐词快删",
-                    chips: ["左划一键清空", "长按 >1s 删词"]
+                    title: "左划清空、空闲删词与长按快删",
+                    chips: ["组字左划一键清空", "空闲左划删整词 + \u{21A9}\u{FE0E} 撤回", "长按 >1s 逐词快删"]
+                )
+                Divider()
+                atlasRow(
+                    cap: "q↑1",
+                    title: "首行上滑数字与单手模式",
+                    chips: ["首行 q–p 上滑直出 1–0", "84% 竖屏单手左右贴边"]
                 )
                 Divider()
                 atlasRow(
                     symbol: "gearshape",
-                    title: "顶栏经典齿轮与同位开关",
-                    chips: ["单击开/关设置", "长按秒切日光夜灯"]
+                    title: "顶栏齿轮与 8 格主控台",
+                    chips: ["8 格瓷砖一键切单手 / 纯字母 ABC", "长按齿轮秒切日光夜灯"]
                 )
             }
 
-            Card(title: "纠错、心算与日期") {
+            Card(title: "纠错、英文、心算与短语") {
                 atlasRow(
                     symbol: "wand.and.stars",
                     title: "整句触点纠错",
@@ -670,9 +676,21 @@ struct GestureAtlasContent: View {
                 )
                 Divider()
                 atlasRow(
+                    cap: "Aa",
+                    title: "成熟英文与纯字母模式",
+                    chips: ["句首自动大写", "离线下一词联想", "纯字母 ABC 零干预"]
+                )
+                Divider()
+                atlasRow(
                     symbol: "plus.forwardslash.minus",
                     title: "四则心算与相对日期",
                     chips: ["286/4= 空格连算", "下周一 联想日期"]
+                )
+                Divider()
+                atlasRow(
+                    symbol: "text.badge.checkmark",
+                    title: "系统自定义短语",
+                    chips: ["本机读取系统文本替换", "60 秒轻节流零卡顿"]
                 )
                 Divider()
                 atlasRow(
@@ -1120,7 +1138,7 @@ private struct MostoStoryCard: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 if expanded {
-                    Text("住在键盘左下角的紫色小魔王 Mosto，白天安静守在你的指尖扶正偏键；夜晚回到书桌旁，与同门《摸索台灯》里的 Moss 和 Otto 一起温柔陪伴。")
+                    Text("住在键盘左下角的紫色小魔王 Mosto，白天安静守在你的指尖扶正偏键；夜晚回到书桌旁，与同属独立母厂牌「磨石工坊（Mosto Works）」的《摸索台灯》《咩哞》一起温柔陪伴，后续也将合并至磨石工坊统一官网。")
                         .font(.caption)
                         .foregroundStyle(MossOttoStyle.inkSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1148,7 +1166,7 @@ private struct MostoStoryCard: View {
 private struct StudioVersionFooter: View {
     private var versionLine: String {
         let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
-        return "Mosto键盘 v\(short) · 独立开发 · 纯离线零追踪"
+        return "Mosto键盘 v\(short) · 磨石工坊 · 纯离线零追踪"
     }
 
     var body: some View {
@@ -1156,7 +1174,7 @@ private struct StudioVersionFooter: View {
             Text(versionLine)
                 .font(.caption2.weight(.medium).monospacedDigit())
                 .foregroundStyle(MossOttoStyle.inkSecondary.opacity(0.85))
-            Text("© 2026 Mosto Works")
+            Text("© 2026 磨石工坊 · Mosto Works")
                 .font(.caption2)
                 .foregroundStyle(MossOttoStyle.inkSecondary.opacity(0.6))
         }

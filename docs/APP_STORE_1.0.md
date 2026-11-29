@@ -2,7 +2,7 @@
 
 
 
-> 核对日期：2026-11-28 · 适用版本：iOS 1.0（参考基线 Build 440 / R111 旗舰版） · 开发者：Mosto Works（Mosto 工坊）
+> 核对日期：2026-11-29 · 适用版本：iOS 1.0（参考基线 Build 445 / R112 旗舰版） · 开发者：磨石工坊（Mosto Works）
 
 > 规范依据：[Apple App Store Connect App Information](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/)、[Platform Version Information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)、[Screenshot Specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)。
 
@@ -84,25 +84,25 @@
 
 ```
 
-每天被触碰最多次的交互面，值得与硬件同等级的准度、手势节奏与隐私边界。Mosto键盘是 Mosto Works 出品的纯离线中文 iOS 键盘——安静、克制，所有输入计算 100% 在你的设备本机完成。
+每天被触碰最多次的交互面，值得与硬件同等级的准度、手势节奏与隐私边界。Mosto键盘是磨石工坊（Mosto Works）出品的纯离线中文 iOS 键盘——安静、克制，所有输入计算 100% 在你的设备本机完成。
 
 
 
 【全拼与九宫格主角体验】
 
-开箱即用标准全拼全键盘与单手九宫格（T9），原生优化日常整句输入、首字母简拼（如 bzd、nh）与中英自然混输；九宫格提供左侧实时拼音微调与右侧同位符号面板，单手切换零学习成本。
+开箱即用标准全拼全键盘与单手九宫格（T9），原生优化日常整句输入、首字母简拼（如 bzd、nh）与中英自然混输；支持 84% 竖屏单手左右贴边布局与 8 格硬件主控台快捷切换。
 
 
 
-【触点几何感知自动纠错】
+【触点几何感知自动纠错与成熟英文】
 
-结合手指在玻璃上的真实落点偏移与中文上下文语言模型，在不打扰正常打字的前提下自动扶正误触邻键、漏按、多按与顺手换位。空格上屏后在候选栏左侧保留一键撤回原键胶囊，改错了随时退回。
+结合手指在玻璃上的真实落点偏移与中文上下文语言模型，自动扶正误触邻键、漏按、多按与顺手换位，空格上屏后保留一键撤回胶囊；英文模式原生支持句首自动大写、离线下一词联想与纯字母 ABC 零干预模式。
 
 
 
 【双段本机离线语言引擎】
 
-纯离线内存映射架构（64 MB 离线资源，含 48.3 MB 语法模型）将千万级开放语料蒸馏后的 2–4 元整句解码与上下文联想全部封装在本地，配合 42.6 万条中文词库与 4.4 万条英文词表，毫秒响应，无需网络等待。
+纯离线内存映射架构（64 MB 离线资源，含 48.3 MB 语法模型）将千万级开放语料蒸馏后的 2–4 元整句解码与上下文联想全部封装在本地，配合 42 万+ 条中文词库与 4.4 万条英文词表，毫秒响应，无需网络等待。
 
 
 
@@ -114,13 +114,13 @@ iOS 的「允许完全访问」开关仅用于开启按键震动与系统按键�
 
 【顺手手势与双材质高定外观】
 
-- 标点轻上滑直出副符号、空格左右滑移游标与智能括号跳出；
+- 标点轻上滑直出副符号、首行 q–p 上滑直出数字、空格左右滑移游标与智能括号跳出；
 
-- 左划退格快速清空、行内四则心算（输入 286/4= 直接出数）与相对日期联想；
+- 组字左划退格一键清空、空闲态左划退格整词删除并支持撤回，内置四则心算与相对日期联想；
 
 - 横滑切页的 Emoji 与宽度自适应颜文字面板；
 
-- 日光奶瓷、夜灯炭紫微扁平雕塑键帽与原生简洁玻璃态一键切换；
+- 日光暖瓷、夜灯炭紫微扁平雕塑键帽与原生简洁玻璃态一键切换；
 
 - 设置内提供可选双拼方案与键位练习，满足进阶用户需求。
 
@@ -220,7 +220,7 @@ Every character you type stays strictly on your device. Mosto Keyboard never con
 
 | **营销网址（Marketing URL）** | `https://mosto-keyboard.pages.dev/` | 
 
-| **版权（Copyright）** | `© 2026 Mosto Works` | 
+| **版权（Copyright）** | `© 2026 磨石工坊 · Mosto Works` | 
 
 | **版本号（Version）** | `1.0`（与 `MARKETING_VERSION = 1.0` 一致） | 
 
@@ -268,7 +268,7 @@ Every character you type stays strictly on your device. Mosto Keyboard never con
 
 | **登录要求** | 取消勾选「需要登录」（无需账号） | 
 
-| **联系人** | Mosto Works 支持团队 | 
+| **联系人** | 磨石工坊（Mosto Works）支持团队 | 
 
 | **电话** | 填写负责人有效手机号（含国家区号，如 `+61 ...`） | 
 

@@ -2444,15 +2444,17 @@ final class SettingsPanelView: UIView {
     private let mostoImage = UIImageView()
     private let doneButton = UIButton(type: .system)
 
-    // Primary zero-scroll deck
+    // Primary zero-scroll 2x4 hardware control deck (8 tactile tiles)
     private let deckContainer = UIView()
     private let schemeTile = HardwareTileButton()
     private let layoutTile = HardwareTileButton()
-    private let lightTile = HardwareTileButton()
-    private let hapticTile = HardwareTileButton()
-    private let soundTile = HardwareTileButton()
+    private let oneHandedTile = HardwareTileButton()
+    private let fuzzyTile = HardwareTileButton()
     private let correctTile = HardwareTileButton()
-    private var hardwareTiles: [HardwareTileButton] { [schemeTile, layoutTile, lightTile, hapticTile, soundTile, correctTile] }
+    private let hapticTile = HardwareTileButton()
+    private let pureLetterTile = HardwareTileButton()
+    private let lightTile = HardwareTileButton()
+    private var hardwareTiles: [HardwareTileButton] { [schemeTile, layoutTile, oneHandedTile, fuzzyTile, correctTile, hapticTile, pureLetterTile, lightTile] }
 
     private let accessBanner = UILabel()
     private let utilityRow = UIView()
@@ -2472,11 +2474,12 @@ final class SettingsPanelView: UIView {
 
     private let numberControl = UISegmentedControl(items: ["完整页", "九宫格"])
     private let englishSwitch = UISwitch()
-    private let fuzzySwitch = UISwitch()
     private let panguSwitch = UISwitch()
+    private let enAutoCapSwitch = UISwitch()
+    private let enPredictionSwitch = UISwitch()
     private let topRowDigitsSwitch = UISwitch()
     private let doubleSpacePeriodSwitch = UISwitch()
-    private let oneHandedControl = UISegmentedControl(items: ["全宽", "左手", "右手"])
+    private let soundSwitch = UISwitch()
     private let appearance = UISegmentedControl(items: ["自动", "日光", "夜灯"])
     private let styleControl = UISegmentedControl(items: ["Mosto", "简洁"])
     private let lexiconChip = TelemetryChipView()
@@ -2503,11 +2506,11 @@ final class SettingsPanelView: UIView {
         super.init(frame: frame)
         backgroundColor = Theme.touchable
         tintColor = Theme.selection
-        for sw in [englishSwitch, fuzzySwitch, panguSwitch, topRowDigitsSwitch, doubleSpacePeriodSwitch] {
+        for sw in [englishSwitch, panguSwitch, enAutoCapSwitch, enPredictionSwitch, topRowDigitsSwitch, doubleSpacePeriodSwitch, soundSwitch] {
             sw.onTintColor = Theme.selection
         }
         for i in 0..<numberControl.numberOfSegments { numberControl.setWidth(78, forSegmentAt: i) }
-        for sc in [numberControl, appearance, styleControl, oneHandedControl] {
+        for sc in [numberControl, appearance, styleControl] {
             sc.selectedSegmentTintColor = Theme.selection
             sc.setTitleTextAttributes([.foregroundColor: Theme.selectionText, .font: Theme.font(13, .semibold)], for: .selected)
             sc.setTitleTextAttributes([.foregroundColor: Theme.keyText, .font: Theme.font(13, .medium)], for: .normal)
@@ -2549,14 +2552,16 @@ final class SettingsPanelView: UIView {
         header.layer.addSublayer(headerHairline)
         addSubview(header)
 
-        // Primary 2x3 Hardware Tile Deck
+        // Primary 2x4 Hardware Tile Deck
         addSubview(deckContainer)
         schemeTile.addTarget(self, action: #selector(toggleScheme), for: .touchUpInside)
         layoutTile.addTarget(self, action: #selector(toggleLayout), for: .touchUpInside)
-        lightTile.addTarget(self, action: #selector(cycleLight), for: .touchUpInside)
-        hapticTile.addTarget(self, action: #selector(toggleHaptic), for: .touchUpInside)
-        soundTile.addTarget(self, action: #selector(toggleSound), for: .touchUpInside)
+        oneHandedTile.addTarget(self, action: #selector(cycleOneHanded), for: .touchUpInside)
+        fuzzyTile.addTarget(self, action: #selector(toggleFuzzy), for: .touchUpInside)
         correctTile.addTarget(self, action: #selector(toggleAutocorrect), for: .touchUpInside)
+        hapticTile.addTarget(self, action: #selector(toggleHaptic), for: .touchUpInside)
+        pureLetterTile.addTarget(self, action: #selector(togglePureLetters), for: .touchUpInside)
+        lightTile.addTarget(self, action: #selector(cycleLight), for: .touchUpInside)
         for t in hardwareTiles { deckContainer.addSubview(t) }
 
         accessBanner.text = "震动与声效需在系统设置开启「允许完全访问」"
@@ -2610,17 +2615,18 @@ final class SettingsPanelView: UIView {
         moreScroll.disableAllEdgeEffects()
         addSubview(moreScroll)
 
-        addSection("输入与按键", rows: [
+        addSection("输入与英文", rows: [
             makeControlRow("中英混输", icon: "globe", control: englishSwitch),
-            makeControlRow("模糊音", icon: "waveform", control: fuzzySwitch),
             makeControlRow("中英自动留白", icon: "space", control: panguSwitch),
-            makeControlRow("123 数字键", icon: "number.square", control: numberControl),
+            makeControlRow("英文句首大写", icon: "textformat.size", control: enAutoCapSwitch),
+            makeControlRow("英文联想", icon: "text.bubble", control: enPredictionSwitch),
         ])
 
-        addSection("手感与单手", rows: [
+        addSection("按键与手感", rows: [
+            makeControlRow("123 数字键", icon: "number.square", control: numberControl),
             makeControlRow("首行上滑数字", icon: "123.rectangle", control: topRowDigitsSwitch),
             makeControlRow("双击空格句号", icon: "text.cursor", control: doubleSpacePeriodSwitch),
-            makeControlRow("竖屏单手", icon: "hand.point.up.left", control: oneHandedControl),
+            makeControlRow("按键声效", icon: "speaker.wave.2", control: soundSwitch),
         ])
 
         addSection("外观", rows: [
@@ -2685,12 +2691,10 @@ final class SettingsPanelView: UIView {
         moreScroll.addSubview(notePill)
 
         numberControl.addTarget(self, action: #selector(numberChanged), for: .valueChanged)
-        for c in [appearance, styleControl, oneHandedControl] { c.addTarget(self, action: #selector(drawerChanged), for: .valueChanged) }
-        topRowDigitsSwitch.addTarget(self, action: #selector(drawerChanged), for: .valueChanged)
-        doubleSpacePeriodSwitch.addTarget(self, action: #selector(drawerChanged), for: .valueChanged)
-        englishSwitch.addTarget(self, action: #selector(drawerChanged), for: .valueChanged)
-        fuzzySwitch.addTarget(self, action: #selector(drawerChanged), for: .valueChanged)
-        panguSwitch.addTarget(self, action: #selector(drawerChanged), for: .valueChanged)
+        for c in [appearance, styleControl] { c.addTarget(self, action: #selector(drawerChanged), for: .valueChanged) }
+        for sw in [englishSwitch, panguSwitch, enAutoCapSwitch, enPredictionSwitch, topRowDigitsSwitch, doubleSpacePeriodSwitch, soundSwitch] {
+            sw.addTarget(self, action: #selector(drawerChanged), for: .valueChanged)
+        }
 
         styleChrome()
         load()
@@ -2725,9 +2729,9 @@ final class SettingsPanelView: UIView {
             sc.setTitleTextAttributes([.foregroundColor: Theme.selectionText, .font: Theme.font(13, .semibold)], for: .selected)
             sc.setTitleTextAttributes([.foregroundColor: Theme.keyText, .font: Theme.font(13, .medium)], for: .normal)
         }
-        englishSwitch.onTintColor = Theme.selection
-        fuzzySwitch.onTintColor = Theme.selection
-        panguSwitch.onTintColor = Theme.selection
+        for sw in [englishSwitch, panguSwitch, enAutoCapSwitch, enPredictionSwitch, topRowDigitsSwitch, doubleSpacePeriodSwitch, soundSwitch] {
+            sw.onTintColor = Theme.selection
+        }
         let red = destructiveRedColor(for: t)
         resetButton.setTitleColor(red, for: .normal)
         resetTrashIcon.tintColor = red
@@ -2851,8 +2855,8 @@ final class SettingsPanelView: UIView {
                     let maxCtrlW = max(44, groupW - 14 - 17 - 7 - 56 - 8 - 12)
                     let preferredW = (ctrl === numberControl) ? max(156, fit.width) : fit.width
                     let ctrlW = min(max(44, ceil(preferredW)), maxCtrlW)
-                    let ctrlH = min(32, max(28, ceil(fit.height)))
-                    let rowH: CGFloat = max(42, ctrlH + 10)
+                    let ctrlH = min(31, max(27, ceil(fit.height)))
+                    let rowH: CGFloat = max(38, ctrlH + 8)
                     if apply {
                         iv.frame = CGRect(x: 14, y: gy + floor((rowH - 17) / 2), width: 17, height: 17)
                         let ctrlX = groupW - 12 - ctrlW
@@ -2924,7 +2928,7 @@ final class SettingsPanelView: UIView {
                 }
             }
             if apply { sec.groupView.frame = CGRect(x: 12, y: y, width: groupW, height: gy) }
-            y += gy + 12
+            y += gy + 10
         }
         let noteTextW = max(40, groupW - 24 - 15 - 7)
         let noteH = max(16, ceil(note.sizeThatFits(CGSize(width: noteTextW, height: 240)).height))
@@ -3016,6 +3020,46 @@ final class SettingsPanelView: UIView {
             isModeSelector: true,
             spoken: "键盘布局：\(s.pinyinGrid ? "九宫格" : "全键盘")"
         )
+        let oneHandedTitles = ["全宽", "左手", "右手"]
+        let oneHandedIcons = ["rectangle.split.1x2", "hand.point.left", "hand.point.right"]
+        oneHandedTile.configure(
+            icon: oneHandedIcons[s.oneHandedMode],
+            eyebrow: "单手",
+            value: oneHandedTitles[s.oneHandedMode],
+            active: s.oneHandedMode != 0,
+            isModeSelector: true,
+            spoken: "竖屏单手：\(oneHandedTitles[s.oneHandedMode])"
+        )
+        fuzzyTile.configure(
+            icon: "waveform",
+            eyebrow: "模糊音",
+            value: s.fuzzyPinyin ? "开启" : "关闭",
+            active: s.fuzzyPinyin,
+            spoken: "模糊音：\(s.fuzzyPinyin ? "开启" : "关闭")"
+        )
+        correctTile.configure(
+            icon: "wand.and.stars",
+            eyebrow: "纠错",
+            value: s.autocorrect ? "开启" : "关闭",
+            active: s.autocorrect,
+            spoken: "触点纠错：\(s.autocorrect ? "智能开启" : "已关闭")"
+        )
+        let prof = HapticProfile(rawValue: s.hapticProfile) ?? .crisp
+        hapticTile.configure(
+            icon: "iphone.radiowaves.left.and.right",
+            eyebrow: "震动",
+            value: feedbackAvailable ? (s.feedback ? prof.title : "关闭") : "需访问",
+            active: feedbackAvailable && s.feedback,
+            locked: !feedbackAvailable,
+            spoken: "按键震动：\(feedbackAvailable ? (s.feedback ? prof.deckValue : "已关闭") : "需允许完全访问")"
+        )
+        pureLetterTile.configure(
+            icon: "textformat.abc",
+            eyebrow: "纯字母",
+            value: s.enPureLetters ? "开启" : "关闭",
+            active: s.enPureLetters,
+            spoken: "英文纯字母模式：\(s.enPureLetters ? "开启" : "关闭")"
+        )
         let lightIcon: String
         let lightTitle: String
         if s.style == 1 {
@@ -3033,38 +3077,15 @@ final class SettingsPanelView: UIView {
             spoken: "台灯光效：\(lightTitle)"
         )
 
-        let prof = HapticProfile(rawValue: s.hapticProfile) ?? .crisp
-        hapticTile.configure(
-            icon: "iphone.radiowaves.left.and.right",
-            eyebrow: "震动",
-            value: feedbackAvailable ? (s.feedback ? prof.title : "关闭") : "需访问",
-            active: feedbackAvailable && s.feedback,
-            locked: !feedbackAvailable,
-            spoken: "按键震动：\(feedbackAvailable ? (s.feedback ? prof.deckValue : "已关闭") : "需允许完全访问")"
-        )
-        soundTile.configure(
-            icon: (feedbackAvailable && s.keySound) ? "speaker.wave.2.fill" : "speaker.slash",
-            eyebrow: "声效",
-            value: feedbackAvailable ? (s.keySound ? "原声" : "静音") : "需访问",
-            active: feedbackAvailable && s.keySound,
-            locked: !feedbackAvailable,
-            spoken: "按键声效：\(feedbackAvailable ? (s.keySound ? "原声开启" : "已静音") : "需允许完全访问")"
-        )
-        correctTile.configure(
-            icon: "wand.and.stars",
-            eyebrow: "纠错",
-            value: s.autocorrect ? "开启" : "关闭",
-            active: s.autocorrect,
-            spoken: "触点纠错：\(s.autocorrect ? "智能开启" : "已关闭")"
-        )
-
         numberControl.selectedSegmentIndex = s.numberPad ? 1 : 0
         englishSwitch.isOn = s.english
-        fuzzySwitch.isOn = s.fuzzyPinyin
         panguSwitch.isOn = s.panguSpacing
+        enAutoCapSwitch.isOn = s.enAutoCap
+        enPredictionSwitch.isOn = s.enPrediction
         topRowDigitsSwitch.isOn = s.topRowDigits
         doubleSpacePeriodSwitch.isOn = s.doubleSpacePeriod
-        oneHandedControl.selectedSegmentIndex = s.oneHandedMode
+        soundSwitch.isOn = feedbackAvailable && s.keySound
+        soundSwitch.isEnabled = feedbackAvailable
         appearance.selectedSegmentIndex = s.appearance
         styleControl.selectedSegmentIndex = s.style
         refreshGuidePill()
@@ -3088,7 +3109,7 @@ final class SettingsPanelView: UIView {
         feedbackAvailable = ok
         accessBanner.isHidden = ok
         hapticTile.isEnabled = ok
-        soundTile.isEnabled = ok
+        soundSwitch.isEnabled = ok
         setNote("")
         load()
     }
@@ -3210,9 +3231,19 @@ final class SettingsPanelView: UIView {
         onChange?()
     }
 
-    @objc private func toggleSound() {
-        guard feedbackAvailable else { return }
-        KeyboardSettings.shared.keySound.toggle()
+    @objc private func cycleOneHanded() {
+        let s = KeyboardSettings.shared
+        s.oneHandedMode = (s.oneHandedMode + 1) % 3
+        notifyTileChange()
+    }
+
+    @objc private func toggleFuzzy() {
+        KeyboardSettings.shared.fuzzyPinyin.toggle()
+        notifyTileChange()
+    }
+
+    @objc private func togglePureLetters() {
+        KeyboardSettings.shared.enPureLetters.toggle()
         notifyTileChange()
     }
 
@@ -3259,13 +3290,12 @@ final class SettingsPanelView: UIView {
         if canProvideHaptic { UISelectionFeedbackGenerator().selectionChanged() }
         let s = KeyboardSettings.shared
         s.english = englishSwitch.isOn
-        s.fuzzyPinyin = fuzzySwitch.isOn
         s.panguSpacing = panguSwitch.isOn
+        s.enAutoCap = enAutoCapSwitch.isOn
+        s.enPrediction = enPredictionSwitch.isOn
         s.topRowDigits = topRowDigitsSwitch.isOn
         s.doubleSpacePeriod = doubleSpacePeriodSwitch.isOn
-        if oneHandedControl.selectedSegmentIndex >= 0 {
-            s.oneHandedMode = oneHandedControl.selectedSegmentIndex
-        }
+        if feedbackAvailable { s.keySound = soundSwitch.isOn }
         if appearance.selectedSegmentIndex >= 0 {
             s.appearance = appearance.selectedSegmentIndex
         }
@@ -3320,6 +3350,8 @@ final class SettingsPanelView: UIView {
     func toggleMoreForTests() { if moreScroll.isHidden { openMore() } else { closeMore() } }
     func tapSchemeTileForTests() { toggleScheme() }
     func tapHapticTileForTests() { toggleHaptic() }
+    func tapOneHandedTileForTests() { cycleOneHanded() }
+    func tapPureLetterTileForTests() { togglePureLetters() }
     var maxTileHeightForTests: CGFloat { hardwareTiles.map(\.frame.height).max() ?? 0 }
     var doneButtonUsesGearForTests: Bool { doneButton.image(for: .normal) != nil && doneButton.title(for: .normal) == nil }
     var mostoReturnFrameInSelfForTests: CGRect { utilityRow.convert(mostoReturnButton.frame, to: self) }
@@ -3368,10 +3400,10 @@ final class SettingsPanelView: UIView {
         deckContainer.frame = bodyFrame
         moreScroll.frame = bodyFrame
 
-        // Layout 2x3 Hardware Tile Matrix inside `deckContainer` (0 scroll in portrait & landscape)
+        // Layout 2x4 Hardware Tile Matrix inside `deckContainer` (8 tiles, 0 scroll in portrait & landscape)
         let compactH = h < 205
-        let padX: CGFloat = 10
-        let gapX: CGFloat = 8
+        let padX: CGFloat = 8
+        let gapX: CGFloat = 6
         let gapY: CGFloat = compactH ? 4 : 8
         let bannerH: CGFloat = accessBanner.isHidden ? 0 : (compactH ? 16 : 18)
         let utilH: CGFloat = compactH ? 28 : 34
@@ -3379,9 +3411,9 @@ final class SettingsPanelView: UIView {
         let padBot: CGFloat = compactH ? 4 : 10
         let availH = bodyFrame.height - padTop - padBot - utilH - bannerH - gapY * (accessBanner.isHidden ? 2 : 3)
         let rowH = min(84, max(compactH ? 38 : 42, floor(availH / 2)))
-        let colW = max(40, (w - padX * 2 - gapX * 2) / 3)
-        let row1 = [schemeTile, layoutTile, lightTile]
-        let row2 = [hapticTile, soundTile, correctTile]
+        let colW = max(36, (w - padX * 2 - gapX * 3) / 4)
+        let row1 = [schemeTile, layoutTile, oneHandedTile, fuzzyTile]
+        let row2 = [correctTile, hapticTile, pureLetterTile, lightTile]
         for (i, tile) in row1.enumerated() {
             tile.frame = CGRect(x: padX + CGFloat(i) * (colW + gapX), y: padTop, width: colW, height: rowH)
         }
@@ -3505,6 +3537,21 @@ final class KeyboardSettings {
     var doubleSpacePeriod: Bool {
         get { d.object(forKey: "doubleSpacePeriod") as? Bool ?? true }
         set { d.set(newValue, forKey: "doubleSpacePeriod"); notify() }
+    }
+    /// 英文句首字母自动大写（默认开启）.
+    var enAutoCap: Bool {
+        get { d.object(forKey: "enAutoCap") as? Bool ?? true }
+        set { d.set(newValue, forKey: "enAutoCap"); notify() }
+    }
+    /// 英文离线词后联想（默认开启）.
+    var enPrediction: Bool {
+        get { d.object(forKey: "enPrediction") as? Bool ?? true }
+        set { d.set(newValue, forKey: "enPrediction"); notify() }
+    }
+    /// 英文纯字母模式（关闭英文纠错/联想/句首大写/双击空格句号，直出原生 ASCII 字母，默认关闭）.
+    var enPureLetters: Bool {
+        get { d.object(forKey: "enPureLetters") as? Bool ?? false }
+        set { d.set(newValue, forKey: "enPureLetters"); notify() }
     }
     /// Chinese typed on the 九宫格 pinyin keypad (on) or the full keyboard (off).
     var pinyinGrid: Bool {

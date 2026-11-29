@@ -94,10 +94,12 @@ final class KeyboardViewController: UIInputViewController {
     private var literalGeneration = false
     private var committedParts: [(text: String, ids: [UInt16])] = []
     private var lastInsertedSpace = false
-    /// 联想: next-word suggestions shown after a Chinese commit, until the next key.
+    /// 联想: next-word suggestions shown after a Chinese or English commit, until the next key.
     private var predictions: [String] = []
     private var showingMathPrediction = false
+    private var showingEnglishPrediction = false
     private var predictGeneration = 0
+    private var lastLexiconRefreshTime: CFTimeInterval = 0
     /// The last auto-corrected commit made with the space bar, undone by an immediate delete (as on Gboard).
     private var undoable: (text: String, taps: [Tap], syllables: [UInt16])? {
         didSet { syncUndoChip() }
@@ -342,22 +344,7 @@ final class KeyboardViewController: UIInputViewController {
             self.applySettings()
             self.feel(.candidate)
         }
-        if Self.inExtension && hostOverride == nil {
-            requestSupplementaryLexicon { [weak self] lexicon in
-                var map: [String: String] = [:]
-                for entry in lexicon.entries {
-                    let key = entry.userInput.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-                    let val = entry.documentText
-                    if key.count >= 2, !val.isEmpty, val.lowercased() != key {
-                        map[key] = val
-                    }
-                }
-                if !map.isEmpty {
-                    self?.supplementaryShortcuts = map
-                    self?.engine.setSupplementaryShortcuts(map)
-                }
-            }
-        }
+        refreshSupplementaryLexiconIfNeeded(force: true)
         keyboard.onShiftChordEnded = { [weak self] in
             guard let self else { return }
             self.lastShiftTap = .distantPast
@@ -429,10 +416,14 @@ final class KeyboardViewController: UIInputViewController {
         }
         keyboard.onKeyDown = { [weak self] action, p in self?.feel(.key(action), at: p) }
         keyboard.onFeedback = { [weak self] event, p in self?.feel(event, at: p) }
-        // swipe left off delete: clears the active composition or English word (rounds/R3.md, R60)
+        // swipe left off delete: clears the active composition or English word, or deletes a word when idle
         keyboard.isComposing = { [weak self] in
             guard let self else { return false }
             return !self.taps.isEmpty || !self.enTaps.isEmpty
+        }
+        keyboard.canIdleDeleteWord = { [weak self] in
+            guard let self else { return false }
+            return self.taps.isEmpty && self.enTaps.isEmpty && !(self.host.documentContextBeforeInput ?? "").isEmpty
         }
         keyboard.onClearPreview = { [weak self] on in self?.candidateBar.setClearPreview(on); self?.updatePlainLightButton() }
         keyboard.onClearProgress = { [weak self] progress, armed in
@@ -565,8 +556,28 @@ final class KeyboardViewController: UIInputViewController {
         if emojiShown { showEmoji(false) }
         if symbolPanelShown { showSymbolPanel(false) }
         if !safeMode, english == nil, let en = engine.englishLexicon { english = EnglishDecoder(lexicon: en) }
+        refreshSupplementaryLexiconIfNeeded()
         adaptToField()
         applyAppearance()
+    }
+
+    private func refreshSupplementaryLexiconIfNeeded(force: Bool = false) {
+        guard Self.inExtension && hostOverride == nil else { return }
+        let now = CACurrentMediaTime()
+        guard force || lastLexiconRefreshTime == 0 || (now - lastLexiconRefreshTime) >= 60 else { return }
+        lastLexiconRefreshTime = now
+        requestSupplementaryLexicon { [weak self] lexicon in
+            var map: [String: String] = [:]
+            for entry in lexicon.entries {
+                let key = entry.userInput.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                let val = entry.documentText
+                if key.count >= 2, !val.isEmpty, val.lowercased() != key {
+                    map[key] = val
+                }
+            }
+            self?.supplementaryShortcuts = map
+            self?.engine.setSupplementaryShortcuts(map)
+        }
     }
 
     override func traitCollectionDidChange(_ previous: UITraitCollection?) {
@@ -680,20 +691,23 @@ final class KeyboardViewController: UIInputViewController {
         let w = max(0, b.width - insetL - insetR)
         let reach: CGFloat = min(14, baseBarH * 0.3)
         let panelRect = CGRect(x: insetL, y: originY, width: w, height: contentH)
+        let ohSpan = keyboard.activeContentSpan(forWidth: w)
+        let barX = insetL + ohSpan.originX
+        let barW = ohSpan.width
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         tintView.frame = b
-        candidateBar.frame = CGRect(x: insetL, y: originY, width: w, height: baseBarH)
+        candidateBar.frame = CGRect(x: barX, y: originY, width: barW, height: baseBarH)
         updatePlainLightButton()
         // the keys reach up into the strip — 8 pt always, a little more right after a key (see KeyboardView.hitTest) —
         // never so far that a quick candidate pick lands on a key (the strip is shorter in landscape)
         keyboard.frame = CGRect(x: insetL, y: originY + baseBarH - reach, width: w, height: max(0, contentH - baseBarH + reach))
         keyboard.topReach = reach
         if !syllablePicker.isHidden, let f = keyboard.keypadSideColumn() { syllablePicker.frame = f }
-        gridIfLoaded?.frame = CGRect(x: insetL, y: originY + baseBarH, width: w, height: max(0, contentH - baseBarH))
+        gridIfLoaded?.frame = CGRect(x: barX, y: originY + baseBarH, width: barW, height: max(0, contentH - baseBarH))
         settingsPanelIfLoaded?.frame = panelRect
         if emojiShown { emojiPanel.frame = panelRect }
-        if symbolPanelShown { symbolPanel.frame = CGRect(x: insetL, y: originY + baseBarH, width: w, height: max(0, contentH - baseBarH)) }
+        if symbolPanelShown { symbolPanel.frame = CGRect(x: barX, y: originY + baseBarH, width: barW, height: max(0, contentH - baseBarH)) }
         syncMostoAnchors()
         CATransaction.commit()
         if vb.width > 100 && vb.height > 100 && actualLand != lastResolvedLandscape {
@@ -1048,8 +1062,15 @@ final class KeyboardViewController: UIInputViewController {
         panguSpacingOn = s.panguSpacing
         topRowDigitsOn = s.topRowDigits
         doubleSpacePeriodOn = s.doubleSpacePeriod
+        enAutoCapOn = s.enAutoCap
+        enPredictionOn = s.enPrediction
+        enPureLettersOn = s.enPureLetters
+        if enPureLettersOn { endEnglishWord(); if showingEnglishPrediction { clearPredictions() } }
+        let oneHandedChanged = oneHandedMode != s.oneHandedMode
         oneHandedMode = s.oneHandedMode
         keyboard.oneHandedMode = oneHandedMode
+        if oneHandedChanged { view.setNeedsLayout() }
+        if !chinese { updateAutoShift() }
         if let sp = settingsPanelIfLoaded, !sp.isHidden {
             let n = engine.counts()
             sp.setLearned("词库 \(n.lexicon) 条 · 已学习 \(n.learned) 个词")
@@ -1073,6 +1094,9 @@ final class KeyboardViewController: UIInputViewController {
     private var panguSpacingOn = false
     private var topRowDigitsOn = false
     private var doubleSpacePeriodOn = true
+    private var enAutoCapOn = true
+    private var enPredictionOn = true
+    private var enPureLettersOn = false
     private var oneHandedMode = 0
     private var supplementaryShortcuts: [String: String] = [:]
     /// Felt and heard as the table says (FeedbackModel), when the switches and 允许完全访问 allow it.
@@ -1158,7 +1182,7 @@ final class KeyboardViewController: UIInputViewController {
             : nil
         let spaceSchemeLabel: String? = isSecureField
             ? "password"
-            : (!chinese ? "English" : (pinyinGridOn ? "九宫格" : (scheme == .xiaohe ? "双拼" : "全拼")))
+            : (!chinese ? (enPureLettersOn ? "ABC" : "English") : (pinyinGridOn ? "九宫格" : (scheme == .xiaohe ? "双拼" : "全拼")))
         let ctx = LayoutContext(page: page, chinese: chinese, showGlobe: cachedShowGlobe,
                                          returnLabel: label, returnIsAccent: accent,
                                          shifted: shifted, capsLock: capsLock,
@@ -1290,7 +1314,10 @@ final class KeyboardViewController: UIInputViewController {
             let swiped = clearingBySwipe ? lastDelete : nil
             let keys = swiped?.taps ?? taps
             if keys.isEmpty {
-                if clearingBySwipe { deleteWord() }
+                if clearingBySwipe {
+                    deleteWord()
+                    finalizeDeleteRepeatUndo()
+                }
                 break
             }
             let literal = swiped?.literal ?? literalGeneration
@@ -1346,7 +1373,7 @@ final class KeyboardViewController: UIInputViewController {
         } else {
             host.insertText(typed)
         }
-        if !chinese, !isSecureField, english != nil {
+        if !chinese, !isSecureField, !enPureLettersOn, english != nil {
             enTaps.append(tap)
             enTyped += typed
             updateEnglishSuggestions()
@@ -1523,13 +1550,16 @@ final class KeyboardViewController: UIInputViewController {
             reconfigure()
             return
         }
-        if !chinese, !enTaps.isEmpty {
-            if let expansion = supplementaryShortcuts[enTyped.lowercased()], !expansion.isEmpty {
+        var committedEnglishWord: String?
+        if !chinese, !enPureLettersOn, !enTaps.isEmpty {
+            if let expansion = supplementaryShortcuts[enTyped.lowercased()], !expansion.isEmpty,
+               (host.documentContextBeforeInput ?? "").hasSuffix(enTyped) {
                 lastHostWriteTime = CACurrentMediaTime()
                 for _ in enTyped { host.deleteBackward() }
                 host.insertText(expansion)
                 endEnglishWord()
             } else {
+                committedEnglishWord = enCorrection ?? enTyped
                 applyEnglishAutocorrection()
                 endEnglishWord()
             }
@@ -1545,7 +1575,7 @@ final class KeyboardViewController: UIInputViewController {
             return
         }
         let proxy = host
-        if doubleSpacePeriodOn, lastInsertedSpace, let before = proxy.documentContextBeforeInput,
+        if doubleSpacePeriodOn, !(!chinese && enPureLettersOn), lastInsertedSpace, let before = proxy.documentContextBeforeInput,
            before.hasSuffix(" "), let prev = before.dropLast().last {
             if !chinese, prev.isLetter || prev.isNumber {
                 proxy.deleteBackward()
@@ -1577,7 +1607,11 @@ final class KeyboardViewController: UIInputViewController {
         proxy.insertText(" ")
         lastCommittedWord = ""
         lastInsertedSpace = true
-        if !chinese { updateAutoShift(); reconfigure() }
+        if !chinese {
+            updateAutoShift()
+            reconfigure()
+            if let w = committedEnglishWord { requestEnglishPredictions(after: w) }
+        }
     }
 
     private func delete() {
@@ -1803,11 +1837,38 @@ final class KeyboardViewController: UIInputViewController {
 
     private func updateAutoShift() {
         guard !capsLock else { return }
-        // R95: In Chinese-primary keyboards (especially WeChat whose MMGrowTextView defaults to .sentences
-        // and fires async textDidChange), English mode starts cleanly in lowercase unless the host explicitly
-        // requires .allCharacters (e.g. code/plate inputs). Single-tap Shift = 1 uppercase; double-tap = Caps Lock.
-        let type = host.autocapitalizationType ?? .none
-        shifted = (type == .allCharacters)
+        if isSecureField || enPureLettersOn {
+            shifted = false
+            return
+        }
+        let type = host.autocapitalizationType ?? .sentences
+        switch type {
+        case .allCharacters:
+            shifted = true
+        case .none:
+            shifted = false
+        case .words:
+            guard enAutoCapOn else { shifted = false; return }
+            let before = host.documentContextBeforeInput ?? ""
+            shifted = before.isEmpty || before.last?.isWhitespace == true || before.last?.isNewline == true
+        case .sentences:
+            guard enAutoCapOn else { shifted = false; return }
+            shifted = Self.shouldAutoCapitalizeSentence(before: host.documentContextBeforeInput ?? "")
+        @unknown default:
+            shifted = false
+        }
+    }
+
+    private static func shouldAutoCapitalizeSentence(before: String) -> Bool {
+        let trimmed = before.trimmingCharacters(in: .whitespaces)
+        if trimmed.isEmpty { return true }
+        guard let last = trimmed.last else { return true }
+        if last == "\n" || last == "\r" { return true }
+        let hasTrailingSpace = before.last == " " || before.last == "\t"
+        if [".", "!", "?", "。", "！", "？"].contains(last) {
+            return hasTrailingSpace || last == "。" || last == "！" || last == "？"
+        }
+        return false
     }
 
     // MARK: - Composition
@@ -2172,22 +2233,36 @@ final class KeyboardViewController: UIInputViewController {
             // a next-word suggestion (or math result) goes straight in; follow-up predictions only for language words
             let text = predictions[i]
             let wasMath = showingMathPrediction
+            let wasEnglish = showingEnglishPrediction
             clearPredictions()
             forgetLastWord()
             lastHostWriteTime = CACurrentMediaTime()
-            host.insertText(text)
-            lastCommittedContext = String((lastCommittedContext + text).suffix(8))
-            engine.setContext(lastCommittedContext)
-            if !wasMath { requestPredictions(after: lastCommittedContext) }
+            if wasEnglish {
+                let inserted = (shifted || capsLock) ? (text.prefix(1).uppercased() + text.dropFirst()) : text
+                host.insertText(inserted + " ")
+                lastInsertedSpace = true
+                if shifted && !capsLock { shifted = false }
+                updateAutoShift()
+                reconfigure()
+                requestEnglishPredictions(after: text)
+                afterLastKey = contextSnapshot()
+            } else {
+                host.insertText(text)
+                lastCommittedContext = String((lastCommittedContext + text).suffix(8))
+                engine.setContext(lastCommittedContext)
+                if !wasMath { requestPredictions(after: lastCommittedContext) }
+            }
             return
         }
         if taps.isEmpty, !enTaps.isEmpty, i < enSuggestions.count {
             // an English suggestion replaces the word being typed, followed by a space
-            replaceEnglishWord(with: enSuggestions[i])
+            let chosen = enSuggestions[i]
+            replaceEnglishWord(with: chosen)
             host.insertText(" ")
             lastInsertedSpace = true
             endEnglishWord()
             updateAutoShift(); reconfigure()
+            requestEnglishPredictions(after: chosen)
             afterLastKey = contextSnapshot()
             return
         }
@@ -2218,6 +2293,70 @@ final class KeyboardViewController: UIInputViewController {
 
     // MARK: - 联想
 
+    private static let enNextWords: [String: [String]] = [
+        "i": ["am", "will", "have", "think", "can", "was"],
+        "you": ["are", "can", "have", "know", "want", "need"],
+        "we": ["are", "can", "will", "have", "need", "should"],
+        "they": ["are", "were", "have", "will", "can"],
+        "it": ["is", "was", "will", "works", "looks", "sounds"],
+        "this": ["is", "was", "will", "one", "week"],
+        "that": ["is", "was", "would", "sounds", "looks"],
+        "there": ["is", "are", "was", "will"],
+        "what": ["is", "are", "do", "about", "time"],
+        "how": ["are", "about", "much", "many", "long"],
+        "can": ["you", "we", "i", "be", "do"],
+        "could": ["you", "we", "be", "have"],
+        "would": ["you", "be", "like", "love"],
+        "will": ["be", "do", "have", "check", "send"],
+        "do": ["you", "not", "it", "this"],
+        "don't": ["know", "worry", "think", "forget", "have"],
+        "let's": ["go", "do", "see", "meet", "check", "talk"],
+        "please": ["let", "check", "send", "share", "confirm"],
+        "thank": ["you", "you!"],
+        "thanks": ["for", "so", "a", "again"],
+        "good": ["morning", "afternoon", "evening", "night", "idea", "luck"],
+        "great": ["idea", "work", "job", "news"],
+        "happy": ["to", "birthday", "new"],
+        "sorry": ["for", "about", "to", "i"],
+        "sure": ["thing", "i", "we", "no"],
+        "see": ["you", "the", "if", "what"],
+        "talk": ["to", "soon", "later", "about"],
+        "call": ["you", "me", "back"],
+        "send": ["me", "you", "the", "it"],
+        "check": ["the", "out", "it", "this"],
+        "need": ["to", "a", "the", "more"],
+        "want": ["to", "a", "the", "more"],
+        "have": ["a", "to", "the", "been", "any"],
+        "are": ["you", "we", "they", "there"],
+        "is": ["it", "this", "that", "the", "a"],
+        "was": ["a", "the", "not", "just"],
+        "for": ["the", "you", "me", "now", "sure"],
+        "to": ["be", "do", "go", "see", "get", "the"],
+        "with": ["you", "me", "the", "this"],
+        "from": ["the", "my", "here"],
+        "about": ["the", "it", "this", "that"],
+        "just": ["a", "in", "let", "wanted", "finished"],
+        "very": ["good", "much", "nice", "well"],
+        "so": ["much", "good", "far", "sorry"],
+        "really": ["good", "appreciate", "nice", "like"],
+        "looking": ["forward", "for", "at"],
+        "forward": ["to"],
+        "no": ["problem", "worries", "way"],
+        "my": ["pleasure", "way", "side", "phone"],
+        "your": ["time", "help", "message", "reply"]
+    ]
+
+    private func requestEnglishPredictions(after word: String) {
+        predictGeneration += 1
+        guard !isSecureField, !chinese, enPredictionOn, !enPureLettersOn, taps.isEmpty, enTaps.isEmpty, !emojiShown else { return }
+        let key = word.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard let list = Self.enNextWords[key], !list.isEmpty else { return }
+        predictions = list
+        showingEnglishPrediction = true
+        candidateBar.update(preedit: "", candidates: predictionCandidates(), prediction: true)
+        updatePlainLightButton()
+    }
+
     private func requestPredictions(after knownContext: String? = nil) {
         predictGeneration += 1
         guard !isSecureField, chinese, taps.isEmpty, enTaps.isEmpty, !emojiShown else { return }
@@ -2227,6 +2366,7 @@ final class KeyboardViewController: UIInputViewController {
             guard let self, gen == self.predictGeneration, self.taps.isEmpty, self.enTaps.isEmpty, self.chinese,
                   !list.isEmpty else { return }
             self.predictions = list
+            self.showingEnglishPrediction = false
             self.candidateBar.update(preedit: "", candidates: self.predictionCandidates(), prediction: true); self.updatePlainLightButton()
             // 联想只由用户下一个动作结束（打字/换语言/换字段），不再由键盘自己的 12 秒计时器清掉。
         }
@@ -2241,6 +2381,7 @@ final class KeyboardViewController: UIInputViewController {
         predictGeneration += 1
         let wasMath = showingMathPrediction
         showingMathPrediction = false
+        showingEnglishPrediction = false
         guard !predictions.isEmpty else {
             if wasMath { reconfigure() }
             return
@@ -2306,7 +2447,9 @@ final class KeyboardViewController: UIInputViewController {
             let insetL = view.safeAreaInsets.left, insetR = view.safeAreaInsets.right
             let cb = currentContentBounds()
             let topBarH = candidateBar.bounds.height > 0 ? candidateBar.bounds.height : barHeight
-            g.frame = CGRect(x: insetL, y: cb.minY + topBarH, width: max(0, cb.width - insetL - insetR), height: max(0, cb.height - topBarH))
+            let availW = max(0, cb.width - insetL - insetR)
+            let ohSpan = keyboard.activeContentSpan(forWidth: availW)
+            g.frame = CGRect(x: insetL + ohSpan.originX, y: cb.minY + topBarH, width: ohSpan.width, height: max(0, cb.height - topBarH))
             if taps.isEmpty, !enSuggestions.isEmpty { g.show(englishCandidates()) }
             else if taps.isEmpty, !predictions.isEmpty { g.show(predictionCandidates()) }
             else if let r = result { g.show(r.candidates) }
@@ -2482,7 +2625,9 @@ final class KeyboardViewController: UIInputViewController {
             let insetL = view.safeAreaInsets.left, insetR = view.safeAreaInsets.right
             let cb = currentContentBounds()
             let topBarH = candidateBar.bounds.height > 0 ? candidateBar.bounds.height : barHeight
-            symbolPanel.frame = CGRect(x: insetL, y: cb.minY + topBarH, width: max(0, cb.width - insetL - insetR), height: max(0, cb.height - topBarH))
+            let availW = max(0, cb.width - insetL - insetR)
+            let ohSpan = keyboard.activeContentSpan(forWidth: availW)
+            symbolPanel.frame = CGRect(x: insetL + ohSpan.originX, y: cb.minY + topBarH, width: ohSpan.width, height: max(0, cb.height - topBarH))
             symbolPanel.themeChanged()
             symbolPanel.isHidden = false
             root.bringSubviewToFront(symbolPanel)

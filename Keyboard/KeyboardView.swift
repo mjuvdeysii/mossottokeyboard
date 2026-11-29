@@ -885,8 +885,10 @@ final class KeyboardView: UIView {
     var onKeyDown: ((KeyAction, CGPoint) -> Void)?
     /// Something felt that is not a key landing: other characters shown or changed, cursor mode, word deletes.
     var onFeedback: ((FeedbackEvent, CGPoint?) -> Void)?
-    /// Whether something is being composed now (a swipe left off delete clears it only then).
+    /// Whether something is being composed now (a swipe left off delete clears it).
     var isComposing: (() -> Bool)?
+    /// Whether idle text before the cursor can be word-deleted by a swipe left off delete.
+    var canIdleDeleteWord: (() -> Bool)?
     /// A swipe left off delete is armed (true) or no longer (false): the strip shows what lifting would do.
     var onClearPreview: ((Bool) -> Void)?
     /// Continuous normalized delete-left swipe progress in 0...1 and armed state for the bar's warm filament.
@@ -1371,6 +1373,16 @@ final class KeyboardView: UIView {
             if oneHandedMode != oldValue { setNeedsLayout() }
         }
     }
+    /// Active horizontal content band `(originX, width)` in local bounds (matches narrowed 84% portrait one-handed deck).
+    func activeContentSpan(forWidth w: CGFloat) -> (originX: CGFloat, width: CGFloat) {
+        let sideInset: CGFloat = w > 500 ? Metrics.sideInsetLandscape : Metrics.sideInset
+        let fullW = max(1, w - sideInset * 2)
+        let activeOneHanded = w <= 500 ? oneHandedMode : 0
+        guard activeOneHanded != 0 else { return (0, w) }
+        let contentW = fullW * 0.84
+        let originX: CGFloat = activeOneHanded == 2 ? (w - sideInset - contentW) : sideInset
+        return (originX, contentW)
+    }
     var onOneHandedModeChange: ((Int) -> Void)?
     private lazy var oneHandedDock: UIView = {
         let v = UIView()
@@ -1522,19 +1534,25 @@ final class KeyboardView: UIView {
                 showPreview(tr, text: String(d), allowFunction: true)
             }
         case .char:
+            // Preserve rapid burst (<130ms) popup suppression even when topRowDigits adds alt hints to q–p.
+            let rapid = adaptivePreviewEnabled && lastCharDownTime > 0 && (time - lastCharDownTime) < Self.rapidPreviewThreshold
             lastCharDownTime = time
-            showPreview(tr, text: kv.spec.label)
-            lastPreviewShownForTests = (tr.preview != nil && tr.preview?.isHidden == false)
+            if !rapid {
+                showPreview(tr, text: kv.spec.label)
+                lastPreviewShownForTests = (tr.preview != nil && tr.preview?.isHidden == false)
+            } else {
+                lastPreviewShownForTests = false
+            }
             tr.longPressTimer = schedule(after: 0.38, from: time) { [weak self, weak tr] _ in
                 guard let self, let tr else { return }
                 self.showAlt(tr)
             }
         case .delete:
-            // a swipe left from here clears the composition — only when there is one as the finger lands (read
-            // before this press takes a key of it away)
+            // a swipe left from here clears the active composition, or deletes a word when idle with text before cursor
             let composing = clearSwipeEnabled && (isComposing?() ?? false)
+            let idleDeletable = clearSwipeEnabled && !composing && (canIdleDeleteWord?() ?? false)
             onAction?(.delete, nil)
-            if composing { tr.clearSwipe = ClearSwipe(start: p, keyLeft: kv.frame.minX, time: time) }
+            if composing || idleDeletable { tr.clearSwipe = ClearSwipe(start: p, keyLeft: kv.frame.minX, time: time) }
             // a second finger on a delete already held deletes once; one repeat at a time
             if tracked.values.contains(where: { $0 !== tr && $0.keyIndex == idx && !$0.finished }) { break }
             tr.repeatTimer = schedule(after: 0.42, from: time) { [weak self, weak tr] _ in
