@@ -186,9 +186,9 @@ The surface you touch most often every day deserves hardware-grade precision, ca
 
 Key Features
 
-- Mainstream Full Pinyin & 9-Key T9: Fast whole-sentence Full Pinyin decoding, initials shorthand, inline mixed Chinese-English typing, and one-handed 9-key T9 with live syllable tuning.
+- Mainstream Full Pinyin & 9-Key T9: Fast whole-sentence Full Pinyin decoding, initials shorthand, inline mixed Chinese-English typing, 84% portrait one-handed alignment, and an 8-tile hardware control deck.
 
-- Touch-Geometry-Aware Autocorrect: Combines spatial touch-offset modeling with a 48.3 MB on-device dual-section language model to correct adjacent-key slips, missed or extra taps, and transpositions, with one-tap undo right after Space.
+- Touch-Geometry-Aware Autocorrect & Mature English: Combines spatial touch-offset modeling with a 48 MB on-device language model to correct adjacent-key slips, missed or extra taps, and transpositions, with one-tap undo right after Space; English mode adds sentence-start auto-capitalization, offline next-word prediction, and Pure Letter ABC mode.
 
 - 100% Offline, No Full Access Required: All core typing, autocorrect, prediction, and emoji panels work completely without enabling "Allow Full Access". Zero network requests, zero clipboard reading, zero analytics SDKs.
 

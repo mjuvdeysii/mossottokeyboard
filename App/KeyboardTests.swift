@@ -184,6 +184,7 @@ enum KeyboardTests {
         r109FuzzyPinyinAndShorthandGate(window)
         r111FlagshipRedTeamAndErgonomicsGate(window)
         r112FlagshipMaturityAndErgonomicsGate(window)
+        r113BlindAuditAnd2027VocabGate(window)
         fuzz(window)
         KeyboardSettings.shared.scheme = saved.0; KeyboardSettings.shared.pinyinGrid = saved.1; KeyboardSettings.shared.english = saved.2
         report.insert(failures == 0 ? "ALL PASS (\(report.count) checks)" : "FAILURES \(failures)", at: 0)
@@ -4695,6 +4696,98 @@ enum KeyboardTests {
         log(brandOK,
             "r112.LegalText reflects master brand 磨石工坊 (Mosto Works)",
             "brandOK=\(brandOK)")
+    }
+
+    static func r113BlindAuditAnd2027VocabGate(_ window: UIWindow) {
+        let prevOneHand = KeyboardSettings.shared.oneHandedMode
+        let prevAutoCap = KeyboardSettings.shared.enAutoCap
+        let prevPred = KeyboardSettings.shared.enPrediction
+        let prevPure = KeyboardSettings.shared.enPureLetters
+        defer {
+            KeyboardSettings.shared.oneHandedMode = prevOneHand
+            KeyboardSettings.shared.enAutoCap = prevAutoCap
+            KeyboardSettings.shared.enPrediction = prevPred
+            KeyboardSettings.shared.enPureLetters = prevPure
+        }
+
+        // 1. P0-2: One-handed right mode aligns both Emoji and Settings panels to 84% ohSpan
+        if let pair = makeKeyboard(scheme: 1, in: window) {
+            let (vc, h) = pair
+            vc.view.frame = CGRect(x: 0, y: 0, width: 393, height: 258)
+            KeyboardSettings.shared.oneHandedMode = 2
+            vc.applySettings()
+            vc.view.layoutIfNeeded()
+            vc.handle(.emoji, tap: nil)
+            vc.view.layoutIfNeeded()
+            let emojiW = vc.emojiPanelIfLoadedForTests?.frame.width ?? 999
+            let emojiX = vc.emojiPanelIfLoadedForTests?.frame.minX ?? -1
+            vc.handle(.settings, tap: nil)
+            vc.view.layoutIfNeeded()
+            let spW = vc.settingsPanelIfLoadedForTests?.frame.width ?? 999
+            let spX = vc.settingsPanelIfLoadedForTests?.frame.minX ?? -1
+            vc.showSettingsForTests(false)
+            KeyboardSettings.shared.oneHandedMode = 0
+            vc.applySettings()
+            let oneHandPanelsOK = emojiW < 345 && emojiX > 40 && spW < 345 && spX > 40
+            log(oneHandPanelsOK,
+                "r113.One-handed mode aligns Emoji and Settings panels to 84% active span",
+                "emoji=(\(emojiX),\(emojiW)) settings=(\(spX),\(spW))")
+
+            // 2. P1-4: Idle backspace swipe-left displays 松手删词 instead of 松手清空
+            reset(vc, h)
+            h.insertText("你好")
+            vc.textDidChange(nil)
+            let kb = vc.keyboardViewForTests
+            if let delCap = kb.keyRectsForTests(.delete)?.cap {
+                let dc = center(delCap)
+                let sw = swipe(from: dc, to: CGVector(dx: -70, dy: 0), duration: 0.2)
+                kb.feedForTests(Array(sw.dropLast()))
+                let idleCue = vc.candidateBarForTests.clearArmedCueTextForTests
+                kb.feedForTests([sw.last!])
+                drain(0.02)
+                log(idleCue == "松手删词" && vc.candidateBarForTests.undoTextForTests == "你好",
+                    "r113.Idle backspace swipe shows 松手删词 and restores full word on undo",
+                    "cue=\(idleCue ?? "nil") undo=\(vc.candidateBarForTests.undoTextForTests ?? "nil")")
+            }
+
+            // 3. P0-3: Expanded English prediction (hello / don't with apostrophe) + anti-loop
+            reset(vc, h)
+            KeyboardSettings.shared.enAutoCap = false
+            KeyboardSettings.shared.enPrediction = true
+            KeyboardSettings.shared.enPureLetters = false
+            vc.applySettings()
+            vc.handle(.toggleLanguage, tap: nil)
+            type(vc, "hello"); vc.handle(.space, tap: nil)
+            let helloPred = !vc.testState.predictions.isEmpty
+            type(vc, "don"); vc.handle(.char("'"), tap: nil); type(vc, "t"); vc.handle(.space, tap: nil)
+            let aposPred = vc.testState.predictions.contains("know")
+            type(vc, "you"); vc.handle(.space, tap: nil)
+            type(vc, "are"); vc.handle(.space, tap: nil)
+            let noLoop = vc.testState.predictions.first != "you"
+            log(helloPred && aposPred && noLoop,
+                "r113.English supports expanded predictions, in-word apostrophe, and anti-loop filtering",
+                "hello=\(helloPred) apos=\(aposPred) noLoop=\(noLoop) preds=\(vc.testState.predictions)")
+
+            // 4. 2026-2027 Modern Chinese contextual prediction (收到 -> 谢谢 / 好的)
+            vc.handle(.toggleLanguage, tap: nil)
+            reset(vc, h)
+            type(vc, "shoudao"); settle(vc); vc.handle(.space, tap: nil)
+            let until = Date().addingTimeInterval(2)
+            repeat { drain(0.02) } while vc.testState.predictions.isEmpty && Date() < until
+            let modernPredOK = vc.testState.predictions.contains("谢谢") || vc.testState.predictions.contains("好的")
+            log(modernPredOK,
+                "r113.Modern 2026-2027 Chinese prediction suggests natural daily continuations after 收到",
+                "preds=\(vc.testState.predictions)")
+        }
+
+        // 5. Public legal copy excludes unreleased 咩哞 and engineering jargon
+        let legalJoined = LegalText.docs.flatMap { $0.sections.flatMap { $0.1 } }.map {
+            switch $0 { case .text(let s): return s; case .bullets(let arr): return arr.joined(separator: " ") }
+        }.joined(separator: " ")
+        let copyClean = !legalJoined.contains("咩哞") && !legalJoined.contains("不做跨进程")
+        log(copyClean,
+            "r113.Public LegalText omits unreleased 咩哞 and cross-process jargon",
+            "clean=\(copyClean)")
     }
 
     static func fuzz(_ window: UIWindow) {

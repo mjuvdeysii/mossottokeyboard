@@ -99,6 +99,7 @@ final class CandidateBarView: UIView, UIScrollViewDelegate {
     private var clearSwipeProgress: CGFloat = 0
     private var clearSwipeArmed = false
     private var clearSwipeDimContent = true
+    private var clearSwipeCueTitle: String = "松手清空"
     private var deleteClutchText: String = ""
     private var deleteClutchCount: Int = 0
     private var cursorScrubActive = false
@@ -602,11 +603,12 @@ final class CandidateBarView: UIView, UIScrollViewDelegate {
     /// Continuous delete-left swipe or held-delete clutch progress (`0...1`) drives the strip's bottom warm-amber filament
     /// and right/left ceramic HUD pills synchronously.
     func setClearProgress(_ progress: CGFloat, armed: Bool, dimContent: Bool = true,
-                          deletedText: String = "", deletedCount: Int = 0) {
+                          deletedText: String = "", deletedCount: Int = 0, cueTitle: String = "松手清空") {
         let p = armed ? 1.0 : min(1, max(0, progress))
         clearSwipeProgress = p
         clearSwipeArmed = armed
         clearSwipeDimContent = dimContent
+        clearSwipeCueTitle = cueTitle
         deleteClutchText = (armed && !dimContent) ? deletedText : ""
         deleteClutchCount = (armed && !dimContent) ? deletedCount : 0
         let a: CGFloat = dimContent ? (armed ? 0.35 : (p > 0.01 ? (1.0 - p * 0.40) : 1.0)) : 1.0
@@ -620,8 +622,8 @@ final class CandidateBarView: UIView, UIScrollViewDelegate {
 
     /// A swipe left off delete is armed: the candidates fade to show they are about to go (no animation: it follows
     /// the finger).
-    func setClearPreview(_ on: Bool) {
-        setClearProgress(on ? 1 : 0, armed: on)
+    func setClearPreview(_ on: Bool, cueTitle: String = "松手清空") {
+        setClearProgress(on ? 1 : 0, armed: on, cueTitle: cueTitle)
     }
 
     /// Spacebar cursor trackpad telemetry drives the top bar ceramic HUD (left mode tag + right step/boundary readout
@@ -663,7 +665,7 @@ final class CandidateBarView: UIView, UIScrollViewDelegate {
                     cueText = deleteClutchCount > 0 ? "逐词删 · \(deleteClutchCount)字" : "逐词删"
                     pillFont = UIFont.monospacedDigitSystemFont(ofSize: 11.5, weight: .semibold)
                 } else {
-                    cueText = "松手清空"
+                    cueText = clearSwipeCueTitle
                     pillFont = Theme.font(11.5, .semibold)
                 }
                 clearArmedPill.text = cueText
@@ -2338,20 +2340,25 @@ private final class HardwareTileButton: UIControl {
             let sr = CGRect(x: 0.75, y: 0.5, width: max(0, b.width - 1.5), height: max(0, b.height - 0.5))
             layer.shadowPath = UIBezierPath(roundedRect: sr, cornerRadius: max(1, Metrics.cornerRadius - 0.5)).cgPath
         }
+        let compact = b.height < 52
+        let narrow = b.width < 92
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         surfaceLayer.frame = b
         surfaceLayer.cornerRadius = Metrics.cornerRadius
-        ledDot.frame = CGRect(x: b.width - 12, y: 8.5, width: 4.5, height: 4.5)
-        ledHalo.frame = CGRect(x: b.width - 15, y: 5.5, width: 10.5, height: 10.5)
+        let ledInsetX: CGFloat = narrow ? 10 : 12
+        let ledY: CGFloat = compact ? 7.0 : 8.5
+        ledDot.frame = CGRect(x: b.width - ledInsetX, y: ledY, width: 4.5, height: 4.5)
+        ledHalo.frame = CGRect(x: b.width - ledInsetX - 3, y: ledY - 3, width: 10.5, height: 10.5)
         CATransaction.commit()
-        let compact = b.height < 52
-        let padX: CGFloat = 9.5
+        let padX: CGFloat = narrow ? 7.5 : 9.5
         let topPad: CGFloat = compact ? 5.5 : 8.5
-        let iconSide: CGFloat = compact ? 13 : 14
+        let iconSide: CGFloat = narrow ? 12 : (compact ? 13 : 14)
+        eyebrowLabel.font = Theme.font(narrow ? 9.8 : 10.5, .medium)
+        valueLabel.font = Theme.font(narrow ? 13.5 : 14.5, .semibold)
         iconView.frame = CGRect(x: padX, y: topPad, width: iconSide, height: iconSide)
-        let eyeX = padX + iconSide + 4
-        eyebrowLabel.frame = CGRect(x: eyeX, y: topPad, width: max(0, b.width - eyeX - 18), height: iconSide)
+        let eyeX = padX + iconSide + (narrow ? 3 : 4)
+        eyebrowLabel.frame = CGRect(x: eyeX, y: topPad, width: max(0, b.width - eyeX - (narrow ? 14 : 18)), height: iconSide)
         valueLabel.frame = CGRect(x: padX, y: eyebrowLabel.frame.maxY + (compact ? 1 : 3), width: max(0, b.width - padX * 2), height: max(18, b.height - eyebrowLabel.frame.maxY - (compact ? 5 : 8)))
     }
 }

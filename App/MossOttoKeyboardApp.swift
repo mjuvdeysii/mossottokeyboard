@@ -163,7 +163,7 @@ private struct CompanionHomeScreen: View {
 /// Hardware-grade 3-metric offline authority strip beneath the Home studio stage.
 private struct CompanionSpecStrip: View {
     private let metrics: [(value: String, label: String)] = [
-        ("48.3 MB", "本机双段引擎"),
+        ("48.3 MB", "本机离线模型"),
         ("42 万+", "离线中文词库"),
         ("0 KB", "云端联网上传"),
     ]
@@ -286,7 +286,7 @@ struct CompanionEnableCard: View {
                 VStack(alignment: .leading, spacing: 6) {
                     stepRow(index: "1", text: "打开 系统设置 › 通用 › 键盘 › 键盘")
                     stepRow(index: "2", text: "轻点 添加新键盘，选择 Mosto键盘")
-                    stepRow(index: "3", text: "键盘偏好独立保存在键盘内（不做跨进程同步）；不开启“允许完全访问”也能完整打字，开启后仅用于震动与声效")
+                    stepRow(index: "3", text: "各项开关直接在键盘内设置，随改随生效；不开启“允许完全访问”也能完整打字，开启后仅用于震动与声效")
                 }
             }
 
@@ -1132,13 +1132,13 @@ private struct MostoStoryCard: View {
                 Text("为什么从零重写一把纯离线键盘")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(MossOttoStyle.inkPrimary)
-                Text("手机上陪伴时间最长的界面，是每天升起数百次的键盘。我们用 Swift 原生写下触点几何纠错与 48.3 MB 本机双段离线引擎，只为把安静、准确与零联网边界还给每一次敲击。")
+                Text("手机上陪伴时间最长的界面，是每天升起数百次的键盘。我们用 Swift 原生写下触点几何纠错与 48 MB 本机离线语言模型，只为把安静、准确与零联网边界还给每一次敲击。")
                     .font(.caption)
                     .foregroundStyle(MossOttoStyle.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if expanded {
-                    Text("住在键盘左下角的紫色小魔王 Mosto，白天安静守在你的指尖扶正偏键；夜晚回到书桌旁，与同属独立母厂牌「磨石工坊（Mosto Works）」的《摸索台灯》《咩哞》一起温柔陪伴，后续也将合并至磨石工坊统一官网。")
+                    Text("住在键盘左下角的紫色小魔王 Mosto，白天安静守在你的指尖扶正偏键；夜晚回到书桌旁，与同属独立厂牌「磨石工坊（Mosto Works）」的《摸索台灯》一起温柔陪伴。")
                         .font(.caption)
                         .foregroundStyle(MossOttoStyle.inkSecondary)
                         .fixedSize(horizontal: false, vertical: true)

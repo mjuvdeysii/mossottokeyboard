@@ -427,10 +427,16 @@ final class KeyboardViewController: UIInputViewController {
             guard let self else { return false }
             return self.taps.isEmpty && self.enTaps.isEmpty && !(self.host.documentContextBeforeInput ?? "").isEmpty
         }
-        keyboard.onClearPreview = { [weak self] on in self?.candidateBar.setClearPreview(on); self?.updatePlainLightButton() }
+        keyboard.onClearPreview = { [weak self] on in
+            guard let self else { return }
+            let cue = (self.taps.isEmpty && self.enTaps.isEmpty) ? "松手删词" : "松手清空"
+            self.candidateBar.setClearPreview(on, cueTitle: cue)
+            self.updatePlainLightButton()
+        }
         keyboard.onClearProgress = { [weak self] progress, armed in
             guard let self else { return }
-            self.candidateBar.setClearProgress(progress, armed: armed, dimContent: true)
+            let cue = (self.taps.isEmpty && self.enTaps.isEmpty) ? "松手删词" : "松手清空"
+            self.candidateBar.setClearProgress(progress, armed: armed, dimContent: true, cueTitle: cue)
             self.updatePlainLightButton()
         }
         keyboard.onDeleteClutchProgress = { [weak self] progress, engaged in
@@ -707,8 +713,9 @@ final class KeyboardViewController: UIInputViewController {
         keyboard.topReach = reach
         if !syllablePicker.isHidden, let f = keyboard.keypadSideColumn() { syllablePicker.frame = f }
         gridIfLoaded?.frame = CGRect(x: barX, y: originY + baseBarH, width: barW, height: max(0, contentH - baseBarH))
-        settingsPanelIfLoaded?.frame = panelRect
-        if emojiShown { emojiPanel.frame = panelRect }
+        let alignedPanelRect = CGRect(x: barX, y: originY, width: barW, height: contentH)
+        settingsPanelIfLoaded?.frame = alignedPanelRect
+        if emojiShown { emojiPanel.frame = alignedPanelRect }
         if symbolPanelShown { symbolPanel.frame = CGRect(x: barX, y: originY + baseBarH, width: barW, height: max(0, contentH - baseBarH)) }
         syncMostoAnchors()
         CATransaction.commit()
@@ -1080,7 +1087,7 @@ final class KeyboardViewController: UIInputViewController {
             sp.setDiagnostics(buildDiagnosticsText())
             sp.setFeedbackAvailable(feedbackAllowed)
             sp.setNote((feedbackAllowed ? "" : "按键震动与按键音需在 设置 › 通用 › 键盘 › 键盘 › Mosto键盘 中开启“允许完全访问”。")
-                + "偏好、词库与学习记录独立保存在键盘本机（不做跨进程同步），全程离线工作。")
+                + "各项开关、词库与学习记录独立保存在本机键盘内，随改随生效，全程离线工作。")
         }
         reconfigure()
         applyAppearance()
@@ -1393,8 +1400,16 @@ final class KeyboardViewController: UIInputViewController {
     private func symbol(_ s: String) {
         if !taps.isEmpty { commitAll() }
         lastCommittedWord = ""
-        // English: a sentence or clause mark ends the word, applying its autocorrection first (as space does)
+        // English: apostrophe inside an active word (don't, I'm, it's) stays part of the token; other marks end the word.
         if !chinese, !enTaps.isEmpty {
+            if s == "'", !enPureLettersOn {
+                lastHostWriteTime = CACurrentMediaTime()
+                host.insertText(s)
+                enTyped += s
+                enCorrection = nil
+                lastInsertedSpace = false
+                return
+            }
             if [".", ",", "!", "?", ";", ":"].contains(s) { applyEnglishAutocorrection() }
             endEnglishWord()
         }
@@ -2346,65 +2361,188 @@ final class KeyboardViewController: UIInputViewController {
 
     // MARK: - 联想
 
+    private var lastEnglishPredictedWord = ""
+
     private static let enNextWords: [String: [String]] = [
-        "i": ["am", "will", "have", "think", "can", "was"],
-        "you": ["are", "can", "have", "know", "want", "need"],
-        "we": ["are", "can", "will", "have", "need", "should"],
-        "they": ["are", "were", "have", "will", "can"],
-        "it": ["is", "was", "will", "works", "looks", "sounds"],
-        "this": ["is", "was", "will", "one", "week"],
-        "that": ["is", "was", "would", "sounds", "looks"],
-        "there": ["is", "are", "was", "will"],
-        "what": ["is", "are", "do", "about", "time"],
-        "how": ["are", "about", "much", "many", "long"],
-        "can": ["you", "we", "i", "be", "do"],
-        "could": ["you", "we", "be", "have"],
-        "would": ["you", "be", "like", "love"],
-        "will": ["be", "do", "have", "check", "send"],
-        "do": ["you", "not", "it", "this"],
-        "don't": ["know", "worry", "think", "forget", "have"],
-        "let's": ["go", "do", "see", "meet", "check", "talk"],
-        "please": ["let", "check", "send", "share", "confirm"],
-        "thank": ["you", "you!"],
-        "thanks": ["for", "so", "a", "again"],
-        "good": ["morning", "afternoon", "evening", "night", "idea", "luck"],
-        "great": ["idea", "work", "job", "news"],
-        "happy": ["to", "birthday", "new"],
-        "sorry": ["for", "about", "to", "i"],
-        "sure": ["thing", "i", "we", "no"],
-        "see": ["you", "the", "if", "what"],
-        "talk": ["to", "soon", "later", "about"],
-        "call": ["you", "me", "back"],
-        "send": ["me", "you", "the", "it"],
-        "check": ["the", "out", "it", "this"],
-        "need": ["to", "a", "the", "more"],
-        "want": ["to", "a", "the", "more"],
-        "have": ["a", "to", "the", "been", "any"],
-        "are": ["you", "we", "they", "there"],
-        "is": ["it", "this", "that", "the", "a"],
-        "was": ["a", "the", "not", "just"],
-        "for": ["the", "you", "me", "now", "sure"],
-        "to": ["be", "do", "go", "see", "get", "the"],
-        "with": ["you", "me", "the", "this"],
-        "from": ["the", "my", "here"],
-        "about": ["the", "it", "this", "that"],
-        "just": ["a", "in", "let", "wanted", "finished"],
-        "very": ["good", "much", "nice", "well"],
-        "so": ["much", "good", "far", "sorry"],
-        "really": ["good", "appreciate", "nice", "like"],
-        "looking": ["forward", "for", "at"],
+        // Pronouns & subjects
+        "i": ["am", "will", "have", "think", "can", "was", "need", "just"],
+        "you": ["are", "can", "have", "know", "want", "need", "should"],
+        "he": ["is", "was", "will", "has", "said", "can", "just"],
+        "she": ["is", "was", "will", "has", "said", "can", "just"],
+        "we": ["are", "can", "will", "have", "need", "should", "just"],
+        "they": ["are", "were", "have", "will", "can", "said"],
+        "it": ["is", "was", "will", "works", "looks", "sounds", "seems"],
+        "this": ["is", "was", "will", "one", "week", "morning", "time"],
+        "that": ["is", "was", "would", "sounds", "looks", "makes", "works"],
+        "these": ["are", "were", "days", "two", "items"],
+        "those": ["are", "were", "days", "two", "people"],
+        "there": ["is", "are", "was", "were", "will"],
+        "here": ["is", "are", "we", "you", "now"],
+        // Contractions
+        "i'm": ["on", "in", "not", "good", "ready", "sorry", "going", "here"],
+        "i've": ["been", "got", "already", "never", "just", "sent"],
+        "i'll": ["be", "send", "check", "let", "call", "do", "see"],
+        "i'd": ["like", "love", "prefer", "rather", "be"],
+        "you're": ["welcome", "right", "the", "so", "very", "all"],
+        "you've": ["got", "been", "already", "never"],
+        "you'll": ["be", "get", "see", "need", "find"],
+        "we're": ["going", "on", "ready", "all", "still", "good"],
+        "we've": ["got", "been", "already", "just"],
+        "we'll": ["be", "see", "do", "check", "let"],
+        "they're": ["not", "going", "all", "here", "coming"],
+        "it's": ["a", "not", "going", "been", "ok", "fine", "great"],
+        "that's": ["a", "great", "good", "true", "fine", "why", "what"],
+        "what's": ["up", "the", "going", "new", "your"],
+        "there's": ["a", "no", "nothing", "something"],
+        "don't": ["know", "worry", "think", "forget", "have", "mind"],
+        "doesn't": ["matter", "work", "make", "seem", "have"],
+        "didn't": ["know", "get", "see", "have", "mean"],
+        "can't": ["wait", "believe", "make", "find", "do", "see"],
+        "won't": ["be", "have", "work", "take", "happen"],
+        "isn't": ["it", "that", "this", "there", "working"],
+        "aren't": ["you", "we", "they", "there"],
+        "haven't": ["seen", "heard", "had", "been", "tried"],
+        "wouldn't": ["be", "mind", "want", "recommend"],
+        "couldn't": ["be", "find", "get", "make"],
+        "shouldn't": ["be", "have", "take", "worry"],
+        "let's": ["go", "do", "see", "meet", "check", "talk", "get"],
+        // Greetings & polite expressions
+        "hi": ["there", "everyone", "all", "team"],
+        "hello": ["there", "everyone", "world", "team"],
+        "hey": ["there", "everyone", "guys", "how"],
+        "good": ["morning", "afternoon", "evening", "night", "idea", "luck", "point"],
+        "morning": ["everyone", "all", "team", "how"],
+        "great": ["idea", "work", "job", "news", "thanks", "point"],
+        "awesome": ["thanks", "work", "job", "news"],
+        "nice": ["to", "work", "job", "one", "meeting"],
+        "happy": ["to", "birthday", "new", "friday", "weekend"],
+        "glad": ["to", "you", "we", "it"],
+        "sorry": ["for", "about", "to", "i", "missed"],
+        "please": ["let", "check", "send", "share", "confirm", "find", "see"],
+        "thank": ["you", "you!", "you,"],
+        "thanks": ["for", "so", "a", "again", "everyone", "all"],
+        "welcome": ["to", "back", "home", "anytime"],
+        "sure": ["thing", "i", "we", "no", "that"],
+        "no": ["problem", "worries", "way", "rush", "need"],
+        "ok": ["sounds", "great", "got", "thanks", "will"],
+        "okay": ["sounds", "great", "got", "thanks", "will"],
+        "yes": ["please", "i", "that", "sure", "we"],
+        // Questions & connectors
+        "what": ["is", "are", "do", "about", "time", "a"],
+        "how": ["are", "about", "much", "many", "long", "is", "do"],
+        "when": ["is", "are", "do", "can", "will", "you"],
+        "where": ["is", "are", "do", "can", "we"],
+        "why": ["is", "are", "do", "not", "did"],
+        "who": ["is", "are", "will", "can", "was"],
+        "which": ["one", "is", "way", "version"],
+        "if": ["you", "we", "it", "there", "possible", "needed"],
+        "and": ["i", "we", "the", "then", "also", "please"],
+        "but": ["i", "it", "we", "not", "still", "also"],
+        "or": ["we", "you", "not", "maybe", "later"],
+        "because": ["of", "it", "i", "we", "the"],
+        "so": ["much", "good", "far", "sorry", "we", "i"],
+        // Auxiliaries & modals
+        "can": ["you", "we", "i", "be", "do", "help"],
+        "could": ["you", "we", "be", "have", "please"],
+        "would": ["you", "be", "like", "love", "appreciate"],
+        "should": ["be", "we", "i", "have", "work"],
+        "will": ["be", "do", "have", "check", "send", "let"],
+        "do": ["you", "not", "it", "this", "we"],
+        "does": ["it", "this", "that", "anyone"],
+        "did": ["you", "we", "it", "not"],
+        "are": ["you", "we", "they", "there", "all", "still"],
+        "is": ["it", "this", "that", "the", "a", "not", "ready"],
+        "am": ["on", "in", "not", "good", "ready", "working"],
+        "was": ["a", "the", "not", "just", "very"],
+        "were": ["you", "we", "they", "not", "just"],
+        "be": ["there", "back", "able", "sure", "great", "good"],
+        "been": ["a", "very", "busy", "working", "great"],
+        "have": ["a", "to", "the", "been", "any", "you"],
+        "has": ["been", "a", "the", "to"],
+        "had": ["a", "to", "the", "been"],
+        // Prepositions & articles
+        "the": ["same", "best", "new", "next", "first", "last", "only"],
+        "in": ["the", "a", "this", "my", "time", "touch", "case"],
+        "on": ["the", "my", "it", "this", "time", "your", "our"],
+        "at": ["the", "all", "least", "home", "work", "this"],
+        "of": ["the", "course", "my", "this", "us", "them"],
+        "for": ["the", "you", "me", "now", "sure", "your", "all"],
+        "to": ["be", "do", "go", "see", "get", "the", "you", "me"],
+        "with": ["you", "me", "the", "this", "us", "my"],
+        "from": ["the", "my", "here", "now", "you"],
+        "about": ["the", "it", "this", "that", "to", "you"],
+        "by": ["the", "now", "tomorrow", "today", "email"],
+        "after": ["the", "work", "lunch", "dinner", "that"],
+        "before": ["the", "we", "you", "lunch", "friday"],
+        "as": ["well", "soon", "always", "usual", "a"],
+        "out": ["of", "the", "for", "there", "now"],
+        "up": ["to", "for", "with", "the", "now"],
+        // Common verbs & daily work/life
+        "see": ["you", "the", "if", "what", "below", "attached"],
+        "talk": ["to", "soon", "later", "about", "tomorrow"],
+        "call": ["you", "me", "back", "later", "tomorrow"],
+        "send": ["me", "you", "the", "it", "over", "back"],
+        "check": ["the", "out", "it", "this", "with", "again"],
+        "need": ["to", "a", "the", "more", "some", "help"],
+        "want": ["to", "a", "the", "more", "some"],
+        "like": ["to", "a", "the", "this", "that", "it"],
+        "love": ["to", "it", "this", "that", "the"],
+        "know": ["if", "what", "how", "when", "where", "that"],
+        "think": ["it", "we", "so", "that", "this", "about"],
+        "hope": ["you", "this", "it", "we", "so"],
+        "make": ["sure", "it", "a", "the", "sense"],
+        "take": ["care", "a", "the", "it", "your"],
+        "get": ["back", "it", "the", "a", "some", "ready"],
+        "got": ["it", "a", "the", "your", "back"],
+        "go": ["to", "ahead", "home", "out", "back"],
+        "going": ["to", "home", "out", "well", "on"],
+        "come": ["back", "over", "to", "in", "with"],
+        "coming": ["over", "back", "soon", "home", "in"],
+        "keep": ["in", "me", "it", "up", "the"],
+        "let": ["me", "us", "you", "know", "it"],
+        "give": ["me", "you", "it", "a", "the"],
+        "help": ["you", "me", "with", "us", "out"],
+        "try": ["to", "again", "it", "this", "the"],
+        "wait": ["a", "for", "until", "to"],
+        "looks": ["good", "great", "like", "nice"],
+        "sounds": ["good", "great", "like", "awesome", "fair"],
+        "seems": ["like", "to", "good", "fine"],
+        "looking": ["forward", "for", "at", "good"],
         "forward": ["to"],
-        "no": ["problem", "worries", "way"],
-        "my": ["pleasure", "way", "side", "phone"],
-        "your": ["time", "help", "message", "reply"]
+        "just": ["a", "in", "let", "wanted", "finished", "got", "sent"],
+        "very": ["good", "much", "nice", "well", "happy"],
+        "really": ["good", "appreciate", "nice", "like", "great"],
+        "all": ["good", "set", "the", "right", "done", "best"],
+        "not": ["sure", "yet", "a", "at", "now", "bad"],
+        "never": ["mind", "been", "had", "seen"],
+        "still": ["working", "waiting", "here", "need", "have"],
+        "already": ["done", "sent", "have", "got", "did"],
+        "almost": ["done", "there", "ready", "finished"],
+        "maybe": ["we", "later", "tomorrow", "next"],
+        // Time & work nouns
+        "today": ["is", "at", "or", "and", "afternoon"],
+        "tomorrow": ["morning", "afternoon", "at", "is", "works"],
+        "tonight": ["at", "is", "or", "if"],
+        "next": ["week", "time", "month", "step", "friday"],
+        "last": ["week", "night", "time", "month", "one"],
+        "time": ["to", "for", "is", "works", "today"],
+        "work": ["on", "with", "for", "today", "well"],
+        "meeting": ["at", "with", "today", "tomorrow", "notes", "link"],
+        "my": ["pleasure", "way", "side", "phone", "bad", "best"],
+        "your": ["time", "help", "message", "reply", "email", "feedback"],
+        "our": ["team", "meeting", "plan", "next", "best"]
     ]
 
     private func requestEnglishPredictions(after word: String) {
         predictGeneration += 1
         guard !isSecureField, !chinese, enPredictionOn, !enPureLettersOn, taps.isEmpty, enTaps.isEmpty, !emojiShown else { return }
         let key = word.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard let list = Self.enNextWords[key], !list.isEmpty else { return }
-        predictions = list
+        guard let rawList = Self.enNextWords[key], !rawList.isEmpty else { lastEnglishPredictedWord = key; return }
+        let prev = lastEnglishPredictedWord
+        let filtered = rawList.filter { $0.lowercased() != prev && $0.lowercased() != key }
+        let list = filtered.isEmpty ? rawList : filtered
+        lastEnglishPredictedWord = key
+        predictions = Array(list.prefix(8))
         showingEnglishPrediction = true
         candidateBar.update(preedit: "", candidates: predictionCandidates(), prediction: true)
         updatePlainLightButton()
@@ -2528,9 +2666,12 @@ final class KeyboardViewController: UIInputViewController {
             let width = max(32, unit - Metrics.gapX)
             cap = CGRect(x: x0, y: 0, width: width, height: 40)
         }
-        emojiPanelIfLoaded?.mostoAnchorX = cap.minX
+        let availW = max(1, view.bounds.width - view.safeAreaInsets.left - view.safeAreaInsets.right)
+        let ohSpan = keyboard.activeContentSpan(forWidth: availW)
+        let localAnchorX = max(0, cap.minX - ohSpan.originX)
+        emojiPanelIfLoaded?.mostoAnchorX = localAnchorX
         emojiPanelIfLoaded?.mostoAnchorWidth = cap.width
-        settingsPanelIfLoaded?.mostoAnchorX = cap.minX
+        settingsPanelIfLoaded?.mostoAnchorX = localAnchorX
         settingsPanelIfLoaded?.mostoAnchorWidth = cap.width
     }
 
@@ -2542,7 +2683,9 @@ final class KeyboardViewController: UIInputViewController {
             syncMostoAnchors()
             let insetL = view.safeAreaInsets.left, insetR = view.safeAreaInsets.right
             let cb = currentContentBounds()
-            sp.frame = CGRect(x: insetL, y: cb.minY, width: max(0, cb.width - insetL - insetR), height: cb.height)
+            let availW = max(0, cb.width - insetL - insetR)
+            let ohSpan = keyboard.activeContentSpan(forWidth: availW)
+            sp.frame = CGRect(x: insetL + ohSpan.originX, y: cb.minY, width: ohSpan.width, height: cb.height)
             sp.isHidden = false
             sp.setNight(isNight)
             sp.load()
@@ -2622,8 +2765,11 @@ final class KeyboardViewController: UIInputViewController {
             syncMostoAnchors()
             emojiPanel.setChinese(chinese)
             emojiPanel.setReturnLabel(returnLabel().0, chinese: chinese)
+            let insetL = view.safeAreaInsets.left, insetR = view.safeAreaInsets.right
             let cb = currentContentBounds()
-            emojiPanel.frame = CGRect(x: view.safeAreaInsets.left, y: cb.minY, width: max(0, cb.width - view.safeAreaInsets.left - view.safeAreaInsets.right), height: cb.height)
+            let availW = max(0, cb.width - insetL - insetR)
+            let ohSpan = keyboard.activeContentSpan(forWidth: availW)
+            emojiPanel.frame = CGRect(x: insetL + ohSpan.originX, y: cb.minY, width: ohSpan.width, height: cb.height)
             emojiPanel.load(kaomoji: kaomoji)
             lastEmojiInserted = ""
             root.bringSubviewToFront(emojiPanel)

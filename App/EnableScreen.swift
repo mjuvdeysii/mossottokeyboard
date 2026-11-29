@@ -61,7 +61,7 @@ struct EnableContent: View {
             VStack(spacing: 10) {
                 EnableStepRow(step: 1, title: "打开设置", detail: "设置 › 通用 › 键盘 › 键盘", art: .settings)
                 EnableStepRow(step: 2, title: "添加 Mosto", detail: "添加新键盘 › 选中 Mosto键盘", art: .add)
-                EnableStepRow(step: 3, title: "地球键切换", detail: "长按地球键切换；偏好独立保存在键盘内（不做跨进程同步），不开完全访问照常打字", art: .globe)
+                EnableStepRow(step: 3, title: "地球键切换", detail: "长按地球键切换；各项开关直接在键盘内设置，不开完全访问照常打字", art: .globe)
             }
 
             if let url = URL(string: UIApplication.openSettingsURLString) {

@@ -1371,6 +1371,85 @@ public final class Decoder {
         return best.map { Double($0) / 100 }
     }
 
+    /// 2026–2027 everyday modern Chinese next-word continuations blended after user-learned continuations
+    /// and ahead of older static N-gram tails so daily chat, work, shopping, travel, and AI terms feel immediate.
+    private static let modernContinuations: [String: [String]] = [
+        // 社交 / 日常沟通
+        "收到": ["谢谢", "好的", "马上", "辛苦了", "明白"],
+        "好的": ["谢谢", "收到", "没问题", "马上", "辛苦了"],
+        "辛苦": ["了", "啦", "大家", "你了"],
+        "没事": ["不用", "啦", "的", "放心"],
+        "晚安": ["好梦", "早点睡", "明天见", "啦"],
+        "早安": ["早上好", "加油", "啦", "呀"],
+        "恭喜": ["发财", "太棒了", "恭喜", "呀"],
+        "哈哈": ["哈哈", "笑死", "太好笑了", "确实"],
+        "谢谢": ["你", "啦", "大家", "老板", "辛苦了"],
+        "不好意思": ["久等了", "麻烦你", "打扰了", "刚看到"],
+        "没问题": ["好的", "收到", "交给我", "马上"],
+        "刚看到": ["不好意思", "马上", "我看看", "消息"],
+        // 职场 / 协作
+        "发你": ["了", "微信", "邮箱", "看看"],
+        "开会": ["中", "了", "呢", "聊"],
+        "确认": ["一下", "了", "没问题", "好了"],
+        "安排": ["一下", "好了", "上", "妥当"],
+        "下班": ["了", "后", "一起", "回家"],
+        "加班": ["中", "到", "辛苦了", "呢"],
+        "文档": ["发你", "链接", "更新了", "里"],
+        "会议": ["纪要", "链接", "室", "改到"],
+        "同步": ["一下", "给你", "进度", "了"],
+        "对齐": ["一下", "进度", "需求", "颗粒度"],
+        "复盘": ["一下", "总结", "会议", "报告"],
+        "进度": ["怎么样", "同步", "正常", "更新"],
+        // 网购 / 外卖 / 支付
+        "快递": ["到了", "单号", "柜", "签收"],
+        "外卖": ["到了", "还没", "放门口", "点了"],
+        "转账": ["给你", "了", "收到", "备注"],
+        "微信": ["发你", "转你", "联系", "群"],
+        "扫码": ["付款", "点单", "进群", "一下"],
+        "退款": ["了", "申请", "到账", "进度"],
+        "运费": ["险", "多少", "包邮"],
+        "下单": ["了", "吧", "成功", "了吗"],
+        "拼单": ["吗", "一起", "还差"],
+        "凑单": ["满减", "一下", "吗"],
+        // 出行 / 生活
+        "出发": ["了", "啦", "吧", "准备"],
+        "到了": ["告诉我", "喊我", "吗", "门口"],
+        "堵车": ["了", "严重", "晚点", "呢"],
+        "高铁": ["站", "票", "晚点", "上"],
+        "充电": ["宝", "桩", "线", "了"],
+        "打车": ["过去", "回家", "方便", "吗"],
+        "停车": ["场", "位", "费", "方便"],
+        "导航": ["过去", "显示", "一下", "路线"],
+        "机票": ["酒店", "买了", "降价", "改签"],
+        // 2026–2027 AI / 科技 / 效率
+        "提示": ["词", "一下", "信息"],
+        "智能": ["体", "助手", "手机", "家居"],
+        "大模型": ["推理", "应用", "时代", "接口"],
+        "模型": ["推理", "效果", "版本", "参数"],
+        "算力": ["中心", "不足", "芯片"],
+        "开源": ["项目", "模型", "协议", "社区"],
+        "直播": ["间", "带货", "回放", "开始"],
+        "视频": ["号", "通话", "剪辑", "会议"],
+        "智驾": ["系统", "体验", "版本", "模式"],
+        "工作": ["流", "群", "安排", "顺利"],
+        // 2026–2027 现代生活情绪与消费
+        "情绪": ["价值", "稳定", "低落"],
+        "松弛": ["感", "一下"],
+        "搭子": ["吗", "一起", "推荐"],
+        "性价比": ["高", "很高", "不错", "拉满"],
+        "体验": ["很好", "不错", "一下", "感"],
+        "班味": ["太重", "十足", "散了"],
+        "露营": ["装备", "地", "去", "吗"],
+        // 家庭 / 育儿 / 健康
+        "宝宝": ["睡了", "醒了", "乖", "辅食"],
+        "体检": ["报告", "结果", "预约"],
+        "多喝": ["热水", "点水", "温水"],
+        "注意": ["安全", "休息", "保暖", "身体"],
+        "早点": ["睡", "休息", "回家", "出发"],
+        "辅食": ["机", "添加", "食谱", "碗"],
+        "绘本": ["故事", "推荐", "共读"],
+    ]
+
     /// Next-word suggestions for the text before the cursor: what the language model has seen right after it (the
     /// longest context it knows first) — one character, or a two-character word the lexicon lists — best first.
     /// predbench (word boundaries of the sentence sets): the next word among the first six about one time in five.
@@ -1394,6 +1473,17 @@ public final class Decoder {
         }
         // what this user wrote after the same words before comes first
         var out = user?.continuations(after: context) ?? []
+        // 2026–2027 modern everyday continuations (longest suffix match first: 4 -> 3 -> 2 chars)
+        let maxSuffix = min(4, context.count)
+        if maxSuffix >= 2 {
+            for len in stride(from: maxSuffix, through: 2, by: -1) {
+                let key = String(context.suffix(len))
+                if let curated = Self.modernContinuations[key] {
+                    for w in curated where !out.contains(w) { out.append(w) }
+                    break
+                }
+            }
+        }
         for (t, _) in scored.sorted(by: { $0.1 > $1.1 }) where !out.contains(t) { out.append(t) }
         return Array(out.prefix(limit))
     }
