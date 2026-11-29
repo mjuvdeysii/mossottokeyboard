@@ -429,13 +429,15 @@ final class KeyboardViewController: UIInputViewController {
         }
         keyboard.onClearPreview = { [weak self] on in
             guard let self else { return }
-            let cue = (self.taps.isEmpty && self.enTaps.isEmpty) ? "松手删词" : "松手清空"
+            let isComposingSwipe = !self.taps.isEmpty || !self.enTaps.isEmpty || self.beforeDelete != nil || self.beforeEnDelete != nil
+            let cue = isComposingSwipe ? "松手清空" : "松手删词"
             self.candidateBar.setClearPreview(on, cueTitle: cue)
             self.updatePlainLightButton()
         }
         keyboard.onClearProgress = { [weak self] progress, armed in
             guard let self else { return }
-            let cue = (self.taps.isEmpty && self.enTaps.isEmpty) ? "松手删词" : "松手清空"
+            let isComposingSwipe = !self.taps.isEmpty || !self.enTaps.isEmpty || self.beforeDelete != nil || self.beforeEnDelete != nil
+            let cue = isComposingSwipe ? "松手清空" : "松手删词"
             self.candidateBar.setClearProgress(progress, armed: armed, dimContent: true, cueTitle: cue)
             self.updatePlainLightButton()
         }
@@ -698,7 +700,6 @@ final class KeyboardViewController: UIInputViewController {
         let insetL = view.safeAreaInsets.left, insetR = view.safeAreaInsets.right
         let w = max(0, b.width - insetL - insetR)
         let reach: CGFloat = min(14, baseBarH * 0.3)
-        let panelRect = CGRect(x: insetL, y: originY, width: w, height: contentH)
         let ohSpan = keyboard.activeContentSpan(forWidth: w)
         let barX = insetL + ohSpan.originX
         let barW = ohSpan.width
@@ -1697,7 +1698,7 @@ final class KeyboardViewController: UIInputViewController {
         guard !isSecureField, let english, !enTaps.isEmpty else { endEnglishWord(); return }
         let list = english.suggestions(enTaps)
         let typedLower = enTyped.lowercased()
-        let fix = (KeyboardSettings.shared.autocorrect && !sessionLiteralEnglish.contains(typedLower))
+        let fix = (KeyboardSettings.shared.autocorrect && !enTyped.contains("'") && !sessionLiteralEnglish.contains(typedLower))
             ? english.autocorrection(enTaps, suggestions: list)
             : nil
         enCorrection = fix.map { EnglishDecoder.cased($0.text, like: enTyped) }

@@ -4728,6 +4728,7 @@ enum KeyboardTests {
             vc.showSettingsForTests(false)
             KeyboardSettings.shared.oneHandedMode = 0
             vc.applySettings()
+            vc.view.layoutIfNeeded()
             let oneHandPanelsOK = emojiW < 345 && emojiX > 40 && spW < 345 && spX > 40
             log(oneHandPanelsOK,
                 "r113.One-handed mode aligns Emoji and Settings panels to 84% active span",
@@ -4768,16 +4769,26 @@ enum KeyboardTests {
                 "r113.English supports expanded predictions, in-word apostrophe, and anti-loop filtering",
                 "hello=\(helloPred) apos=\(aposPred) noLoop=\(noLoop) preds=\(vc.testState.predictions)")
 
-            // 4. 2026-2027 Modern Chinese contextual prediction (收到 -> 谢谢 / 好的)
+            // 4. 2026-2027 Modern + Culture + Business + Dining contextual predictions
             vc.handle(.toggleLanguage, tap: nil)
             reset(vc, h)
             type(vc, "shoudao"); settle(vc); vc.handle(.space, tap: nil)
-            let until = Date().addingTimeInterval(2)
+            var until = Date().addingTimeInterval(2)
             repeat { drain(0.02) } while vc.testState.predictions.isEmpty && Date() < until
             let modernPredOK = vc.testState.predictions.contains("谢谢") || vc.testState.predictions.contains("好的")
-            log(modernPredOK,
-                "r113.Modern 2026-2027 Chinese prediction suggests natural daily continuations after 收到",
-                "preds=\(vc.testState.predictions)")
+            reset(vc, h)
+            type(vc, "feiyi"); settle(vc); vc.handle(.space, tap: nil)
+            until = Date().addingTimeInterval(2)
+            repeat { drain(0.02) } while vc.testState.predictions.isEmpty && Date() < until
+            let culturePredOK = vc.testState.predictions.contains("文化") || vc.testState.predictions.contains("传承")
+            reset(vc, h)
+            type(vc, "huoguo"); settle(vc); vc.handle(.space, tap: nil)
+            until = Date().addingTimeInterval(2)
+            repeat { drain(0.02) } while vc.testState.predictions.isEmpty && Date() < until
+            let diningPredOK = vc.testState.predictions.contains("底料") || vc.testState.predictions.contains("安排")
+            log(modernPredOK && culturePredOK && diningPredOK,
+                "r113.Modern 2026-2027 Chinese prediction covers daily, culture, and dining continuations",
+                "modern=\(modernPredOK) culture=\(culturePredOK) dining=\(diningPredOK) preds=\(vc.testState.predictions)")
         }
 
         // 5. Public legal copy excludes unreleased 咩哞 and engineering jargon
