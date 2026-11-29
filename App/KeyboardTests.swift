@@ -3784,7 +3784,7 @@ enum KeyboardTests {
         }.joined(separator: " ") ?? ""
         let noBetaTerms = !termsText.contains("TestFlight 公开测试版")
         let hasFamilyIP = termsText.contains("Moss") && termsText.contains("Otto") && termsText.contains("Mosto")
-        log(LegalText.effective == "2026 年 11 月 24 日" && noBetaTerms && hasFamilyIP,
+        log(LegalText.effective == "2026 年 11 月 29 日" && noBetaTerms && hasFamilyIP,
             "r86.LegalText reflects App Store 1.0 release wording and OTTOSSOM IP ownership",
             "effective=\(LegalText.effective) noBeta=\(noBetaTerms) familyIP=\(hasFamilyIP)")
     }
@@ -4544,7 +4544,7 @@ enum KeyboardTests {
         let handleNeedle = ["mjuv", "deysii"].joined()
         let legalClean = !LegalText.site.contains(handleNeedle)
             && !LegalText.site.contains("github.io")
-            && LegalText.supportURL == "https://mosto-keyboard.pages.dev/#support"
+            && LegalText.supportURL == "https://mostoworks.pages.dev/keyboard/#support"
             && LegalText.docs.allSatisfy { doc in
                 !doc.actions.isEmpty && doc.sections.allSatisfy { sec in
                     sec.1.allSatisfy { item in
@@ -5245,7 +5245,8 @@ enum KeyboardTests {
         let r180 = UserDictionary.recencyFactor(lastUsed: now - 180.0 * 86400.0, now: now)
         let recencyOk = abs(rNow - 1.0) < 1e-6 && abs(r30 - 0.625) < 1e-6 && r180 > 0.25 && r180 < 0.30
 
-        let brandOk = LegalText.site == "https://mosto-keyboard.pages.dev"
+        let brandOk = LegalText.site == "https://mostoworks.pages.dev/keyboard"
+            && MosslingLink.websiteURL.absoluteString == "https://mostoworks.pages.dev/mossling.html"
             && GuideSection.xiaohe.title == "双拼练习"
 
         log(colloquialOk && recencyOk && brandOk,
@@ -5378,14 +5379,15 @@ enum KeyboardTests {
 
     /// R116: Everyday idiom coverage (full pinyin + 4-letter 简拼 + 2+2 联想) and low-frequency fragment (碎话) pruning.
     static func r116IdiomCoverageAndAntiNoiseGate(_ window: UIWindow) {
-        guard let lexURL = Bundle.main.url(forResource: "lexicon", withExtension: "bin"),
-              let lex = try? Lexicon(url: lexURL) else {
+        let bundle = KeyboardViewController.resourceBundle
+        guard let lexPath = bundle.path(forResource: "lexicon", ofType: "bin"),
+              let lex = try? Lexicon(path: lexPath) else {
             log(false, "r116.Idiom coverage & anti-noise gate", "lexicon load failed")
             return
         }
         let dec = Decoder(lexicon: lex)
-        if let gURL = Bundle.main.url(forResource: "grammar", withExtension: "gram") {
-            dec.grammar = try? Grammar(url: gURL)
+        if let gPath = bundle.path(forResource: "grammar", ofType: "gram") {
+            dec.grammar = try? Grammar(path: gPath)
         }
         dec.scheme = .quanpin
 

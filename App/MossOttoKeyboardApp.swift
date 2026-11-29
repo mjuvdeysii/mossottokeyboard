@@ -1467,7 +1467,8 @@ enum MosslingLink {
     static let appleID: Int = 6825856138
     static let bundleID: String = "app.mossling"
     static let appStoreURL = URL(string: "https://apps.apple.com/app/id6825856138")!
-    static let websiteURL = URL(string: "https://mossotto.pages.dev/")!
+    static let studioURL = URL(string: "https://mostoworks.pages.dev/")!
+    static let websiteURL = URL(string: "https://mostoworks.pages.dev/mossling.html")!
 }
 
 /// Restrained, editorial sister-app card for 摸索台灯 (Moss & Otto 0-3y parenting companion).
