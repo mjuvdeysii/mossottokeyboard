@@ -1208,13 +1208,20 @@ final class KeyboardViewController: UIInputViewController {
 
     private var lastContext: LayoutContext?
 
+    private var lastPanelReturnLabel: String = ""
+    private var lastPanelReturnChinese: Bool = true
+
     private func reconfigure() {
         candidateBar.typing = !taps.isEmpty || !enTaps.isEmpty
         candidateBar.xiaoheRhythm = chinese && scheme == .xiaohe && !pinyinGridOn && !taps.contains(where: { $0.group })
         updatePlainLightButton()
         let (label, accent) = returnLabel()
-        emojiPanelIfLoaded?.setReturnLabel(label, chinese: chinese)
-        symbolPanelIfLoaded?.setReturnLabel(label, chinese: chinese)
+        if label != lastPanelReturnLabel || chinese != lastPanelReturnChinese {
+            lastPanelReturnLabel = label
+            lastPanelReturnChinese = chinese
+            emojiPanelIfLoaded?.setReturnLabel(label, chinese: chinese)
+            symbolPanelIfLoaded?.setReturnLabel(label, chinese: chinese)
+        }
         let pendingInitial: Character? = (guideOn && scheme == .xiaohe && chinese && !pinyinGridOn && page == .letters && taps.count % 2 == 1)
             ? taps.last?.key
             : nil

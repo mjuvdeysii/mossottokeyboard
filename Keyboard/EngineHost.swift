@@ -446,7 +446,9 @@ final class EngineHost {
             let out = self.run(taps, literal: literal, hasCommittedParts: hasCommittedParts)
             self.lock.lock()
             self.lastOut = (generation, literal, out)
+            let staleAfterRun = generation < self.latest
             self.lock.unlock()
+            if staleAfterRun { return }
             DispatchQueue.main.async { done(out) }
         }
     }
@@ -532,6 +534,8 @@ final class EngineHost {
                 }
             }
             let raw = self.decoder?.predictions(after: ctx) ?? []; var singles = 0; var p = raw.filter { if $0.count == 1 { singles += 1; return singles <= 2 }; return true }; let tail = String(ctx); if !p.isEmpty { for (k, kao) in Self.sortedKaomojiHints where tail.hasSuffix(k) { if !Self.isExtension && !self.emojiHintsLoaded { self.ensureEmojiHints() }; if let em = self.emojiHints[k]?.first, !p.contains(em) { p.insert(em, at: min(2, p.count)) }; if !p.contains(kao) { p.insert(kao, at: min(3, p.count)) }; break } }; p = Array(p.prefix(5))
+            self.lock.lock(); let staleAfterPredict = ticket != self.predictTicket; self.lock.unlock()
+            if staleAfterPredict { return }
             DispatchQueue.main.async { done(p) }
         }
     }

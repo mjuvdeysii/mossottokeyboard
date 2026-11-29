@@ -445,11 +445,22 @@ final class CandidateBarView: UIView, UIScrollViewDelegate {
         }
     }
 
+    private static let preeditFont = Theme.font(11.5, .medium)
+    private static let preeditBoldFont = Theme.font(11.5, .semibold)
+    private var lastPreeditRhythm = false
+    private var lastPreeditDark = false
+
     /// Formats the raw-key live dock: exact keys typed, 2-key breathing kerning in Xiaohe mode, and live
     /// autocorrection pinpoint highlights on slipped/omitted characters.
     private func applyPreeditText(_ text: String, fixes: [Fix] = []) {
+        let isDark = traitCollection.userInterfaceStyle == .dark
+        if text == preeditRaw && fixes == activeFixes && xiaoheRhythm == lastPreeditRhythm && isDark == lastPreeditDark && (text.isEmpty || preedit.text == text || preedit.attributedText?.string == text) {
+            return
+        }
         preeditRaw = text
         activeFixes = fixes
+        lastPreeditRhythm = xiaoheRhythm
+        lastPreeditDark = isDark
         let pinpoint = Self.correctionPinpoint(in: text, fixes: fixes)
         activePinpoint = pinpoint
         preeditDock.accessibilityLabel = text.isEmpty ? nil : "输入原字母 \(text)"
@@ -464,8 +475,8 @@ final class CandidateBarView: UIView, UIScrollViewDelegate {
             preedit.text = ""
             return
         }
-        let font = Theme.font(11.5, .medium)
-        let boldFont = Theme.font(11.5, .semibold)
+        let font = Self.preeditFont
+        let boldFont = Self.preeditBoldFont
         let baseColor = Theme.secondaryText.resolvedColor(with: traitCollection)
         let markColor = Theme.correctedMark.resolvedColor(with: traitCollection)
         let asciiLetters = text.allSatisfy { $0.isASCII && $0.isLetter }

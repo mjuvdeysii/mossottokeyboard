@@ -5491,9 +5491,29 @@ enum KeyboardTests {
             if !top3.contains(want) { r118Misses.append("\(py)->\(top3)") }
         }
 
-        log(fullMisses.isEmpty && abbrMisses.isEmpty && predOk && noiseClean && gbaMisses.isEmpty && gbaPredOk && r118Misses.isEmpty,
-            "r116-r118.Idioms, GBA/Shenzhen Tier-1, history/culture baseline, anti-noise predictions & fragment pruning hold",
-            "fullMiss=\(fullMisses) abbrMiss=\(abbrMisses) pred=\(predOk) noiseClean=\(noiseClean) gbaMiss=\(gbaMisses) gbaPred=\(gbaPredOk) r118Miss=\(r118Misses)")
+        // R119: Everyday 2026 daily-driver vocabulary (medical, travel, tea/food, home, work, spoken)
+        let r119Top1: [(String, String)] = [
+            ("gaotiepiao", "高铁票"),
+            ("dengjikou", "登机口"),
+            ("dachuangfang", "大床房"),
+            ("zhenzhunaicha", "珍珠奶茶"),
+            ("jiazhangqun", "家长群"),
+            ("saodijiqiren", "扫地机器人"),
+            ("tengxunhuiyi", "腾讯会议"),
+            ("baoxiaodan", "报销单"),
+            ("biekeqi", "别客气"),
+            ("tiwenji", "体温计"),
+            ("mengtuoshisan", "蒙脱石散"),
+        ]
+        var r119Misses: [String] = []
+        for (py, want) in r119Top1 {
+            let top = dec.decode(taps(py)).candidates.first?.text ?? ""
+            if top != want { r119Misses.append("\(py)->\(top)") }
+        }
+
+        log(fullMisses.isEmpty && abbrMisses.isEmpty && predOk && noiseClean && gbaMisses.isEmpty && gbaPredOk && r118Misses.isEmpty && r119Misses.isEmpty,
+            "r116-r119.Idioms, GBA/Shenzhen, history/culture, everyday 2026 vocab & fragment pruning hold",
+            "fullMiss=\(fullMisses) abbrMiss=\(abbrMisses) pred=\(predOk) noiseClean=\(noiseClean) gbaMiss=\(gbaMisses) gbaPred=\(gbaPredOk) r118Miss=\(r118Misses) r119Miss=\(r119Misses)")
     }
 }
 

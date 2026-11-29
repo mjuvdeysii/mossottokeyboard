@@ -1,0 +1,457 @@
+# R119 Everyday 2026 Daily-Driver Vocabulary Expansion (word \t pinyin \t min_score)
+# All scores capped <= 885 to preserve 66/66 Xiaohe & Quanpin engine gates.
+# Domains: Medical/Health, Travel/Transport/Hotels, Food/Coffee/Tea, Parenting/Home,
+#          Workplace/Commerce/Apps, AI/Tech/EV/Finance, Everyday Spoken Phrases
+
+# === 1. 医疗健康与就医用药 ===
+蒙脱石散	meng tuo shi san	820
+咽喉炎	yan hou yan	820
+过敏性鼻炎	guo min xing bi yan	835
+幽门螺杆菌	you men luo gan jun	835
+甲状腺结节	jia zhuang xian jie jie	835
+乳腺结节	ru xian jie jie	820
+挂专家号	gua zhuan jia hao	825
+拔智齿	ba zhi chi	825
+腱鞘炎	jian qiao yan	815
+体温计	ti wen ji	825
+阿莫西林	a mo xi lin	820
+皮肤科	pi fu ke	810
+非处方药	fei chu fang yao	810
+布洛芬	bu luo fen	835
+连花清瘟	lian hua qing wen	815
+退烧药	tui shao yao	825
+消炎药	xiao yan yao	825
+退烧贴	tui shao tie	810
+生理盐水	sheng li yan shui	815
+核磁共振	he ci gong zhen	830
+血常规	xue chang gui	820
+心电图	xin dian tu	820
+医保卡	yi bao ka	825
+社保卡	she bao ka	825
+电子医保	dian zi yi bao	810
+医保报销	yi bao bao xiao	815
+异地就医	yi di jiu yi	815
+根管治疗	gen guan zhi liao	820
+诺如病毒	nuo ru bing du	815
+支原体	zhi yuan ti	810
+荨麻疹	xun ma zhen	815
+腰肌劳损	yao ji lao sun	815
+颈椎病	jing zhui bing	820
+化验单	hua yan dan	810
+处方单	chu fang dan	805
+急诊室	ji zhen shi	810
+住院部	zhu yuan bu	810
+门诊部	men zhen bu	810
+口腔科	kou qiang ke	810
+耳鼻喉科	er bi hou ke	815
+呼吸科	hu xi ke	805
+消化科	xiao hua ke	805
+心内科	xin nei ke	805
+骨科	gu ke	805
+妇产科	fu chan ke	815
+体检报告	ti jian bao gao	825
+拍片子	pai pian zi	805
+做胃镜	zuo wei jing	810
+做肠镜	zuo chang jing	810
+测血糖	ce xue tang	810
+量血压	liang xue ya	815
+打点滴	da dian di	810
+咽拭子	yan shi zi	805
+康复训练	kang fu xun lian	810
+低血糖	di xue tang	815
+高血压	gao xue ya	825
+高血脂	gao xue zhi	815
+高尿酸	gao niao suan	815
+尿酸高	niao suan gao	815
+脂肪肝	zhi fang gan	820
+胆结石	dan jie shi	810
+肾结石	shen jie shi	815
+阑尾炎	lan wei yan	815
+肠胃炎	chang wei yan	820
+支气管炎	zhi qi guan yan	815
+结膜炎	jie mo yan	810
+中耳炎	zhong er yan	810
+鼻窦炎	bi dou yan	815
+口腔溃疡	kou qiang kui yang	825
+牙周炎	ya zhou yan	810
+智齿发炎	zhi chi fa yan	810
+焦虑症	jiao lv zheng	815
+抑郁症	yi yu zheng	820
+头孢克肟	tou bao ke wo	805
+奥司他韦	ao si ta wei	820
+美林	mei lin	790
+开塞露	kai sai lu	810
+碘伏	dian fu	810
+创可贴	chuang ke tie	820
+
+# === 2. 出行旅游、交通与酒店 ===
+高铁票	gao tie piao	840
+一等座	yi deng zuo	825
+二等座	er deng zuo	825
+商务座	shang wu zuo	820
+候补车票	hou bu che piao	825
+登机口	deng ji kou	835
+托运行李	tuo yun xing li	830
+随身行李	sui shen xing li	825
+台湾通行证	tai wan tong xing zheng	825
+港澳通行证	gang ao tong xing zheng	835
+落地签	luo di qian	825
+酒店预订	jiu dian yu ding	825
+延迟退房	yan chi tui fang	825
+大床房	da chuang fang	835
+双床房	shuang chuang fang	830
+亲子房	qin zi fang	830
+预约入园	yu yue ru yuan	820
+海洋馆	hai yang guan	825
+火车票	huo che piao	835
+飞机票	fei ji piao	835
+特价机票	te jia ji piao	820
+红眼航班	hong yan hang ban	815
+电子登机牌	dian zi deng ji pai	815
+登机牌	deng ji pai	825
+退改签	tui gai qian	825
+行李额	xing li e	810
+安检口	an jian kou	820
+候车室	hou che shi	820
+检票口	jian piao kou	825
+出站口	chu zhan kou	825
+进站口	jin zhan kou	820
+网约车	wang yue che	830
+顺风车	shun feng che	825
+高速费	gao su fei	820
+过路费	guo lu fei	820
+海景房	hai jing fang	820
+钟点房	zhong dian fang	815
+温泉酒店	wen quan jiu dian	820
+主题乐园	zhu ti le yuan	815
+野生动物园	ye sheng dong wu yuan	820
+学生票	xue sheng piao	815
+儿童票	er tong piao	815
+环球影城	huan qiu ying cheng	830
+迪士尼	di shi ni	835
+自驾游	zi jia you	825
+自由行	zi you xing	825
+跟团游	gen tuan you	820
+
+# === 3. 饮食、茶饮咖啡与生鲜 ===
+茉莉奶白	mo li nai bai	820
+轻乳茶	qing ru cha	820
+珍珠奶茶	zhen zhu nai cha	835
+芋泥波波	yu ni bo bo	820
+柠檬茶	ning meng cha	830
+兰州拉面	lan zhou la mian	830
+龙井茶	long jing cha	820
+糖炒栗子	tang chao li zi	825
+阳光玫瑰	yang guang mei gui	825
+榴莲千层	liu lian qian ceng	825
+减脂餐	jian zhi can	825
+花椒油	hua jiao you	815
+东北菜	dong bei cai	825
+车厘子	che li zi	830
+生椰拿铁	sheng ye na tie	835
+厚乳拿铁	hou ru na tie	815
+燕麦拿铁	yan mai na tie	815
+冰美式	bing mei shi	835
+美式咖啡	mei shi ka fei	825
+手冲咖啡	shou chong ka fei	820
+馥芮白	fu rui bai	810
+卡布奇诺	ka bu qi nuo	820
+挂耳咖啡	gua er ka fei	815
+速溶咖啡	su rong ka fei	815
+霸王茶姬	ba wang cha ji	835
+蜜雪冰城	mi xue bing cheng	835
+杨枝甘露	yang zhi gan lu	830
+鸭屎香	ya shi xiang	825
+水果茶	shui guo cha	820
+芝士奶盖	zhi shi nai gai	815
+双皮奶	shuang pi nai	825
+姜撞奶	jiang zhuang nai	820
+鲜榨果汁	xian zha guo zhi	815
+气泡水	qi pao shui	820
+苏打水	su da shui	820
+酸梅汤	suan mei tang	820
+沙县小吃	sha xian xiao chi	825
+黄焖鸡米饭	huang men ji mi fan	825
+重庆小面	chong qing xiao mian	825
+武汉热干面	wu han re gan mian	825
+热干面	re gan mian	825
+北京烤鸭	bei jing kao ya	830
+糖醋排骨	tang cu pai gu	825
+宫保鸡丁	gong bao ji ding	825
+鱼香肉丝	yu xiang rou si	825
+麻婆豆腐	ma po dou fu	825
+水煮鱼	shui zhu yu	820
+水煮肉片	shui zhu rou pian	820
+回锅肉	hui guo rou	820
+番茄炒蛋	fan qie chao dan	825
+西红柿炒鸡蛋	xi hong shi chao ji dan	825
+清蒸鲈鱼	qing zheng lu yu	820
+白灼虾	bai zhuo xia	820
+烤生蚝	kao sheng hao	825
+铜锅涮肉	tong guo shuan rou	820
+羊蝎子	yang xie zi	820
+小笼包	xiao long bao	825
+生煎包	sheng jian bao	820
+葱油饼	cong you bing	820
+手抓饼	shou zhua bing	820
+鸡蛋灌饼	ji dan guan bing	820
+杂粮煎饼	za liang jian bing	815
+红糖糍粑	hong tang ci ba	820
+巴斯克	ba si ke	815
+提拉米苏	ti la mi su	825
+圣女果	sheng nv guo	815
+牛油果	niu you guo	820
+百香果	bai xiang guo	820
+猕猴桃	mi hou tao	820
+奇异果	qi yi guo	820
+无花果	wu hua guo	815
+预制菜	yu zhi cai	825
+
+# === 4. 育儿、家庭与居家生活 ===
+家长群	jia zhang qun	835
+家长会	jia zhang hui	830
+辅导作业	fu dao zuo ye	830
+接送孩子	jie song hai zi	830
+燃气费	ran qi fei	825
+顺丰快递	shun feng kuai di	835
+同城配送	tong cheng pei song	825
+搬家公司	ban jia gong si	825
+扫地机器人	sao di ji qi ren	835
+空调遥控器	kong tiao yao kong qi	830
+育儿嫂	yu er sao	825
+剖腹产	pou fu chan	825
+家委会	jia wei hui	815
+课外班	ke wai ban	815
+托管班	tuo guan ban	815
+早教班	zao jiao ban	820
+绘本馆	hui ben guan	815
+滑滑梯	hua hua ti	820
+平衡车	ping heng che	820
+滑板车	hua ban che	820
+学步车	xue bu che	815
+温奶器	wen nai qi	815
+消毒柜	xiao du gui	815
+吸奶器	xi nai qi	820
+隔尿垫	ge niao dian	815
+拉拉裤	la la ku	825
+纸尿裤	zhi niao ku	830
+绵柔巾	mian rou jin	815
+护臀膏	hu tun gao	815
+安抚奶嘴	an fu nai zui	820
+磨牙棒	mo ya bang	815
+儿童餐椅	er tong can yi	815
+安全座椅	an quan zuo yi	830
+婴儿车	ying er che	825
+婴儿床	ying er chuang	820
+月子中心	yue zi zhong xin	825
+洗烘一体机	xi hong yi ti ji	820
+洗碗机	xi wan ji	825
+烘干机	hong gan ji	825
+空气炸锅	kong qi zha guo	835
+净水器	jing shui qi	825
+除湿机	chu shi ji	825
+破壁机	po bi ji	820
+加湿器	jia shi qi	820
+吸尘器	xi chen qi	820
+冲牙器	chong ya qi	820
+筋膜枪	jin mo qiang	820
+智能门锁	zhi neng men suo	825
+指纹锁	zhi wen suo	820
+插线板	cha xian ban	820
+充电线	chong dian xian	825
+数据线	shu ju xian	825
+快充头	kuai chong tou	815
+空气净化器	kong qi jing hua qi	825
+电热毯	dian re tan	820
+取暖器	qu nuan qi	820
+循环扇	xun huan shan	815
+开荒保洁	kai huang bao jie	815
+深度保洁	shen du bao jie	815
+保洁阿姨	bao jie a yi	825
+家电清洗	jia dian qing xi	815
+管道疏通	guan dao shu tong	815
+上门维修	shang men wei xiu	820
+物业群	wu ye qun	820
+业委会	ye wei hui	815
+垃圾分类	la ji fen lei	825
+快递柜	kuai di gui	825
+菜鸟驿站	cai niao yi zhan	835
+水电费	shui dian fei	825
+物业费	wu ye fei	825
+停车费	ting che fei	825
+
+# === 5. 职场、消费与高频应用 ===
+报销单	bao xiao dan	830
+发票抬头	fa piao tai tou	835
+对公账户	dui gong zhang hu	830
+合同审查	he tong shen cha	820
+消费者协会	xiao fei zhe xie hui	825
+仅退款	jin tui kuan	835
+退款退货	tui kuan tui huo	830
+好评返现	hao ping fan xian	825
+腾讯会议	teng xun hui yi	840
+金山文档	jin shan wen dang	825
+飞书文档	fei shu wen dang	830
+免打扰	mian da rao	830
+电子发票	dian zi fa piao	830
+开票信息	kai piao xin xi	825
+公对公	gong dui gong	820
+对账单	dui zhang dan	825
+入职体检	ru zhi ti jian	820
+五险一金	wu xian yi jin	835
+社保基数	she bao ji shu	820
+年度汇算	nian du hui suan	820
+竞业协议	jing ye xie yi	820
+保密协议	bao mi xie yi	825
+劳动仲裁	lao dong zhong cai	830
+离职证明	li zhi zheng ming	830
+请假条	qing jia tiao	820
+出差申请	chu chai shen qing	815
+差旅费	cha lv fei	820
+需求文档	xu qiu wen dang	825
+原型图	yuan xing tu	820
+测试用例	ce shi yong li	820
+灰度发布	hui du fa bu	815
+人工客服	ren gong ke fu	830
+转人工	zhuan ren gong	825
+黑猫投诉	hei mao tou su	820
+先用后付	xian yong hou fu	825
+极速退款	ji su tui kuan	825
+运费险	yun fei xian	830
+七天无理由	qi tian wu li you	830
+消费券	xiao fei quan	825
+以旧换新	yi jiu huan xin	830
+百亿补贴	bai yi bu tie	835
+直播带货	zhi bo dai huo	830
+退换货	tui huan huo	825
+上门取件	shang men qu jian	830
+企业微信	qi ye wei xin	835
+高德地图	gao de di tu	835
+百度地图	bai du di tu	830
+滴滴打车	di di da che	830
+大众点评	da zhong dian ping	835
+哔哩哔哩	bi li bi li	830
+小红书	xiao hong shu	840
+
+# === 6. AI、科技数码、新能源车与个人金融 ===
+理想汽车	li xiang qi che	830
+续航里程	xu hang li cheng	830
+提前还贷	ti qian huan dai	830
+个税抵扣	ge shui di kou	825
+社保断缴	she bao duan jiao	825
+流量包	liu liang bao	825
+小米汽车	xiao mi qi che	835
+具身智能	ju shen zhi neng	820
+低空经济	di kong jing ji	820
+开源模型	kai yuan mo xing	825
+提示词	ti shi ci	830
+智能体	zhi neng ti	830
+多模态	duo mo tai	820
+本地部署	ben di bu shu	820
+知识库	zhi shi ku	825
+工作流	gong zuo liu	825
+新能源车	xin neng yuan che	835
+充电桩	chong dian zhuang	830
+换电站	huan dian zhan	825
+固态电池	gu tai dian chi	825
+续航焦虑	xu hang jiao lv	820
+自动泊车	zi dong bo che	825
+行车记录仪	xing che ji lu yi	830
+抬头显示	tai tou xian shi	815
+空气悬架	kong qi xuan jia	815
+手机壳	shou ji ke	830
+钢化膜	gang hua mo	830
+磁吸充电宝	ci xi chong dian bao	825
+充电宝	chong dian bao	835
+无线充电	wu xian chong dian	825
+蓝牙耳机	lan ya er ji	835
+降噪耳机	jiang zao er ji	830
+扩展坞	kuo zhan wu	825
+机械键盘	ji xie jian pan	830
+固态硬盘	gu tai ying pan	830
+移动硬盘	yi dong ying pan	825
+高刷屏	gao shua ping	815
+护眼屏	hu yan ping	815
+折叠屏	zhe die ping	830
+自动续费	zi dong xu fei	830
+取消续费	qu xiao xu fei	825
+免密支付	mian mi zhi fu	830
+刷脸支付	shua lian zhi fu	820
+数字人民币	shu zi ren min bi	825
+零钱通	ling qian tong	825
+余额宝	yu e bao	830
+定期存款	ding qi cun kuan	825
+大额存单	da e cun dan	825
+房贷利率	fang dai li lv	830
+基金定投	ji jin ding tou	825
+理财产品	li cai chan pin	830
+微信支付	wei xin zhi fu	835
+人脸识别	ren lian shi bie	830
+指纹解锁	zhi wen jie suo	825
+
+# === 7. 日常高频口语、礼貌用语与情绪表达 ===
+别客气	bie ke qi	845
+走不动	zou bu dong	835
+气死我了	qi si wo le	840
+累死我了	lei si wo le	840
+饿死我了	e si wo le	840
+困死我了	kun si wo le	840
+吓死我了	xia si wo le	840
+热死我了	re si wo le	835
+冷死我了	leng si wo le	835
+烦死我了	fan si wo le	835
+急死我了	ji si wo le	835
+笑死我了	xiao si wo le	840
+绷不住	beng bu zhu	835
+收不到	shou bu dao	830
+发不出	fa bu chu	825
+打不通	da bu tong	825
+抢不到	qiang bu dao	825
+买不到	mai bu dao	825
+找不到	zhao bu dao	835
+记不住	ji bu zhu	830
+看不清	kan bu qing	830
+听不懂	ting bu dong	835
+睡不着	shui bu zhao	835
+吃不下	chi bu xia	830
+吃不消	chi bu xiao	825
+搞不定	gao bu ding	835
+说不定	shuo bu ding	835
+来不及	lai bu ji	840
+别忘了	bie wang le	835
+别着急	bie zhao ji	835
+别担心	bie dan xin	835
+别生气	bie sheng qi	830
+别介意	bie jie yi	830
+别见外	bie jian wai	825
+不客气	bu ke qi	845
+包在我身上	bao zai wo shen shang	825
+到家说一声	dao jia shuo yi sheng	825
+一路顺风	yi lu shun feng	835
+一路平安	yi lu ping an	835
+早点休息	zao dian xiu xi	835
+照顾好自己	zhao gu hao zi ji	830
+多喝热水	duo he re shui	830
+注意保暖	zhu yi bao nuan	830
+保重身体	bao zhong shen ti	830
+周末愉快	zhou mo yu kuai	830
+旅途愉快	lv tu yu kuai	830
+新年快乐	xin nian kuai le	840
+生日快乐	sheng ri kuai le	840
+中秋快乐	zhong qiu kuai le	830
+端午安康	duan wu an kang	830
+松弛感	song chi gan	830
+情绪价值	qing xu jia zhi	835
+性价比	xing jia bi	840
+质价比	zhi jia bi	820
+智商税	zhi shang shui	830
+显眼包	xian yan bao	825
+电子榨菜	dian zi zha cai	825
+打工人	da gong ren	835
+笑不活了	xiao bu huo le	825
+真的假的	zhen de jia de	835
+没毛病	mei mao bing	835
+破防了	po fang le	830
+救大命	jiu da ming	820
+已读乱回	yi du luan hui	820
+稳稳拿捏	wen wen na nie	820
