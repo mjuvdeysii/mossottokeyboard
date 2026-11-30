@@ -4544,7 +4544,7 @@ enum KeyboardTests {
         let handleNeedle = ["mjuv", "deysii"].joined()
         let legalClean = !LegalText.site.contains(handleNeedle)
             && !LegalText.site.contains("github.io")
-            && LegalText.supportURL == "https://mostoworks.pages.dev/keyboard/#support"
+            && LegalText.supportURL == "https://mostoworks.com/keyboard/#support"
             && LegalText.docs.allSatisfy { doc in
                 !doc.actions.isEmpty && doc.sections.allSatisfy { sec in
                     sec.1.allSatisfy { item in
@@ -5245,8 +5245,8 @@ enum KeyboardTests {
         let r180 = UserDictionary.recencyFactor(lastUsed: now - 180.0 * 86400.0, now: now)
         let recencyOk = abs(rNow - 1.0) < 1e-6 && abs(r30 - 0.625) < 1e-6 && r180 > 0.25 && r180 < 0.30
 
-        let brandOk = LegalText.site == "https://mostoworks.pages.dev/keyboard"
-            && MosslingLink.websiteURL.absoluteString == "https://mostoworks.pages.dev/mossling.html"
+        let brandOk = LegalText.site == "https://mostoworks.com/keyboard"
+            && MosslingLink.websiteURL.absoluteString == "https://mostoworks.com/mossling.html"
             && GuideSection.xiaohe.title == "双拼练习"
 
         log(colloquialOk && recencyOk && brandOk,
@@ -5356,8 +5356,8 @@ enum KeyboardTests {
         }
         let redTeamOk = hits == redTeamCases.count
 
-        dec.supplementaryShortcuts = ["myemail": "hello@mosto.works"]
-        let shortcutTop = dec.decode(Array("myemail").map { Tap.exact($0) }).candidates.first?.text == "hello@mosto.works"
+        dec.supplementaryShortcuts = ["myemail": "hello@mostoworks.com"]
+        let shortcutTop = dec.decode(Array("myemail").map { Tap.exact($0) }).candidates.first?.text == "hello@mostoworks.com"
         let rqCands = dec.decode(Array("rq").map { Tap.exact($0) }).candidates.prefix(4).map { $0.text }
         let liveDateOk = rqCands.contains(where: { $0.contains("年") && $0.contains("月") && $0.contains("日") })
 

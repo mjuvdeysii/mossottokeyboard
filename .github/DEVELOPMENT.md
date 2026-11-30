@@ -67,7 +67,7 @@ python3 Tools/gen_xcodeproj.py
 ## 合规与公开测试
 
 - 隐私政策、用户协议与免责声明、开源许可：一份文本 `Tools/build_legal.py`，生成 App 内页面（`App/LegalText.swift`）与网页版（`docs/*.html`）。改文字后运行 `python3 Tools/build_legal.py`。
-- 网页版部署于 Cloudflare Pages（磨石工坊总站子路径 `/keyboard/`），隐私政策网址：https://mostoworks.pages.dev/keyboard/privacy.html
+- 网页版部署于 Cloudflare Pages（磨石工坊总站子路径 `/keyboard/`），隐私政策网址：https://mostoworks.com/keyboard/privacy.html
 - 隐私清单：`App/PrivacyInfo.xcprivacy` 与 `Keyboard/Resources/PrivacyInfo.xcprivacy`（不追踪、不收集数据；UserDefaults CA92.1、文件时间戳 C617.1）。
 - 出口合规：`ITSAppUsesNonExemptEncryption = NO`（不使用加密）。
 

@@ -32,7 +32,7 @@
 
 | **年龄分级（Age Rating）** | 必选 | `4+`（全部内容问卷均选「无 / 否」） | `4+` | 预计 4+ | 
 
-| **隐私政策网址（Privacy Policy URL）** | 必填 | `https://mostoworks.pages.dev/keyboard/privacy.html`（已接入磨石工坊统一官网） | 同左 | 须公开 HTTPS 可访问 | 
+| **隐私政策网址（Privacy Policy URL）** | 必填 | `https://mostoworks.com/keyboard/privacy.html`（已接入磨石工坊统一官网） | 同左 | 须公开 HTTPS 可访问 | 
 
 | **中国大陆 App 备案号** | 中国区必填 | 取得后填写；未取得前先不勾选中国大陆店面 | — | 不阻断海外首发 | 
 
@@ -216,9 +216,9 @@ Every character you type stays strictly on your device. Mosto Keyboard never con
 
 | ----- | ----- | 
 
-| **技术支持网址（Support URL）** | `https://mostoworks.pages.dev/keyboard/#support` | 
+| **技术支持网址（Support URL）** | `https://mostoworks.com/keyboard/#support` | 
 
-| **营销网址（Marketing URL）** | `https://mostoworks.pages.dev/keyboard/` | 
+| **营销网址（Marketing URL）** | `https://mostoworks.com/keyboard/` | 
 
 | **版权（Copyright）** | `© 2026 磨石工坊 · Mosto Works` | 
 

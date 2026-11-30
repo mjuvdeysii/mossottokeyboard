@@ -9,7 +9,7 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MOSSLING_SITE = "https://mostoworks.pages.dev/"
+MOSSLING_SITE = "https://mostoworks.com/"
 SITE = MOSSLING_SITE.rstrip("/") + "/keyboard"
 SUPPORT_URL = SITE + "/#support"
 MOSSLING_STORE = "https://apps.apple.com/app/id6825856138"
@@ -87,7 +87,7 @@ DOCS = [
             ),
         ],
         [
-            ("官方支持与反馈", "前往 Mosto键盘 官网支持中心", SUPPORT_URL),
+            ("隐私合规与官方支持", "privacy@mostoworks.com · 或前往官网支持中心", SUPPORT_URL),
             ("在浏览器中查看隐私政策", "打开独立网页版本", SITE + "/privacy.html"),
         ],
     ),
@@ -142,7 +142,7 @@ DOCS = [
             ),
         ],
         [
-            ("权利通知与官方支持", "前往官网支持中心联系我们", SUPPORT_URL),
+            ("权利通知与官方支持", "support@mostoworks.com · 或前往官网支持中心", SUPPORT_URL),
             ("在浏览器中查看用户协议", "打开独立网页版本", SITE + "/terms.html"),
         ],
     ),
@@ -183,7 +183,7 @@ DOCS = [
             ),
         ],
         [
-            ("访问 Mosto键盘 官网与支持", "查看启用指南、常见问答与反馈渠道", SUPPORT_URL),
+            ("访问 Mosto键盘 官网与支持", "support@mostoworks.com · 商务 hello@mostoworks.com", SUPPORT_URL),
             ("在 App Store 查看《摸索台灯》", "磨石工坊 · Mosto Works 同门亲子陪伴应用", MOSSLING_STORE),
             ("查看 CC-BY-4.0 许可协议", "Creative Commons 官方条款", "https://creativecommons.org/licenses/by/4.0/"),
             ("查看 MIT 许可协议", "Open Source Initiative 官方条款", "https://opensource.org/license/mit"),
