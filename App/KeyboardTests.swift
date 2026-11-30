@@ -5491,7 +5491,7 @@ enum KeyboardTests {
             if !top3.contains(want) { r118Misses.append("\(py)->\(top3)") }
         }
 
-        // R119: Everyday 2026 daily-driver vocabulary (medical, travel, tea/food, home, work, spoken)
+        // R119-R120: Everyday 2026 daily-driver & living IM expressions
         let r119Top1: [(String, String)] = [
             ("gaotiepiao", "高铁票"),
             ("dengjikou", "登机口"),
@@ -5504,6 +5504,16 @@ enum KeyboardTests {
             ("biekeqi", "别客气"),
             ("tiwenji", "体温计"),
             ("mengtuoshisan", "蒙脱石散"),
+            ("keainie", "可爱捏"),
+            ("xiawuhao", "下午好"),
+            ("zailushangle", "在路上了"),
+            ("nakuaidi", "拿快递"),
+            ("saogema", "扫个码"),
+            ("maorongrong", "毛茸茸"),
+            ("yuangungun", "圆滚滚"),
+            ("dingbuzhule", "顶不住了"),
+            ("huitouliao", "回头聊"),
+            ("runchungao", "润唇膏"),
         ]
         var r119Misses: [String] = []
         for (py, want) in r119Top1 {

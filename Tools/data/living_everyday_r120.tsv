@@ -1,0 +1,299 @@
+# R120 Living Everyday Chinese Expressions (word \t pinyin \t min_score)
+# Focused on real daily IM/chat/life expressions that written-only corpora miss
+# (NOT compositional "碎话" fragments). All scores capped <= 885 to preserve 66/66 gates.
+
+# === 1. 现代高频语气词与自然回应 ===
+可爱捏	ke ai nie	845
+真可爱	zhen ke ai	840
+好可爱	hao ke ai	840
+太可爱了	tai ke ai le	840
+好耶	hao ye	835
+好滴	hao di	840
+好哒	hao da	840
+好的呀	hao de ya	840
+好的呢	hao de ne	840
+好的鸭	hao de ya	820
+来啦	lai la	840
+来了来了	lai le lai le	835
+去啦	qu la	835
+走啦	zou la	835
+走咯	zou lo	830
+睡啦	shui la	835
+醒啦	xing la	830
+吃啦	chi la	830
+回啦	hui la	830
+到啦	dao la	835
+懂啦	dong la	835
+知道啦	zhi dao la	840
+收到啦	shou dao la	840
+辛苦啦	xin ku la	840
+谢谢啦	xie xie la	840
+麻烦啦	ma fan la	835
+拜托啦	bai tuo la	835
+加油鸭	jia you ya	830
+晚安啦	wan an la	840
+早安呀	zao an ya	835
+中午好	zhong wu hao	845
+下午好	xia wu hao	850
+晚上好	wan shang hao	850
+吃了吗	chi le ma	845
+吃饭了吗	chi fan le ma	840
+在干嘛	zai gan ma	845
+有空吗	you kong ma	845
+方便吗	fang bian ma	845
+怎么啦	zen me la	840
+咋啦	za la	835
+没事啦	mei shi la	840
+没事哒	mei shi da	830
+没关系啦	mei guan xi la	835
+不客气啦	bu ke qi la	835
+哈哈哈哈	ha ha ha ha	845
+嘿嘿嘿	hei hei hei	835
+嘻嘻嘻	xi xi xi	835
+呜呜呜	wu wu wu	835
+嗯嗯	en en	845
+嗯呐	en na	835
+哦哦	o o	840
+噢噢	o o	815
+嗷嗷	ao ao	825
+好嘞	hao lei	845
+得嘞	de lei	835
+行嘞	xing lei	830
+算啦	suan la	835
+是滴	shi di	835
+对滴	dui di	835
+对呀	dui ya	840
+对嘛	dui ma	835
+可不嘛	ke bu ma	830
+可不是嘛	ke bu shi ma	830
+没得说	mei de shuo	835
+
+# === 2. 微信/家庭/亲密关系高频日常 ===
+我想你了	wo xiang ni le	845
+想你了	xiang ni le	845
+爱你哟	ai ni yo	835
+爱你哦	ai ni o	835
+么么哒	me me da	835
+抱抱你	bao bao ni	835
+摸摸头	mo mo tou	835
+注意安全	zhu yi an quan	845
+路上小心	lu shang xiao xin	845
+到家告诉我	dao jia gao su wo	835
+到家报平安	dao jia bao ping an	835
+早点睡	zao dian shui	845
+别熬夜	bie ao ye	845
+记得吃饭	ji de chi fan	840
+多喝水	duo he shui	840
+多穿点	duo chuan dian	835
+别着凉	bie zhao liang	840
+带伞了吗	dai san le ma	835
+下班了吗	xia ban le ma	845
+到哪了	dao na le	845
+快到了	kuai dao le	845
+马上到	ma shang dao	845
+在路上了	zai lu shang le	845
+堵车了	du che le	845
+刚醒	gang xing	835
+刚到	gang dao	840
+刚吃完	gang chi wan	840
+刚下班	gang xia ban	840
+刚洗完澡	gang xi wan zao	835
+准备睡了	zhun bei shui le	840
+去洗澡了	qu xi zao le	835
+先忙了	xian mang le	840
+回头聊	hui tou liao	845
+回头联系	hui tou lian xi	840
+改天约	gai tian yue	840
+下次一定	xia ci yi ding	845
+说好了	shuo hao le	840
+饭搭子	fan da zi	835
+旅游搭子	lv you da zi	830
+运动搭子	yun dong da zi	830
+咖啡搭子	ka fei da zi	830
+
+# === 3. 情绪、状态与氛围精准表达 ===
+离大谱	li da pu	835
+真离谱	zhen li pu	835
+太离谱了	tai li pu le	840
+救命啊	jiu ming a	840
+无语死了	wu yu si le	835
+真的会谢	zhen de hui xie	830
+我服了	wo fu le	840
+受不了了	shou bu liao le	840
+顶不住了	ding bu zhu le	840
+扛不住了	kang bu zhu le	840
+撑不住了	cheng bu zhu le	835
+绷不住了	beng bu zhu le	840
+人麻了	ren ma le	835
+心态崩了	xin tai beng le	835
+原地爆炸	yuan di bao zha	830
+大型社死	da xing she si	830
+尴尬死了	gan ga si le	835
+脚趾抠地	jiao zhi kou di	830
+太香了	tai xiang le	840
+太绝了	tai jue le	840
+太赞了	tai zan le	835
+太酷了	tai ku le	835
+太爽了	tai shuang le	840
+太难了	tai nan le	840
+太累了	tai lei le	840
+太困了	tai kun le	840
+太饿了	tai e le	840
+太饱了	tai bao le	835
+太撑了	tai cheng le	835
+太冷了	tai leng le	840
+太热了	tai re le	840
+太贵了	tai gui le	840
+太划算了	tai hua suan le	840
+好家伙	hao jia huo	840
+我的天呐	wo de tian na	835
+吓我一跳	xia wo yi tiao	840
+紧张死了	jin zhang si le	830
+期待死了	qi dai si le	830
+开心死了	kai xin si le	835
+激动死了	ji dong si le	830
+感动死了	gan dong si le	830
+羡慕死了	xian mu si le	835
+羡慕嫉妒恨	xian mu ji du hen	835
+好治愈	hao zhi yu	835
+很治愈	hen zhi yu	835
+好解压	hao jie ya	835
+很解压	hen jie ya	835
+好舒服	hao shu fu	840
+好惬意	hao qie yi	830
+好温柔	hao wen rou	835
+好浪漫	hao lang man	835
+氛围感	fen wei gan	840
+高级感	gao ji gan	840
+仪式感	yi shi gan	840
+幸福感	xing fu gan	840
+安全感	an quan gan	840
+成就感	cheng jiu gan	840
+新鲜感	xin xian gan	835
+归属感	gui shu gan	835
+宿命感	su ming gan	825
+破碎感	po sui gan	825
+少年感	shao nian gan	830
+少女感	shao nv gan	830
+清冷感	qing leng gan	825
+
+# === 4. 高频生活动作短语 ===
+点外卖	dian wai mai	845
+取外卖	qu wai mai	840
+拿快递	na kuai di	845
+寄快递	ji kuai di	845
+拆快递	chai kuai di	840
+点奶茶	dian nai cha	840
+喝咖啡	he ka fei	840
+喝奶茶	he nai cha	840
+吃火锅	chi huo guo	840
+吃烧烤	chi shao kao	840
+吃夜宵	chi ye xiao	840
+倒垃圾	dao la ji	840
+扔垃圾	reng la ji	840
+洗衣服	xi yi fu	840
+晾衣服	liang yi fu	835
+叠衣服	die yi fu	835
+换床单	huan chuang dan	830
+晒被子	shai bei zi	835
+剪头发	jian tou fa	840
+吹头发	chui tou fa	835
+敷面膜	fu mian mo	840
+涂防晒	tu fang shai	835
+写报告	xie bao gao	835
+改方案	gai fang an	835
+对需求	dui xu qiu	835
+发邮件	fa you jian	840
+回消息	hui xiao xi	845
+发微信	fa wei xin	845
+发语音	fa yu yin	840
+打视频	da shi pin	840
+打语音	da yu yin	840
+接电话	jie dian hua	840
+挂电话	gua dian hua	840
+没电了	mei dian le	845
+关机了	guan ji le	840
+断网了	duan wang le	840
+卡死了	ka si le	840
+连不上	lian bu shang	840
+打不开	da bu kai	840
+登不上	deng bu shang	835
+闪退了	shan tui le	835
+重启一下	chong qi yi xia	835
+截个图	jie ge tu	840
+录个屏	lu ge ping	835
+发个定位	fa ge ding wei	840
+转个账	zhuan ge zhang	840
+扫个码	sao ge ma	845
+付个款	fu ge kuan	840
+领个券	ling ge quan	835
+拼个单	pin ge dan	835
+凑个单	cou ge dan	835
+
+# === 5. 现代生活方式与日用个护 ===
+内核稳定	nei he wen ding	830
+情绪稳定	qing xu wen ding	840
+精神内耗	jing shen nei hao	840
+停止内耗	ting zhi nei hao	830
+拒绝内耗	ju jue nei hao	830
+双向奔赴	shuang xiang ben fu	835
+顶峰相见	ding feng xiang jian	830
+未来可期	wei lai ke qi	835
+平安喜乐	ping an xi le	835
+万事胜意	wan shi sheng yi	830
+岁岁平安	sui sui ping an	830
+斜杠青年	xie gang qing nian	825
+远程办公	yuan cheng ban gong	835
+居家办公	ju jia ban gong	835
+数字游民	shu zi you min	830
+错峰出行	cuo feng chu xing	835
+说走就走	shuo zou jiu zou	835
+刷视频	shua shi pin	840
+刷手机	shua shou ji	840
+撸铁	lu tie	830
+八段锦	ba duan jin	835
+普拉提	pu la ti	835
+匹克球	pi ke qiu	825
+润唇膏	run chun gao	835
+身体乳	shen ti ru	835
+护手霜	hu shou shuang	835
+防晒霜	fang shai shuang	835
+洗面奶	xi mian nai	835
+爽肤水	shuang fu shui	830
+精华液	jing hua ye	835
+洗发水	xi fa shui	835
+护发素	hu fa su	830
+沐浴露	mu yu lu	835
+漱口水	shu kou shui	830
+洗衣液	xi yi ye	835
+柔顺剂	rou shun ji	830
+洗洁精	xi jie jing	835
+湿厕纸	shi ce zhi	835
+保鲜膜	bao xian mo	835
+保鲜袋	bao xian dai	835
+垃圾袋	la ji dai	835
+
+# === 6. 生动叠词与质感形容词 ===
+暖暖的	nuan nuan de	835
+甜甜的	tian tian de	835
+软软的	ruan ruan de	835
+糯糯的	nuo nuo de	830
+脆脆的	cui cui de	830
+香香的	xiang xiang de	835
+辣辣的	la la de	830
+酸酸的	suan suan de	830
+冰冰凉	bing bing liang	835
+热乎乎	re hu hu	835
+暖烘烘	nuan hong hong	835
+软绵绵	ruan mian mian	835
+毛茸茸	mao rong rong	840
+胖乎乎	pang hu hu	835
+圆滚滚	yuan gun gun	840
+肉嘟嘟	rou du du	835
+水灵灵	shui ling ling	835
+亮晶晶	liang jing jing	835
+闪闪发光	shan shan fa guang	835
+顺顺当当	shun shun dang dang	835
+痛痛快快	tong tong kuai kuai	835
+拖拖拉拉	tuo tuo la la	835
+慌慌张张	huang huang zhang zhang	835

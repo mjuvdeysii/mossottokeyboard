@@ -1649,7 +1649,23 @@ public final class Decoder {
         "七天": ["无理由"],
         "百亿": ["补贴"],
         "仅": ["退款"],
-        "别": ["客气", "忘了", "着急", "担心"],
+        "别": ["客气", "忘了", "着急", "担心", "熬夜"],
+        // R120 living everyday IM & modal-particle continuations
+        "可爱": ["捏", "呀"],
+        "路上": ["小心"],
+        "在路": ["上了"],
+        "回头": ["聊", "联系"],
+        "下次": ["一定"],
+        "顶": ["不住了"],
+        "绷": ["不住了"],
+        "拿": ["快递"],
+        "取": ["外卖"],
+        "扫": ["个码"],
+        "转": ["个账"],
+        "毛": ["茸茸"],
+        "圆": ["滚滚"],
+        "肉": ["嘟嘟"],
+        "水": ["灵灵"],
     ]
 
     /// Next-word suggestions for the text before the cursor: what the language model has seen right after it (the
