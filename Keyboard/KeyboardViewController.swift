@@ -93,6 +93,7 @@ final class KeyboardViewController: UIInputViewController {
     /// The current keys are read as typed, without correction (right after an undone correction).
     private var literalGeneration = false
     private var committedParts: [(text: String, ids: [UInt16])] = []
+    private var committedPartTaps: [[Tap]] = []
     private var lastInsertedSpace = false
     /// 联想: next-word suggestions shown after a Chinese or English commit, until the next key.
     private var predictions: [String] = []
@@ -892,6 +893,7 @@ final class KeyboardViewController: UIInputViewController {
         pendingSelect = nil
         result = nil
         committedParts.removeAll()
+        committedPartTaps.removeAll()
         syllablePicker.isHidden = true
         keyboard.setSideColumnHidden(false)
         candidateBar.update(preedit: "", candidates: [])
@@ -2038,7 +2040,10 @@ final class KeyboardViewController: UIInputViewController {
             displayPreedit = String(taps.map { $0.key })
         }
         candidateBar.update(preedit: displayPreedit, candidates: r.candidates)
-        if let g = gridIfLoaded, !g.isHidden { g.show(r.candidates, preserveFilter: true) }
+        if let g = gridIfLoaded, !g.isHidden {
+            g.setCompositionContext(committed: committedParts.map(\.text).joined(), remaining: displayPreedit)
+            g.show(r.candidates, preserveFilter: true)
+        }
         updateSyllablePicker(out.choices)
         if let p = pendingSelect, gen == generation {
             pendingSelect = nil
@@ -2071,6 +2076,7 @@ final class KeyboardViewController: UIInputViewController {
         guard i < r.candidates.count else { return }
         let c = r.candidates[i]
         guard c.tapCount > 0, c.tapCount <= taps.count else { return }
+        let usedTaps = Array(taps.prefix(min(c.tapCount, taps.count)))
         insertCommitted(c.text)
         // Learn: the word itself and where this user's finger actually lands.
         if !isSecureField, !c.syllables.isEmpty {
@@ -2078,6 +2084,7 @@ final class KeyboardViewController: UIInputViewController {
             if committedParts.isEmpty, !lastCommittedWord.isEmpty { engine.learnBigram(prev: lastCommittedWord, next: c.text) }
             lastCommittedWord = c.text
             committedParts.append((c.text, c.syllables))
+            committedPartTaps.append(usedTaps)
             // touch habits only from a reading that uses every key once (one with a key left out would pair the
             // taps after it with the wrong keys)
             if c.intendedKeys.count == c.tapCount {
@@ -2331,6 +2338,8 @@ final class KeyboardViewController: UIInputViewController {
         keyboard.setSideColumnHidden(false)
         result = nil
         committedParts.removeAll()
+        committedPartTaps.removeAll()
+        gridIfLoaded?.setCompositionContext(committed: "", remaining: "")
         candidateBar.update(preedit: "", candidates: [])
         showGrid(false)
         reconfigure()
@@ -2629,12 +2638,39 @@ final class KeyboardViewController: UIInputViewController {
 
     // MARK: - Panels
 
+    /// Undoes the last selected segment during multi-step composition so the user can re-pick without restarting.
+    func undoLastCommittedSegment() {
+        guard let lastPart = committedParts.popLast(), let restoredTaps = committedPartTaps.popLast() else { return }
+        if hasMarkedText {
+            lastHostWriteTime = CACurrentMediaTime()
+            host.insertText("")
+            hasMarkedText = false
+            markedString = ""
+        }
+        lastHostWriteTime = CACurrentMediaTime()
+        for _ in lastPart.text { host.deleteBackward() }
+        if !isSecureField, !lastPart.ids.isEmpty { engine.unlearn(syllables: lastPart.ids, text: lastPart.text) }
+        taps.insert(contentsOf: restoredTaps, at: 0)
+        let ctx = committedParts.map(\.text).joined()
+        engine.setContext(ctx.isEmpty ? lastCommittedContext : ctx)
+        refresh()
+    }
+
     private func makeGrid() -> CandidateGridView {
         let g = CandidateGridView()
         g.isHidden = true
-        g.onSelect = { [weak self] i in self?.feel(.candidate); self?.showGrid(false); self?.candidateTapped(i) }
+        g.onSelect = { [weak self] i in
+            guard let self else { return }
+            self.feel(.candidate)
+            let wasComposing = !self.taps.isEmpty
+            self.candidateTapped(i)
+            if !wasComposing || self.taps.isEmpty {
+                self.showGrid(false)
+            }
+        }
         g.onLongPress = { [weak self] i in self?.offerForget(i) }
         g.onClose = { [weak self] in self?.showGrid(false) }
+        g.onUndoSegment = { [weak self] in self?.feel(.candidate); self?.undoLastCommittedSegment() }
         g.onFilterToggle = { [weak self] in self?.feel(.candidate) }
         g.onDelete = { [weak self] in
             guard let self else { return }
@@ -2685,6 +2721,8 @@ final class KeyboardViewController: UIInputViewController {
             let availW = max(0, cb.width - insetL - insetR)
             let ohSpan = keyboard.activeContentSpan(forWidth: availW)
             g.frame = CGRect(x: insetL + ohSpan.originX, y: cb.minY + topBarH, width: ohSpan.width, height: max(0, cb.height - topBarH))
+            let remain = taps.contains(where: { $0.group }) ? (result?.preedit.trimmingCharacters(in: .whitespaces) ?? "") : String(taps.map(\.key))
+            g.setCompositionContext(committed: committedParts.map(\.text).joined(), remaining: remain)
             if taps.isEmpty, !enSuggestions.isEmpty { g.show(englishCandidates()) }
             else if taps.isEmpty, !predictions.isEmpty { g.show(predictionCandidates()) }
             else if let r = result { g.show(r.candidates) }

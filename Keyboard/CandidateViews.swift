@@ -1517,8 +1517,37 @@ final class CandidateBarView: UIView, UIScrollViewDelegate {
         }
     }
 
+    private var didTriggerPullDown = false
+
     @objc private func stripPanned(_ g: UIPanGestureRecognizer) {
-        if abs(g.translation(in: strip).x) > 22 { stripScrollBegan() }
+        if g.state == .began || g.state == .ended || g.state == .cancelled {
+            didTriggerPullDown = false
+        }
+        let tr = g.translation(in: strip)
+        if g.state == .changed,
+           !didTriggerPullDown,
+           !candidates.isEmpty,
+           !gridExpanded,
+           !isTelemetryOverlayActive,
+           forgetOverlay == nil,
+           tr.y > 22,
+           tr.y > abs(tr.x) * 1.45 {
+            didTriggerPullDown = true
+            stripScrollBegan()
+            onExpand?()
+            return
+        }
+        if abs(tr.x) > 22 { stripScrollBegan() }
+    }
+
+    /// Deterministic pull-down gesture check for CI tests: returns true when downward drag opens the grid.
+    func triggerPullDownForTests(dx: CGFloat, dy: CGFloat) -> Bool {
+        guard !candidates.isEmpty, !gridExpanded, !isTelemetryOverlayActive, forgetOverlay == nil else { return false }
+        if dy > 22 && dy > abs(dx) * 1.45 {
+            onExpand?()
+            return true
+        }
+        return false
     }
 
     /// The strip began to scroll under the finger: no tap, no hold.
@@ -1764,10 +1793,17 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
     var onDelete: (() -> Void)?
     var onFilterToggle: (() -> Void)?
     var onLongPress: ((Int) -> Void)?
+    var onUndoSegment: (() -> Void)?
 
     private var allCandidates: [Candidate] = []
     private var displayedIndices: [Int] = []
     private var filterMode: FilterMode = .all
+    private var committedSummary: String = ""
+    private var remainingSummary: String = ""
+    private let compositionBar = UIView()
+    private let compositionHairline = CALayer()
+    private let compositionLabel = UILabel()
+    private let undoSegmentButton = UIButton(type: .custom)
     private let collectionBox = UIView()
     private let collectionFade = CAGradientLayer()
     private let collection: UICollectionView
@@ -1794,6 +1830,25 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
         }
         countBadge.backgroundColor = Theme.settingsGroup.resolvedColor(with: t)
         countBadge.textColor = Theme.secondaryText.resolvedColor(with: t)
+        compositionLabel.textColor = Theme.secondaryText.resolvedColor(with: t)
+        compositionHairline.backgroundColor = Theme.separator.resolvedColor(with: t).cgColor
+        undoSegmentButton.backgroundColor = Theme.preeditPillBg.resolvedColor(with: t)
+        undoSegmentButton.setTitleColor(Theme.correctedMark.resolvedColor(with: t), for: .normal)
+    }
+
+    /// Updates the top multi-step composition context strip when composing segmented phrases inside the grid.
+    func setCompositionContext(committed: String, remaining: String) {
+        committedSummary = committed
+        remainingSummary = remaining
+        let showBar = !committed.isEmpty
+        let changed = compositionBar.isHidden == showBar
+        compositionBar.isHidden = !showBar
+        if showBar {
+            compositionLabel.text = remaining.isEmpty ? "已选「\(committed)」" : "已选「\(committed)」· \(remaining)"
+        } else {
+            compositionLabel.text = nil
+        }
+        if changed { setNeedsLayout() }
     }
 
     private func rebuildDisplayed() {
@@ -1803,7 +1858,11 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
         case .phrases:
             displayedIndices = allCandidates.indices.filter { allCandidates[$0].text.count > 1 }
         case .singleChar:
-            displayedIndices = allCandidates.indices.filter { allCandidates[$0].text.count == 1 }
+            // Exact-pinyin single characters precede neighbour-key corrected homophones for clean character hunting.
+            let singles = allCandidates.indices.filter { allCandidates[$0].text.count == 1 }
+            let exact = singles.filter { !allCandidates[$0].corrected }
+            let corrected = singles.filter { allCandidates[$0].corrected }
+            displayedIndices = exact + corrected
         }
         let hasSingle = allCandidates.contains(where: { $0.text.count == 1 })
         let hasMulti = allCandidates.contains(where: { $0.text.count > 1 })
@@ -1840,6 +1899,12 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         if scrollView === collection { updateCollectionBottomFade() }
+    }
+
+    func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+        if scrollView === collection, scrollView.contentOffset.y < -38 {
+            onClose?()
+        }
     }
 
     private func applyDockGradients() {
@@ -1924,6 +1989,21 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
         collectionFade.startPoint = CGPoint(x: 0.5, y: 0)
         collectionFade.endPoint = CGPoint(x: 0.5, y: 1)
         collectionFade.colors = [UIColor.black.cgColor, UIColor.black.cgColor, UIColor.clear.cgColor]
+        compositionBar.backgroundColor = .clear
+        compositionBar.isHidden = true
+        compositionBar.layer.addSublayer(compositionHairline)
+        compositionLabel.font = Theme.font(12, .medium)
+        compositionLabel.lineBreakMode = .byTruncatingHead
+        compositionBar.addSubview(compositionLabel)
+        undoSegmentButton.setTitle("撤回上段", for: .normal)
+        undoSegmentButton.titleLabel?.font = Theme.font(11.5, .semibold)
+        undoSegmentButton.layer.cornerRadius = 11
+        undoSegmentButton.layer.cornerCurve = .continuous
+        undoSegmentButton.accessibilityLabel = "撤回上一段已选词语"
+        undoSegmentButton.addTarget(self, action: #selector(undoSegmentTapped), for: .touchUpInside)
+        compositionBar.addSubview(undoSegmentButton)
+        addSubview(compositionBar)
+
         collectionBox.backgroundColor = .clear
         collectionBox.clipsToBounds = true
         addSubview(collectionBox)
@@ -2029,6 +2109,7 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
     required init?(coder: NSCoder) { fatalError() }
 
     @objc private func closeTapped() { onClose?() }
+    @objc private func undoSegmentTapped() { onUndoSegment?() }
     @objc private func deleteDown() {
         onDelete?()
         deleteTimer?.invalidate()
@@ -2096,7 +2177,17 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
         super.layoutSubviews()
         let side: CGFloat = 54
         let dockH: CGFloat = 50
-        collectionBox.frame = CGRect(x: 0, y: 0, width: bounds.width, height: max(0, bounds.height - dockH))
+        let compH: CGFloat = compositionBar.isHidden ? 0 : 32
+        if compH > 0 {
+            compositionBar.frame = CGRect(x: 0, y: 0, width: bounds.width, height: compH)
+            compositionHairline.frame = CGRect(x: 10, y: compH - 1 / UIScreen.main.scale, width: max(0, bounds.width - 20), height: 1 / UIScreen.main.scale)
+            let undoW: CGFloat = 62
+            undoSegmentButton.frame = CGRect(x: bounds.width - 10 - undoW, y: (compH - 22) / 2, width: undoW, height: 22)
+            compositionLabel.frame = CGRect(x: 12, y: 0, width: max(0, undoSegmentButton.frame.minX - 18), height: compH)
+        } else {
+            compositionBar.frame = .zero
+        }
+        collectionBox.frame = CGRect(x: 0, y: compH, width: bounds.width, height: max(0, bounds.height - dockH - compH))
         collection.frame = collectionBox.bounds
         collection.contentInset = UIEdgeInsets(top: 2, left: 0, bottom: 8, right: 0)
         dockBar.frame = CGRect(x: 0, y: bounds.height - dockH, width: bounds.width, height: dockH)
@@ -2174,12 +2265,23 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
         return cell
     }
 
+    private var usesUniformSingleCharGrid: Bool {
+        guard !displayedIndices.isEmpty else { return false }
+        if filterMode == .singleChar { return true }
+        return displayedIndices.count >= 4 && displayedIndices.allSatisfy { allCandidates[$0].text.count == 1 }
+    }
+
     func collectionView(_ collectionView: UICollectionView, layout l: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
-        let maxW = collectionView.bounds.width - 16
+        let availW = max(120, collectionView.bounds.width - 16)
+        if usesUniformSingleCharGrid {
+            let cols: CGFloat = availW > 500 ? 10 : (availW >= 300 ? 7 : 6)
+            let cellW = floor((availW - 4 * (cols - 1)) / cols)
+            return CGSize(width: max(38, cellW), height: 42)
+        }
         let realIndex = displayedIndices[indexPath.item]
         let f = realIndex == 0 ? CandidateBarView.firstFont : CandidateBarView.font
         let w = ceil((allCandidates[realIndex].text as NSString).size(withAttributes: [.font: f]).width) + 18
-        return CGSize(width: min(maxW, max(42, w)), height: 40)
+        return CGSize(width: min(availW, max(42, w)), height: 40)
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
@@ -2209,7 +2311,11 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
         let badgeOk = countBadge.isHidden || (!countBadge.frame.intersects(filterRail.frame) && !countBadge.frame.intersects(closeButton.frame))
         return railOk && badgeOk && !closeButton.frame.intersects(deleteButton.frame) && deleteButton.frame.maxX <= dockBar.bounds.width + 0.5
     }
+    var compositionBarHiddenForTests: Bool { compositionBar.isHidden }
+    var compositionTextForTests: String? { compositionLabel.text }
+    var usesUniformSingleCharGridForTests: Bool { usesUniformSingleCharGrid }
     func tapCloseForTests() { closeTapped() }
+    func tapUndoSegmentForTests() { undoSegmentTapped() }
     func toggleSingleCharForTests() { toggleSingleChar() }
     func selectDisplayedForTests(_ i: Int) { if i < displayedIndices.count { onSelect?(displayedIndices[i]) } }
     func longPressDisplayedForTests(_ i: Int) { if i < displayedIndices.count { onLongPress?(displayedIndices[i]) } }

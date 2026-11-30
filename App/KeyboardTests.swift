@@ -187,6 +187,7 @@ enum KeyboardTests {
         r113BlindAuditAnd2027VocabGate(window)
         r115FluencyAndMostoWorksBrandGate(window)
         r116IdiomCoverageAndAntiNoiseGate(window)
+        r121CandidateLookupAndCompositionRefactor(window)
         fuzz(window)
         KeyboardSettings.shared.scheme = saved.0; KeyboardSettings.shared.pinyinGrid = saved.1; KeyboardSettings.shared.english = saved.2
         report.insert(failures == 0 ? "ALL PASS (\(report.count) checks)" : "FAILURES \(failures)", at: 0)
@@ -5522,8 +5523,51 @@ enum KeyboardTests {
         }
 
         log(fullMisses.isEmpty && abbrMisses.isEmpty && predOk && noiseClean && gbaMisses.isEmpty && gbaPredOk && r118Misses.isEmpty && r119Misses.isEmpty,
-            "r116-r119.Idioms, GBA/Shenzhen, history/culture, everyday 2026 vocab & fragment pruning hold",
+            "r116-r120.Idioms, GBA/Shenzhen, history/culture, everyday & living IM vocab + fragment pruning hold",
             "fullMiss=\(fullMisses) abbrMiss=\(abbrMisses) pred=\(predOk) noiseClean=\(noiseClean) gbaMiss=\(gbaMisses) gbaPred=\(gbaPredOk) r118Miss=\(r118Misses) r119Miss=\(r119Misses)")
+    }
+
+    /// R121: Candidate lookup & composition refactor — pull-down expand, uniform 7-col single-char grid,
+    /// exact-first single-char ordering, and seamless multi-step composition with segment undo.
+    static func r121CandidateLookupAndCompositionRefactor(_ window: UIWindow) {
+        // 1. CandidateBarView pull-down opens grid while horizontal pan does not
+        let bar = CandidateBarView(frame: CGRect(x: 0, y: 0, width: 402, height: 42))
+        var expanded = 0
+        bar.onExpand = { expanded += 1 }
+        bar.update(preedit: "ni", candidates: [Candidate(text: "你", tapCount: 2, syllables: [1], corrected: false, score: 0)])
+        let horizIgnored = !bar.triggerPullDownForTests(dx: 40, dy: 8) && expanded == 0
+        let downOpened = bar.triggerPullDownForTests(dx: 4, dy: 30) && expanded == 1
+
+        // 2. Uniform equal-width single-char grid & exact-before-corrected ordering
+        let grid = CandidateGridView(frame: CGRect(x: 0, y: 0, width: 402, height: 220))
+        let mixed = [
+            Candidate(text: "你好", tapCount: 4, syllables: [1, 2], corrected: false, score: 10),
+            Candidate(text: "拟", tapCount: 2, syllables: [1], corrected: true, score: 9),
+            Candidate(text: "你", tapCount: 2, syllables: [1], corrected: false, score: 8),
+            Candidate(text: "泥", tapCount: 2, syllables: [1], corrected: false, score: 7),
+            Candidate(text: "逆", tapCount: 2, syllables: [1], corrected: false, score: 6),
+        ]
+        grid.show(mixed)
+        grid.toggleSingleCharForTests()
+        var firstSingleIdx = -1
+        grid.onSelect = { firstSingleIdx = $0 }
+        grid.selectDisplayedForTests(0)
+        let uniformOk = grid.usesUniformSingleCharGridForTests && firstSingleIdx == 2
+
+        // 3. Composition breadcrumb strip & undo segment callback
+        grid.setCompositionContext(committed: "我想", remaining: "qu")
+        grid.layoutIfNeeded()
+        var undid = false
+        grid.onUndoSegment = { undid = true }
+        grid.tapUndoSegmentForTests()
+        let compOk = !grid.compositionBarHiddenForTests
+            && (grid.compositionTextForTests?.contains("我想") == true)
+            && undid
+            && grid.dockControlsNonOverlappingForTests
+
+        log(horizIgnored && downOpened && uniformOk && compOk,
+            "r121.Candidate pull-down, uniform single-char grid, exact-first ordering & multi-step composition hold",
+            "horiz=\(horizIgnored) down=\(downOpened) uniform=\(uniformOk) firstIdx=\(firstSingleIdx) comp=\(compOk)")
     }
 }
 
