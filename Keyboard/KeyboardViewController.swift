@@ -1208,7 +1208,7 @@ final class KeyboardViewController: UIInputViewController {
 
     private var lastContext: LayoutContext?
 
-    private var lastPanelReturnLabel: String = ""
+    private var lastPanelReturnLabel: String? = "__unset__"
     private var lastPanelReturnChinese: Bool = true
 
     private func reconfigure() {
