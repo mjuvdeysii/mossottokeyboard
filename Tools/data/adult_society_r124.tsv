@@ -1,0 +1,1071 @@
+# R124 Adult / University / Workplace / Society / Life / Compulsory-Education Core Lexicon
+# Format: text<TAB>space-separated-canonical-pinyin<TAB>target_min_score
+# Every entry is a genuine lexical word, professional term, or standard idiom (zero sentence fragments).
+
+# === 1. 职场、管理与商业 (Workplace, Management & Business) ===
+绩效考核	ji xiao kao he	885
+劳动仲裁	lao dong zhong cai	885
+五险一金	wu xian yi jin	890
+社保断缴	she bao duan jiao	875
+劳务合同	lao wu he tong	880
+劳动合同	lao dong he tong	890
+离职证明	li zhi zheng ming	885
+竞业协议	jing ye xie yi	880
+商业机密	shang ye ji mi	885
+转正申请	zhuan zheng shen qing	880
+述职报告	shu zhi bao gao	885
+复盘总结	fu pan zong jie	885
+项目排期	xiang mu pai qi	885
+需求评审	xu qiu ping shen	885
+技术方案	ji shu fang an	885
+原型设计	yuan xing she ji	880
+交互设计	jiao hu she ji	885
+视觉设计	shi jue she ji	885
+用户体验	yong hu ti yan	890
+产品经理	chan pin jing li	895
+项目经理	xiang mu jing li	890
+运维工程师	yun wei gong cheng shi	875
+算法工程师	suan fa gong cheng shi	880
+后端开发	hou duan kai fa	885
+前端开发	qian duan kai fa	885
+全栈开发	quan zhan kai fa	880
+测试报告	ce shi bao gao	880
+上线发布	shang xian fa bu	880
+版本迭代	ban ben die dai	880
+周报月报	zhou bao yue bao	870
+考勤打卡	kao qin da ka	880
+报销流程	bao xiao liu cheng	885
+差旅报销	chai lv bao xiao	880
+发票抬头	fa piao tai tou	885
+电子发票	dian zi fa piao	890
+专票普票	zhuan piao pu piao	870
+营业执照	ying ye zhi zhao	890
+对公账户	dui gong zhang hu	885
+企业法人	qi ye fa ren	885
+工商注册	gong shang zhu ce	880
+股权激励	gu quan ji li	885
+尽职调查	jin zhi diao cha	885
+风险评估	feng xian ping gu	885
+商业模式	shang ye mo shi	890
+核心竞争力	he xin jing zheng li	885
+供应链	gong ying lian	890
+跨境电商	kua jing dian shang	885
+私域流量	si yu liu liang	880
+客户留存	ke hu liu cun	880
+转化率	zhuan hua lv	885
+复购率	fu gou lv	880
+年终奖	nian zhong jiang	890
+加班费	jia ban fei	890
+试用期	shi yong qi	890
+调休	tiao xiu	890
+裁员赔偿	cai yuan pei chang	880
+岗位职责	gang wei zhi ze	880
+薪酬福利	xin chou fu li	885
+入职手续	ru zhi shou xu	880
+背景调查	bei jing diao cha	885
+工作交接	gong zuo jiao jie	885
+会议纪要	hui yi ji yao	890
+头脑风暴	tou nao feng bao	885
+方案评审	fang an ping shen	880
+资源协调	zi yuan xie tiao	880
+进度同步	jin du tong bu	880
+成本控制	cheng ben kong zhi	885
+降本增效	jiang ben zeng xiao	885
+季度目标	ji du mu biao	880
+年度规划	nian du gui hua	885
+客户回访	ke hu hui fang	880
+售后服务	shou hou fu wu	890
+招投标	zhao tou biao	885
+标书制作	biao shu zhi zuo	875
+
+# === 2. 金融、财税与宏观经济 (Finance, Tax & Economics) ===
+资产负债表	zi chan fu zhai biao	885
+现金流量表	xian jin liu liang biao	885
+利润表	li run biao	885
+财务报表	cai wu bao biao	890
+个人所得税	ge ren suo de shui	890
+汇算清缴	hui suan qing jiao	885
+专项附加扣除	zhuan xiang fu jia kou chu	875
+增值税	zeng zhi shui	890
+企业所得税	qi ye suo de shui	885
+印花税	yin hua shui	885
+契税	qi shui	885
+房产税	fang chan shui	885
+公积金贷款	gong ji jin dai kuan	885
+商业贷款	shang ye dai kuan	885
+按揭贷款	an jie dai kuan	885
+等额本息	deng e ben xi	885
+等额本金	deng e ben jin	885
+提前还款	ti qian huan kuan	885
+信用报告	xin yong bao gao	880
+征信查询	zheng xin cha xun	885
+宏观调控	hong guan tiao kong	890
+通货膨胀	tong huo peng zhang	890
+通货紧缩	tong huo jin suo	885
+货币政策	huo bi zheng ce	890
+财政政策	cai zheng zheng ce	890
+利率下调	li lv xia tiao	880
+存款准备金	cun kuan zhun bei jin	880
+股票市场	gu piao shi chang	885
+债券市场	zhai quan shi chang	885
+基金定投	ji jin ding tou	885
+理财产品	li cai chan pin	890
+年化收益率	nian hua shou yi lv	885
+市盈率	shi ying lv	885
+市净率	shi jing lv	880
+资产配置	zi chan pei zhi	885
+风险敞口	feng xian chang kou	880
+流动性风险	liu dong xing feng xian	880
+外汇储备	wai hui chu bei	885
+汇率波动	hui lv bo dong	885
+跨境结算	kua jing jie suan	880
+银行流水	yin hang liu shui	885
+定期存款	ding qi cun kuan	885
+活期存款	huo qi cun kuan	885
+大额存单	da e cun dan	885
+信用卡账单	xin yong ka zhang dan	880
+免息期	mian xi qi	880
+滞纳金	zhi na jin	885
+违约金	wei yue jin	890
+
+# === 3. 法律、政务与房产 (Legal, Civic & Real Estate) ===
+民事诉讼	min shi su song	890
+刑事诉讼	xing shi su song	885
+行政复议	xing zheng fu yi	885
+行政诉讼	xing zheng su song	885
+法律援助	fa lv yuan zhu	885
+公证处	gong zheng chu	885
+律师函	lv shi han	885
+起诉状	qi su zhuang	885
+辩护词	bian hu ci	880
+证据链	zheng ju lian	885
+举证责任	ju zheng ze ren	885
+诉讼时效	su song shi xiao	885
+强制执行	qiang zhi zhi xing	890
+知识产权	zhi shi chan quan	895
+著作权	zhu zuo quan	890
+商标注册	shang biao zhu ce	885
+专利申请	zhuan li shen qing	885
+侵权责任	qin quan ze ren	885
+合同纠纷	he tong jiu fen	885
+免责声明	mian ze sheng ming	885
+隐私政策	yin si zheng ce	890
+用户协议	yong hu xie yi	890
+个人信息保护	ge ren xin xi bao hu	885
+不动产权证	bu dong chan quan zheng	885
+房产证	fang chan zheng	890
+购房合同	gou fang he tong	885
+房屋租赁	fang wu zu lin	885
+租房合同	zu fang he tong	885
+物业费	wu ye fei	890
+物业管理	wu ye guan li	890
+业主委员会	ye zhu wei yuan hui	885
+业委会	ye wei hui	885
+公摊面积	gong tan mian ji	885
+得房率	de fang lv	885
+容积率	rong ji lv	885
+绿化率	lv hua lv	885
+毛坯房	mao pi fang	885
+精装房	jing zhuang fang	885
+二手房	er shou fang	890
+学区房	xue qu fang	890
+首付比例	shou fu bi li	885
+过户手续	guo hu shou xu	885
+居住证	ju zhu zheng	890
+户口本	hu kou ben	890
+身份证	shen fen zheng	895
+结婚证	jie hun zheng	890
+出生证明	chu sheng zheng ming	885
+无犯罪记录	wu fan zui ji lu	880
+政务服务	zheng wu fu wu	885
+一网通办	yi wang tong ban	880
+
+# === 4. 医疗、健康与医保 (Healthcare, Clinical & Insurance) ===
+体检报告	ti jian bao gao	890
+常规体检	chang gui ti jian	885
+医保报销	yi bao bao xiao	890
+医保卡	yi bao ka	890
+社保卡	she bao ka	890
+异地就医	yi di jiu yi	885
+门诊部	men zhen bu	885
+住院部	zhu yuan bu	885
+急诊科	ji zhen ke	885
+挂号费	gua hao fei	885
+预约挂号	yu yue gua hao	885
+核磁共振	he ci gong zhen	890
+心电图	xin dian tu	890
+血常规	xue chang gui	890
+尿常规	niao chang gui	885
+肝功能	gan gong neng	885
+肾功能	shen gong neng	885
+糖化血红蛋白	tang hua xue hong dan bai	875
+幽门螺杆菌	you men luo gan jun	885
+甲状腺结节	jia zhuang xian jie jie	885
+肺结节	fei jie jie	885
+颈椎病	jing zhui bing	890
+腰椎间盘突出	yao zhui jian pan tu chu	885
+高血压	gao xue ya	895
+高血脂	gao xue zhi	890
+高血糖	gao xue tang	890
+糖尿病	tang niao bing	895
+脂肪肝	zhi fang gan	890
+痛风	tong feng	890
+尿酸高	niao suan gao	880
+心肌梗死	xin ji geng si	885
+脑卒中	nao cu zhong	885
+阿尔茨海默	a er ci hai mo	880
+帕金森	pa jin sen	885
+过敏性鼻炎	guo min xing bi yan	885
+支原体肺炎	zhi yuan ti fei yan	880
+带状疱疹	dai zhuang pao zhen	885
+湿疹	shi zhen	885
+荨麻疹	xun ma zhen	885
+抗生素	kang sheng su	890
+布洛芬	bu luo fen	890
+对乙酰氨基酚	dui yi xian an ji fen	875
+阿莫西林	a mo xi lin	890
+头孢克肟	tou bao ke wo	885
+奥司他韦	ao si ta wei	885
+蒙脱石散	meng tuo shi san	885
+连花清瘟	lian hua qing wen	885
+感冒灵	gan mao ling	885
+退烧药	tui shao yao	890
+消炎药	xiao yan yao	890
+止咳糖浆	zhi ke tang jiang	885
+处方药	chu fang yao	885
+非处方药	fei chu fang yao	885
+疫苗接种	yi miao jie zhong	885
+口腔科	kou qiang ke	885
+洗牙补牙	xi ya bu ya	870
+根管治疗	gen guan zhi liao	885
+种植牙	zhong zhi ya	885
+近视手术	jin shi shou shu	885
+心理咨询	xin li zi xun	890
+焦虑症	jiao lv zheng	885
+抑郁症	yi yu zheng	890
+失眠多梦	shi mian duo meng	880
+
+# === 5. 科技、AI与工程 (Tech, AI & Engineering) ===
+人工智能	ren gong zhi neng	895
+大语言模型	da yu yan mo xing	885
+大模型	da mo xing	890
+机器学习	ji qi xue xi	890
+深度学习	shen du xue xi	890
+神经网络	shen jing wang luo	890
+自然语言处理	zi ran yu yan chu li	880
+计算机视觉	ji suan ji shi jue	880
+云计算	yun ji suan	890
+云存储	yun cun chu	885
+微服务	wei fu wu	885
+分布式系统	fen bu shi xi tong	885
+数据库	shu ju ku	895
+操作系统	cao zuo xi tong	895
+网络安全	wang luo an quan	895
+信息安全	xin xi an quan	890
+数据加密	shu ju jia mi	885
+开源协议	kai yuan xie yi	885
+代码审查	dai ma shen cha	880
+持续集成	chi xu ji cheng	880
+自动化测试	zi dong hua ce shi	885
+单元测试	dan yuan ce shi	885
+性能优化	xing neng you hua	885
+内存泄漏	nei cun xie lou	885
+并发处理	bing fa chu li	880
+负载均衡	fu zai jun heng	885
+容器化	rong qi hua	880
+芯片制造	xin pian zhi zao	885
+半导体	ban dao ti	895
+光刻机	guang ke ji	890
+晶圆厂	jing yuan chang	880
+新能源汽车	xin neng yuan qi che	890
+纯电动车	chun dian dong che	885
+插电混动	cha dian hun dong	885
+增程式	zeng cheng shi	885
+充电桩	chong dian zhuang	890
+续航里程	xu hang li cheng	885
+自动驾驶	zi dong jia shi	890
+智能座舱	zhi neng zuo cang	885
+激光雷达	ji guang lei da	885
+光伏发电	guang fu fa dian	885
+储能电池	chu neng dian chi	885
+固态电池	gu tai dian chi	885
+碳中和	tan zhong he	890
+碳达峰	tan da feng	890
+低空经济	di kong jing ji	885
+具身智能	ju shen zhi neng	880
+量子计算	liang zi ji suan	885
+区块链	qu kuai lian	890
+物联网	wu lian wang	890
+工业互联网	gong ye hu lian wang	885
+
+# === 6. 大学、学术与教育 (University, Academia & Education) ===
+高等教育	gao deng jiao yu	890
+本科生	ben ke sheng	890
+研究生	yan jiu sheng	895
+博士生	bo shi sheng	890
+硕士生	shuo shi sheng	890
+博士后	bo shi hou	890
+毕业论文	bi ye lun wen	890
+开题报告	kai ti bao gao	885
+文献综述	wen xian zong shu	885
+论文查重	lun wen cha chong	885
+论文答辩	lun wen da bian	890
+盲审通过	mang shen tong guo	875
+学术期刊	xue shu qi kan	885
+核心期刊	he xin qi kan	885
+学术不端	xue shu bu duan	885
+奖学金	jiang xue jin	895
+助学金	zhu xue jin	890
+辅修专业	fu xiu zhuan ye	880
+双学位	shuang xue wei	885
+保研名额	bao yan ming e	880
+考研复试	kao yan fu shi	885
+公考省考	gong kao sheng kao	875
+公务员考试	gong wu yuan kao shi	885
+教师资格证	jiao shi zi ge zheng	885
+注册会计师	zhu ce kuai ji shi	885
+法律职业资格	fa lv zhi ye zi ge	875
+四六级	si liu ji	890
+雅思托福	ya si tuo fu	885
+选修课	xuan xiu ke	890
+必修课	bi xiu ke	890
+通识教育	tong shi jiao yu	885
+实验报告	shi yan bao gao	885
+课程设计	ke cheng she ji	885
+社会实践	she hui shi jian	890
+志愿服务	zhi yuan fu wu	890
+校招秋招	xiao zhao qiu zhao	875
+春招补录	chun zhao bu lu	875
+实习证明	shi xi zheng ming	885
+三方协议	san fang xie yi	885
+就业指导	jiu ye zhi dao	885
+
+# === 7. 日常生活、出行、家电与消费 (Daily Life, Travel, Home & Consumer) ===
+微波炉	wei bo lu	895
+洗碗机	xi wan ji	890
+空气炸锅	kong qi zha guo	890
+扫地机器人	sao di ji qi ren	885
+净水器	jing shui qi	890
+烘干机	hong gan ji	890
+除湿机	chu shi ji	890
+加湿器	jia shi qi	890
+空气净化器	kong qi jing hua qi	885
+破壁机	po bi ji	885
+电饭煲	dian fan bao	890
+高压锅	gao ya guo	890
+电磁炉	dian ci lu	890
+燃气灶	ran qi zao	890
+抽油烟机	chou you yan ji	890
+热水器	re shui qi	895
+智能门锁	zhi neng men suo	885
+无线耳机	wu xian er ji	890
+降噪耳机	jiang zao er ji	885
+移动电源	yi dong dian yuan	885
+充电宝	chong dian bao	895
+数据线	shu ju xian	890
+扩展坞	kuo zhan wu	885
+机械键盘	ji xie jian pan	890
+显示器	xian shi qi	895
+预制菜	yu zhi cai	890
+外卖员	wai mai yuan	890
+网约车	wang yue che	890
+顺风车	shun feng che	890
+代驾	dai jia	890
+高铁票	gao tie piao	890
+动车组	dong che zu	885
+登机牌	deng ji pai	890
+值机柜台	zhi ji gui tai	885
+安检通道	an jian tong dao	885
+行李托运	xing li tuo yun	885
+护照办理	hu zhao ban li	885
+港澳通行证	gang ao tong xing zheng	885
+签证办理	qian zheng ban li	885
+早高峰	zao gao feng	890
+晚高峰	wan gao feng	890
+违章查询	wei zhang cha xun	885
+年检过期	nian jian guo qi	880
+交强险	jiao qiang xian	885
+车损险	che sun xian	885
+三者险	san zhe xian	885
+停车费	ting che fei	890
+过路费	guo lu fei	890
+菜市场	cai shi chang	890
+便利店	bian li dian	895
+快递驿站	kuai di yi zhan	890
+自提柜	zi ti gui	890
+丰巢柜	feng chao gui	885
+垃圾分类	la ji fen lei	890
+干湿分离	gan shi fen li	885
+断舍离	duan she li	885
+小红书	xiao hong shu	895
+朋友圈	peng you quan	895
+视频号	shi pin hao	890
+公众号	gong zhong hao	895
+直播带货	zhi bo dai huo	890
+短视频	duan shi pin	895
+沉浸式	chen jin shi	885
+松弛感	song chi gan	885
+情绪价值	qing xu jia zhi	885
+性价比	xing jia bi	895
+质价比	zhi jia bi	880
+避坑指南	bi keng zhi nan	880
+种草拔草	zhong cao ba cao	875
+拼单凑单	pin dan cou dan	875
+满减优惠	man jian you hui	880
+七天无理由	qi tian wu li you	880
+
+# === 8. 义务教育与高频核心成语补强 (Compulsory-Education & High-Frequency Core Idioms) ===
+叶公好龙	ye gong hao long	885
+夸父逐日	kua fu zhu ri	885
+悬梁刺股	xuan liang ci gu	885
+凿壁偷光	zao bi tou guang	885
+囊萤映雪	nang ying ying xue	885
+程门立雪	cheng men li xue	885
+闻鸡起舞	wen ji qi wu	885
+望梅止渴	wang mei zhi ke	885
+画饼充饥	hua bing chong ji	885
+对牛弹琴	dui niu tan qin	885
+鹬蚌相争	yu bang xiang zheng	885
+邯郸学步	han dan xue bu	885
+曲突徙薪	qu tu xi xin	885
+郑人买履	zheng ren mai lv	885
+独辟蹊径	du pi xi jing	885
+另辟蹊径	ling pi xi jing	885
+薪火相传	xin huo xiang chuan	885
+蔚然成风	wei ran cheng feng	885
+责无旁贷	ze wu pang dai	885
+死而后已	si er hou yi	885
+两袖清风	liang xiu qing feng	885
+恪尽职守	ke jin zhi shou	885
+藏龙卧虎	cang long wo hu	885
+卧虎藏龙	wo hu cang long	885
+锐意进取	rui yi jin qu	885
+开拓创新	kai tuo chuang xin	885
+所向无敌	suo xiang wu di	885
+所向披靡	suo xiang pi mi	885
+提纲挈领	ti gang qie ling	885
+纲举目张	gang ju mu zhang	885
+高屋建瓴	gao wu jian ling	885
+字斟句酌	zi zhen ju zhuo	885
+咬文嚼字	yao wen jiao zi	885
+去伪存真	qu wei cun zhen	885
+去粗取精	qu cu qu jing	885
+由此及彼	you ci ji bi	885
+由表及里	you biao ji li	885
+鞭辟入里	bian pi ru li	885
+入情入理	ru qing ru li	885
+合情合理	he qing he li	890
+因噎废食	yin ye fei shi	885
+削足适履	xue zu shi lv	885
+胶柱鼓瑟	jiao zhu gu se	885
+墨守成规	mo shou cheng gui	885
+故步自封	gu bu zi feng	885
+固步自封	gu bu zi feng	885
+独断专行	du duan zhuan xing	885
+专横跋扈	zhuan heng ba hu	885
+盛气凌人	sheng qi ling ren	885
+颐指气使	yi zhi qi shi	885
+阿谀奉承	e yu feng cheng	885
+阿谀奉承	a yu feng cheng	870
+溜须拍马	liu xu pai ma	885
+趋炎附势	qu yan fu shi	885
+见风使舵	jian feng shi duo	885
+随波逐流	sui bo zhu liu	885
+人云亦云	ren yun yi yun	885
+拾人牙慧	shi ren ya hui	885
+鹦鹉学舌	ying wu xue she	885
+照本宣科	zhao ben xuan ke	885
+生搬硬套	sheng ban ying tao	885
+囫囵吞枣	hu lun tun zao	885
+不求甚解	bu qiu shen jie	885
+浅尝辄止	qian chang zhe zhi	885
+半途而废	ban tu er fei	885
+功亏一篑	gong kui yi kui	885
+前功尽弃	qian gong jin qi	885
+虎头蛇尾	hu tou she wei	885
+有始无终	you shi wu zhong	885
+敷衍了事	fu yan liao shi	885
+敷衍塞责	fu yan se ze	885
+玩忽职守	wan hu zhi shou	885
+尸位素餐	shi wei su can	885
+浑水摸鱼	hun shui mo yu	885
+鱼目混珠	yu mu hun zhu	885
+以假乱真	yi jia luan zhen	885
+弄虚作假	nong xu zuo jia	885
+阳奉阴违	yang feng yin wei	885
+口蜜腹剑	kou mi fu jian	885
+笑里藏刀	xiao li cang dao	885
+两面三刀	liang mian san dao	885
+挑拨离间	tiao bo li jian	885
+落井下石	luo jing xia shi	885
+过河拆桥	guo he chai qiao	885
+忘恩负义	wang en fu yi	885
+恩将仇报	en jiang chou bao	885
+以怨报德	yi yuan bao de	885
+背信弃义	bei xin qi yi	885
+见利忘义	jian li wang yi	885
+唯利是图	wei li shi tu	885
+利欲熏心	li yu xun xin	885
+贪得无厌	tan de wu yan	885
+得寸进尺	de cun jin chi	885
+欲壑难填	yu he nan tian	885
+变本加厉	bian ben jia li	885
+肆无忌惮	si wu ji dan	885
+为所欲为	wei suo yu wei	885
+无法无天	wu fa wu tian	885
+胡作非为	hu zuo fei wei	885
+作威作福	zuo wei zuo fu	885
+横行霸道	heng xing ba dao	885
+草菅人命	cao jian ren ming	885
+罄竹难书	qing zhu nan shu	885
+罪大恶极	zui da e ji	885
+罪不容诛	zui bu rong zhu	885
+天理难容	tian li nan rong	885
+天怒人怨	tian nu ren yuan	885
+民怨沸腾	min yuan fei teng	885
+怨声载道	yuan sheng zai dao	885
+哀鸿遍野	ai hong bian ye	885
+生灵涂炭	sheng ling tu tan	885
+满目疮痍	man mu chuang yi	885
+百废待兴	bai fei dai xing	885
+风雨飘摇	feng yu piao yao	885
+摇摇欲坠	yao yao yu zhui	885
+岌岌可危	ji ji ke wei	885
+危如累卵	wei ru lei luan	885
+千钧一发	qian jun yi fa	885
+迫在眉睫	po zai mei jie	885
+燃眉之急	ran mei zhi ji	885
+刻不容缓	ke bu rong huan	885
+十万火急	shi wan huo ji	885
+火烧眉毛	huo shao mei mao	885
+当务之急	dang wu zhi ji	885
+首当其冲	shou dang qi chong	885
+一触即发	yi chu ji fa	885
+箭在弦上	jian zai xian shang	885
+剑拔弩张	jian ba nu zhang	885
+针锋相对	zhen feng xiang dui	885
+水火不容	shui huo bu rong	885
+势不两立	shi bu liang li	885
+格格不入	ge ge bu ru	885
+大相径庭	da xiang jing ting	885
+南腔北调	nan qiang bei diao	885
+千差万别	qian cha wan bie	885
+天壤之别	tian rang zhi bie	885
+云泥之别	yun ni zhi bie	885
+截然不同	jie ran bu tong	885
+迥然不同	jiong ran bu tong	885
+判若两人	pan ruo liang ren	885
+判若云泥	pan ruo yun ni	885
+相提并论	xiang ti bing lun	885
+混为一谈	hun wei yi tan	885
+一概而论	yi gai er lun	885
+以偏概全	yi pian gai quan	885
+管中窥豹	guan zhong kui bao	885
+盲人瞎马	mang ren xia ma	885
+一叶障目	yi ye zhang mu	885
+螳螂捕蝉	tang lang bu chan	885
+黄雀在后	huang que zai hou	885
+城门失火	cheng men shi huo	885
+殃及池鱼	yang ji chi yu	885
+唇亡齿寒	chun wang chi han	885
+兔死狐悲	tu si hu bei	885
+物伤其类	wu shang qi lei	885
+同病相怜	tong bing xiang lian	885
+惺惺相惜	xing xing xiang xi	885
+志同道合	zhi tong dao he	885
+情投意合	qing tou yi he	885
+莫逆之交	mo ni zhi jiao	885
+忘年之交	wang nian zhi jiao	885
+刎颈之交	wen jing zhi jiao	885
+患难之交	huan nan zhi jiao	885
+管鲍之交	guan bao zhi jiao	885
+高山流水	gao shan liu shui	885
+伯牙绝弦	bo ya jue xian	885
+知音难觅	zhi yin nan mi	885
+相见恨晚	xiang jian hen wan	885
+一见如故	yi jian ru gu	885
+宾至如归	bin zhi ru gui	885
+如沐春风	ru mu chun feng	885
+和蔼可亲	he ai ke qin	885
+平易近人	ping yi jin ren	885
+德高望重	de gao wang zhong	885
+德才兼备	de cai jian bei	885
+品学兼优	pin xue jian you	885
+才华横溢	cai hua heng yi	885
+出口成章	chu kou cheng zhang	885
+下笔成章	xia bi cheng zhang	885
+文思泉涌	wen si quan yong	885
+妙笔生花	miao bi sheng hua	885
+挥洒自如	hui sa zi ru	885
+行云流水	xing yun liu shui	885
+龙飞凤舞	long fei feng wu	885
+力透纸背	li tou zhi bei	885
+铁画银钩	tie hua yin gou	885
+颜筋柳骨	yan jin liu gu	885
+鹤立鸡群	he li ji qun	885
+出类拔萃	chu lei ba cui	885
+首屈一指	shou qu yi zhi	885
+名列前茅	ming lie qian mao	885
+独占鳌头	du zhan ao tou	885
+遥遥领先	yao yao ling xian	890
+后来居上	hou lai ju shang	885
+青出于蓝	qing chu yu lan	885
+后起之秀	hou qi zhi xiu	885
+后生可畏	hou sheng ke wei	885
+大器晚成	da qi wan cheng	885
+老骥伏枥	lao ji fu li	885
+老当益壮	lao dang yi zhuang	885
+宝刀未老	bao dao wei lao	885
+童颜鹤发	tong yan he fa	885
+精神矍铄	jing shen jue shuo	885
+神采奕奕	shen cai yi yi	885
+容光焕发	rong guang huan fa	885
+眉飞色舞	mei fei se wu	885
+喜笑颜开	xi xiao yan kai	885
+欢欣鼓舞	huan xin gu wu	885
+兴高采烈	xing gao cai lie	885
+欣喜若狂	xin xi ruo kuang	885
+手舞足蹈	shou wu zu dao	885
+载歌载舞	zai ge zai wu	885
+普天同庆	pu tian tong qing	885
+张灯结彩	zhang deng jie cai	885
+门庭若市	men ting ruo shi	885
+车水马龙	che shui ma long	885
+络绎不绝	luo yi bu jue	885
+川流不息	chuan liu bu xi	885
+摩肩接踵	mo jian jie zhong	885
+人山人海	ren shan ren hai	885
+万人空巷	wan ren kong xiang	885
+座无虚席	zuo wu xu xi	885
+比比皆是	bi bi jie shi	885
+俯拾即是	fu shi ji shi	885
+不胜枚举	bu sheng mei ju	885
+数不胜数	shu bu sheng shu	885
+恒河沙数	heng he sha shu	885
+寥寥无几	liao liao wu ji	885
+屈指可数	qu zhi ke shu	885
+凤毛麟角	feng mao lin jiao	885
+微乎其微	wei hu qi wei	885
+沧海一粟	cang hai yi su	885
+九牛一毛	jiu niu yi mao	885
+杯水车薪	bei shui che xin	885
+僧多粥少	seng duo zhou shao	885
+供不应求	gong bu ying qiu	885
+奇货可居	qi huo ke ju	885
+洛阳纸贵	luo yang zhi gui	885
+一字千金	yi zi qian jin	885
+价值连城	jia zhi lian cheng	885
+无价之宝	wu jia zhi bao	885
+稀世珍宝	xi shi zhen bao	885
+视如敝屣	shi ru bi xi	885
+弃如敝履	qi ru bi lv	885
+暴殄天物	bao tian tian wu	885
+铺张浪费	pu zhang lang fei	885
+挥金如土	hui jin ru tu	885
+一掷千金	yi zhi qian jin	885
+节衣缩食	jie yi suo shi	885
+省吃俭用	sheng chi jian yong	885
+精打细算	jing da xi suan	885
+开源节流	kai yuan jie liu	885
+量入为出	liang ru wei chu	885
+勤俭持家	qin jian chi jia	885
+安居乐业	an ju le ye	885
+丰衣足食	feng yi zu shi	885
+国泰民安	guo tai min an	885
+政通人和	zheng tong ren he	885
+海晏河清	hai yan he qing	885
+歌舞升平	ge wu sheng ping	885
+世外桃源	shi wai tao yuan	885
+人间仙境	ren jian xian jing	885
+鸟语花香	niao yu hua xiang	885
+山清水秀	shan qing shui xiu	885
+湖光山色	hu guang shan se	885
+江山如画	jiang shan ru hua	885
+美不胜收	mei bu sheng shou	885
+目不暇接	mu bu xia jie	885
+应接不暇	ying jie bu xia	885
+流连忘返	liu lian wang fan	885
+乐不思蜀	le bu si shu	885
+归心似箭	gui xin si jian	885
+望穿秋水	wang chuan qiu shui	885
+魂牵梦萦	hun qian meng ying	885
+朝思暮想	zhao si mu xiang	885
+念念不忘	nian nian bu wang	885
+刻骨铭心	ke gu ming xin	885
+铭记在心	ming ji zai xin	885
+耿耿于怀	geng geng yu huai	885
+怀恨在心	huai hen zai xin	885
+睚眦必报	ya zi bi bao	885
+以德报怨	yi de bao yuan	885
+宽宏大量	kuan hong da liang	885
+豁达大度	huo da da du	885
+虚怀若谷	xu huai ruo gu	885
+海纳百川	hai na bai chuan	885
+有容乃大	you rong nai da	885
+兼收并蓄	jian shou bing xu	885
+求同存异	qiu tong cun yi	885
+和而不同	he er bu tong	885
+百花齐放	bai hua qi fang	885
+百家争鸣	bai jia zheng ming	885
+各抒己见	ge shu ji jian	885
+畅所欲言	chang suo yu yan	885
+直言不讳	zhi yan bu hui	885
+开诚布公	kai cheng bu gong	885
+推心置腹	tui xin zhi fu	885
+肝胆相照	gan dan xiang zhao	885
+披肝沥胆	pi gan li dan	885
+赤胆忠心	chi dan zhong xin	885
+忠心耿耿	zhong xin geng geng	885
+矢志不渝	shi zhi bu yu	885
+坚定不移	jian ding bu yi	885
+坚贞不屈	jian zhen bu qu	885
+宁死不屈	ning si bu qu	885
+宁折不弯	ning zhe bu wan	885
+威武不屈	wei wu bu qu	885
+大义凛然	da yi lin ran	885
+浩气长存	hao qi chang cun	885
+永垂不朽	yong chui bu xiu	885
+名垂青史	ming chui qing shi	885
+流芳百世	liu fang bai shi	885
+遗臭万年	yi chou wan nian	885
+臭名昭著	chou ming zhao zhu	885
+声名狼藉	sheng ming lang ji	885
+身败名裂	shen bai ming lie	885
+一败涂地	yi bai tu di	885
+一蹶不振	yi jue bu zhen	885
+萎靡不振	wei mi bu zhen	885
+垂头丧气	chui tou sang qi	885
+灰心丧气	hui xin sang qi	885
+心灰意冷	xin hui yi leng	885
+万念俱灰	wan nian ju hui	885
+绝处逢生	jue chu feng sheng	885
+柳暗花明	liu an hua ming	885
+峰回路转	feng hui lu zhuan	885
+否极泰来	pi ji tai lai	885
+苦尽甘来	ku jin gan lai	885
+拨云见日	bo yun jian ri	885
+重见天日	chong jian tian ri	885
+浴火重生	yu huo chong sheng	885
+东山再起	dong shan zai qi	885
+卷土重来	juan tu chong lai	885
+破镜重圆	po jing chong yuan	885
+覆水难收	fu shui nan shou	885
+木已成舟	mu yi cheng zhou	885
+顺水推舟	shun shui tui zhou	885
+借花献佛	jie hua xian fo	885
+借刀杀人	jie dao sha ren	885
+声东击西	sheng dong ji xi	885
+调虎离山	diao hu li shan	885
+釜底抽薪	fu di chou xin	885
+暗度陈仓	an du chen cang	885
+瞒天过海	man tian guo hai	885
+围魏救赵	wei wei jiu zhao	885
+以逸待劳	yi yi dai lao	885
+趁火打劫	chen huo da jie	885
+无中生有	wu zhong sheng you	885
+隔岸观火	ge an guan huo	885
+李代桃僵	li dai tao jiang	885
+顺手牵羊	shun shou qian yang	885
+打草惊蛇	da cao jing she	885
+借尸还魂	jie shi huan hun	885
+欲擒故纵	yu qin gu zong	885
+抛砖引玉	pao zhuan yin yu	885
+擒贼擒王	qin zei qin wang	885
+金蝉脱壳	jin chan tuo qiao	885
+金蝉脱壳	jin chan tuo ke	870
+关门捉贼	guan men zhuo zei	885
+远交近攻	yuan jiao jin gong	885
+假道伐虢	jia dao fa guo	885
+偷梁换柱	tou liang huan zhu	885
+指桑骂槐	zhi sang ma huai	885
+假痴不癫	jia chi bu dian	885
+上屋抽梯	shang wu chou ti	885
+树上开花	shu shang kai hua	885
+反客为主	fan ke wei zhu	885
+美人计	mei ren ji	885
+空城计	kong cheng ji	885
+反间计	fan jian ji	885
+苦肉计	ku rou ji	885
+连环计	lian huan ji	885
+走为上策	zou wei shang ce	885
+差强人意	cha qiang ren yi	885
+自怨自艾	zi yuan zi yi	885
+博闻强识	bo wen qiang zhi	885
+心广体胖	xin guang ti pan	885
+大腹便便	da fu pian pian	885
+安步当车	an bu dang che	885
+量体裁衣	liang ti cai yi	885
+相形见绌	xiang xing jian chu	885
+咄咄逼人	duo duo bi ren	885
+瞠目结舌	cheng mu jie she	885
+戛然而止	jia ran er zhi	885
+恪守不渝	ke shou bu yu	885
+韬光养晦	tao guang yang hui	885
+纵横捭阖	zong heng bai he	885
+运筹帷幄	yun chou wei wo	885
+决胜千里	jue sheng qian li	885
+栉风沐雨	zhi feng mu yu	885
+筚路蓝缕	bi lu lan lv	885
+披星戴月	pi xing dai yue	885
+夙兴夜寐	su xing ye mei	885
+孜孜不倦	zi zi bu juan	885
+废寝忘食	fei qin wang shi	885
+手不释卷	shou bu shi juan	885
+韦编三绝	wei bian san jue	885
+学富五车	xue fu wu che	885
+汗牛充栋	han niu chong dong	885
+满腹经纶	man fu jing lun	885
+才高八斗	cai gao ba dou	885
+博古通今	bo gu tong jin	885
+见多识广	jian duo shi guang	885
+真知灼见	zhen zhi zhuo jian	885
+高瞻远瞩	gao zhan yuan zhu	885
+深谋远虑	shen mou yuan lv	885
+老谋深算	lao mou shen suan	885
+足智多谋	zu zhi duo mou	885
+神机妙算	shen ji miao suan	885
+料事如神	liao shi ru shen	885
+未卜先知	wei bu xian zhi	885
+洞若观火	dong ruo guan huo	885
+明察秋毫	ming cha qiu hao	885
+洞察秋毫	dong cha qiu hao	885
+见微知著	jian wei zhi zhu	885
+一叶知秋	yi ye zhi qiu	885
+防患未然	fang huan wei ran	885
+有备无患	you bei wu huan	885
+曲高和寡	qu gao he gua	885
+阳春白雪	yang chun bai xue	885
+下里巴人	xia li ba ren	885
+雅俗共赏	ya su gong shang	885
+脍炙人口	kuai zhi ren kou	885
+家喻户晓	jia yu hu xiao	885
+妇孺皆知	fu ru jie zhi	885
+耳熟能详	er shu neng xiang	885
+如雷贯耳	ru lei guan er	885
+声名鹊起	sheng ming que qi	885
+名副其实	ming fu qi shi	885
+实至名归	shi zhi ming gui	885
+当之无愧	dang zhi wu kui	885
+名不虚传	ming bu xu chuan	885
+名噪一时	ming zao yi shi	885
+炙手可热	zhi shou ke re	885
+风靡一时	feng mi yi shi	885
+经久不衰	jing jiu bu shuai	885
+长盛不衰	chang sheng bu shuai	885
+日新月异	ri xin yue yi	885
+突飞猛进	tu fei meng jin	885
+一日千里	yi ri qian li	885
+与日俱增	yu ri ju zeng	885
+如日中天	ru ri zhong tian	885
+方兴未艾	fang xing wei ai	885
+如火如荼	ru huo ru tu	885
+蓬勃发展	peng bo fa zhan	890
+生机勃勃	sheng ji bo bo	885
+欣欣向荣	xin xin xiang rong	885
+蒸蒸日上	zheng zheng ri shang	885
+循规蹈矩	xun gui dao ju	885
+按部就班	an bu jiu ban	885
+有条不紊	you tiao bu wen	885
+井然有序	jing ran you xu	885
+井井有条	jing jing you tiao	885
+一丝不苟	yi si bu gou	885
+精雕细琢	jing diao xi zhuo	885
+千锤百炼	qian chui bai lian	885
+百炼成钢	bai lian cheng gang	885
+水滴石穿	shui di shi chuan	885
+绳锯木断	sheng ju mu duan	885
+铁杵磨针	tie chu mo zhen	885
+滴水穿石	di shui chuan shi	885
+聚沙成塔	ju sha cheng ta	885
+集腋成裘	ji ye cheng qiu	885
+积少成多	ji shao cheng duo	885
+循序渐进	xun xu jian jin	885
+厚积薄发	hou ji bo fa	885
+潜移默化	qian yi mo hua	885
+润物无声	run wu wu sheng	885
+春风化雨	chun feng hua yu	885
+言传身教	yan chuan shen jiao	885
+以身作则	yi shen zuo ze	885
+身体力行	shen ti li xing	885
+知行合一	zhi xing he yi	885
+实事求是	shi shi qiu shi	890
+集思广益	ji si guang yi	885
+群策群力	qun ce qun li	885
+同心协力	tong xin xie li	885
+齐心协力	qi xin xie li	885
+众志成城	zhong zhi cheng cheng	885
+万众一心	wan zhong yi xin	885
+同舟共济	tong zhou gong ji	885
+风雨同舟	feng yu tong zhou	885
+休戚与共	xiu qi yu gong	885
+荣辱与共	rong ru yu gong	885
+唇齿相依	chun chi xiang yi	885
+守望相助	shou wang xiang zhu	885
+患难与共	huan nan yu gong	885
+肝脑涂地	gan nao tu di	885
+赴汤蹈火	fu tang dao huo	885
+在所不辞	zai suo bu ci	885
+义无反顾	yi wu fan gu	885
+勇往直前	yong wang zhi qian	885
+破釜沉舟	po fu chen zhou	885
+背水一战	bei shui yi zhan	885
+卧薪尝胆	wo xin chang dan	885
+忍辱负重	ren ru fu zhong	885
+韬晦之计	tao hui zhi ji	875
+悬崖勒马	xuan ya le ma	885
+迷途知返	mi tu zhi fan	885
+浪子回头	lang zi hui tou	885
+痛改前非	tong gai qian fei	885
+洗心革面	xi xin ge mian	885
+脱胎换骨	tuo tai huan gu	885
+改过自新	gai guo zi xin	885
+重新做人	chong xin zuo ren	885
+引以为戒	yin yi wei jie	885
+前车之鉴	qian che zhi jian	885
+惩前毖后	cheng qian bi hou	885
+治病救人	zhi bing jiu ren	885
+防微杜渐	fang wei du jian	885
+居安思危	ju an si wei	885
+未雨绸缪	wei yu chou mou	885
+亡羊补牢	wang yang bu lao	885
+刻舟求剑	ke zhou qiu jian	885
+掩耳盗铃	yan er dao ling	885
+画蛇添足	hua she tian zu	885
+拔苗助长	ba miao zhu zhang	885
+揠苗助长	ya miao zhu zhang	885
+自相矛盾	zi xiang mao dun	885
+愚公移山	yu gong yi shan	885
+精卫填海	jing wei tian hai	885
+四面楚歌	si mian chu ge	885
+草船借箭	cao chuan jie jian	885
+三顾茅庐	san gu mao lu	885
+负荆请罪	fu jing qing zui	885
+完璧归赵	wan bi gui zhao	885
+纸上谈兵	zhi shang tan bing	885
+指鹿为马	zhi lu wei ma	885
+毛遂自荐	mao sui zi jian	885
+井底之蛙	jing di zhi wa	885
+盲人摸象	mang ren mo xiang	885
+狐假虎威	hu jia hu wei	885
+杯弓蛇影	bei gong she ying	885
+黔驴技穷	qian lv ji qiong	885
+螳臂当车	tang bi dang che	885
+塞翁失马	sai weng shi ma	885
+南辕北辙	nan yuan bei zhe	885
+买椟还珠	mai du huan zhu	885
+滥竽充数	lan yu chong shu	885
+东施效颦	dong shi xiao pin	885
+杞人忧天	qi ren you tian	885
+按图索骥	an tu suo ji	885
+朝三暮四	zhao san mu si	885
+沧海桑田	cang hai sang tian	885
+水落石出	shui luo shi chu	885
+持之以恒	chi zhi yi heng	885
+锲而不舍	qie er bu she	885
+迎刃而解	ying ren er jie	885
+精益求精	jing yi qiu jing	885
+相辅相成	xiang fu xiang cheng	885
+举一反三	ju yi fan san	885
+温故知新	wen gu zhi xin	885
+学以致用	xue yi zhi yong	885
+统筹兼顾	tong chou jian gu	885
+有的放矢	you di fang shi	885
+因地制宜	yin di zhi yi	885
+量力而行	liang li er xing	885
+审时度势	shen shi duo shi	885
+审时度势	shen shi du shi	875
+雷厉风行	lei li feng xing	885
+当机立断	dang ji li duan	885
+游刃有余	you ren you yu	885
+得心应手	de xin ying shou	885
+炉火纯青	lu huo chun qing	885
+脱颖而出	tuo ying er chu	885
+焕然一新	huan ran yi xin	885
+历久弥新	li jiu mi xin	885
+娓娓道来	wei wei dao lai	885
+侃侃而谈	kan kan er tan	885
+深入浅出	shen ru qian chu	885
+言简意赅	yan jian yi gai	885
+一针见血	yi zhen jian xue	885
+切中要害	qie zhong yao hai	885
+振聋发聩	zhen long fa kui	885
+发人深省	fa ren shen xing	885
+醍醐灌顶	ti hu guan ding	885
+豁然开朗	huo ran kai lang	885
+茅塞顿开	mao se dun kai	885
+恍然大悟	huang ran da wu	885
+融会贯通	rong hui guan tong	885
+触类旁通	chu lei pang tong	885
+博大精深	bo da jing shen	885
+源远流长	yuan yuan liu chang	885
+鬼斧神工	gui fu shen gong	885
+巧夺天工	qiao duo tian gong	885
+美轮美奂	mei lun mei huan	885
+叹为观止	tan wei guan zhi	885
+拍案叫绝	pai an jiao jue	885
+扣人心弦	kou ren xin xian	885
+跌宕起伏	die dang qi fu	885
+波澜壮阔	bo lan zhuang kuo	885
+栩栩如生	xu xu ru sheng	885
+惟妙惟肖	wei miao wei xiao	885
+活灵活现	huo ling huo xian	885
+入木三分	ru mu san fen	885
+淋漓尽致	lin li jin zhi	885
+酣畅淋漓	han chang lin li	885
+余音绕梁	yu yin rao liang	885
+荡气回肠	dang qi hui chang	885
+义不容辞	yi bu rong ci	885
+当仁不让	dang ren bu rang	885
+鞠躬尽瘁	ju gong jin cui	885
+大公无私	da gong wu si	885
+光明磊落	guang ming lei luo	885
+兢兢业业	jing jing ye ye	885
+任劳任怨	ren lao ren yuan	885
+默默无闻	mo mo wu wen	885
+脚踏实地	jiao ta shi di	885
+实干兴邦	shi gan xing bang	885
+知难而进	zhi nan er jin	885
+迎难而上	ying nan er shang	885
+百折不挠	bai zhe bu nao	885
+坚韧不拔	jian ren bu ba	885
+自强不息	zi qiang bu xi	885
+风华正茂	feng hua zheng mao	885
+意气风发	yi qi feng fa	885
+朝气蓬勃	zhao qi peng bo	885
+斗志昂扬	dou zhi ang yang	885
+与时俱进	yu shi ju jin	885
+乘风破浪	cheng feng po lang	885
+披荆斩棘	pi jing zhan ji	885
+一往无前	yi wang wu qian	885
+势如破竹	shi ru po zhu	885
+推陈出新	tui chen chu xin	885
+恰如其分	qia ru qi fen	885
+恰到好处	qia dao hao chu	885
+相得益彰	xiang de yi zhang	885
+珠联璧合	zhu lian bi he	885
+天衣无缝	tian yi wu feng	885
+无懈可击	wu xie ke ji	885
+面面俱到	mian mian ju dao	885
+无微不至	wu wei bu zhi	885
+体贴入微	ti tie ru wei	885
+雪中送炭	xue zhong song tan	885
+锦上添花	jin shang tian hua	885
+画龙点睛	hua long dian jing	885
+点石成金	dian shi cheng jin	885
+一举两得	yi ju liang de	885
+一箭双雕	yi jian shuang diao	885
+事半功倍	shi ban gong bei	885
+事倍功半	shi bei gong ban	885
+本末倒置	ben mo dao zhi	885
+舍本逐末	she ben zhu mo	885
+饮鸩止渴	yin zhen zhi ke	885
+杀鸡取卵	sha ji qu luan	885
+竭泽而渔	jie ze er yu	885
+闭门造车	bi men zao che	885
+坐井观天	zuo jing guan tian	885
+夜郎自大	ye lang zi da	885
+妄自菲薄	wang zi fei bo	885
+趾高气扬	zhi gao qi yang	885
+目中无人	mu zhong wu ren	885
+刚愎自用	gang bi zi yong	885
+一意孤行	yi yi gu xing	885

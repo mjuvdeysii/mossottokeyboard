@@ -163,8 +163,8 @@ struct CompanionKeyboardStudioHero: View {
         var isNight: Bool { self == .plainNight || self == .mostoNight }
         var trayBg: Color {
             switch self {
-            case .plainDay: return Color(uiColor: MossOttoStyle.hex(0xD1D4D9))
-            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x1C1C1E))
+            case .plainDay: return Color(uiColor: MossOttoStyle.hex(0xE4E6EB))
+            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x1A1A1C))
             case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0xEFEBF6))
             case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0x191625))
             }
@@ -172,7 +172,7 @@ struct CompanionKeyboardStudioHero: View {
         var capTop: Color {
             switch self {
             case .plainDay: return Color(uiColor: MossOttoStyle.hex(0xFFFFFF))
-            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x4B4B4E))
+            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x3B3B3E))
             case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0xFFFEFC))
             case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0x37314B))
             }
@@ -180,23 +180,23 @@ struct CompanionKeyboardStudioHero: View {
         var capBottom: Color {
             switch self {
             case .plainDay: return Color(uiColor: MossOttoStyle.hex(0xFFFFFF))
-            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x464649))
+            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x3B3B3E))
             case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0xF6F3ED))
             case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0x2A253C))
             }
         }
         var fnBg: Color {
             switch self {
-            case .plainDay: return Color(uiColor: MossOttoStyle.hex(0xACB2BC))
-            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x2E2E30))
+            case .plainDay: return Color(uiColor: MossOttoStyle.hex(0xFFFFFF))
+            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x323235))
             case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0xDFD9EC))
             case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0x1E1B2B))
             }
         }
         var accentTop: Color {
             switch self {
-            case .plainDay: return Color(uiColor: MossOttoStyle.hex(0x0E74DA))
-            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x046FE6))
+            case .plainDay: return Color(uiColor: MossOttoStyle.hex(0x0066CC))
+            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x0066CC))
             case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0xE7B54D))
             case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0xE0AB45))
             }
@@ -204,7 +204,7 @@ struct CompanionKeyboardStudioHero: View {
         var accentBottom: Color {
             switch self {
             case .plainDay: return Color(uiColor: MossOttoStyle.hex(0x0066CC))
-            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x006AE0))
+            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x0066CC))
             case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0xD49C31))
             case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0xCA932C))
             }
@@ -221,8 +221,9 @@ struct CompanionKeyboardStudioHero: View {
             isPlain ? Color.white : Color(uiColor: MossOttoStyle.hex(0x241748))
         }
         var lipShadow: Color {
+            if isPlain { return .clear }
             if isNight { return Color.black.opacity(0.45) }
-            return isPlain ? Color.black.opacity(0.24) : Color(uiColor: MossOttoStyle.hex(0x2B1961, 0.16))
+            return Color(uiColor: MossOttoStyle.hex(0x2B1961, 0.16))
         }
     }
 
@@ -301,7 +302,7 @@ struct CompanionKeyboardStudioHero: View {
                         .foregroundStyle(preset.ink.opacity(0.75))
                         .padding(.horizontal, 7)
                         .padding(.vertical, 3)
-                        .background(Capsule().fill(preset.fnBg.opacity(0.75)))
+                        .background(Capsule().fill(preset.isPlain ? preset.ink.opacity(preset.isNight ? 0.12 : 0.065) : preset.fnBg.opacity(0.75)))
                         .fixedSize()
                     ForEach(Array(demoCandidates.enumerated()), id: \.offset) { idx, word in
                         Text(word)
@@ -311,7 +312,7 @@ struct CompanionKeyboardStudioHero: View {
                             .padding(.vertical, 3)
                             .background(
                                 RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                    .fill(idx == 0 ? preset.accentTop.opacity(preset.isNight ? 0.24 : 0.14) : Color.clear)
+                                    .fill(idx == 0 ? (preset.isPlain ? preset.ink.opacity(preset.isNight ? 0.14 : 0.065) : preset.accentTop.opacity(preset.isNight ? 0.24 : 0.14)) : Color.clear)
                             )
                             .lineLimit(1)
                             .fixedSize(horizontal: idx < 3, vertical: false)
@@ -402,7 +403,7 @@ struct CompanionKeyboardStudioHero: View {
             }
         } label: {
             ZStack {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle(cornerRadius: preset.isPlain ? 9 : 8, style: .continuous)
                     .fill(
                         LinearGradient(
                             colors: isAccent ? [preset.accentTop, preset.accentBottom] : (isFunction ? [preset.fnBg, preset.fnBg] : [preset.capTop, preset.capBottom]),
@@ -410,7 +411,7 @@ struct CompanionKeyboardStudioHero: View {
                             endPoint: .bottom
                         )
                     )
-                    .shadow(color: isDown ? .clear : preset.lipShadow, radius: 0.8, x: 0, y: 1.1)
+                    .shadow(color: (isDown || preset.isPlain) ? .clear : preset.lipShadow, radius: 0.8, x: 0, y: 1.1)
 
                 Text(label)
                     .font(.system(size: label.count > 2 ? 11.5 : 14.5, weight: isAccent ? .semibold : .medium, design: preset.isPlain ? .default : .rounded))
@@ -431,7 +432,7 @@ struct CompanionSpecStrip: View {
     @Environment(\.colorScheme) private var colorScheme
 
     private let metrics: [(value: String, label: String)] = [
-        ("34.6 万+", "本机离线词库"),
+        ("40.2 万+", "本机离线词库"),
         ("48.2 MB", "端侧语言模型"),
         ("0 KB", "云端联网上传"),
     ]

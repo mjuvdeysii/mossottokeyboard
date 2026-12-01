@@ -1,6 +1,6 @@
 # Mosto键盘 v1.0 App Store Connect 逐项合规上架资料包
 
-> 核对日期：2026-12-01 · 适用版本：iOS 1.0（R123 终版提审基线） · 开发者：磨石工坊 · Mosto Works
+> 核对日期：2026-12-01 · 适用版本：iOS 1.0（R124 终版提审基线） · 开发者：磨石工坊 · Mosto Works
 > 规范依据：[Apple App Store Connect App Information](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/)、[Platform Version Information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)、[Screenshot Specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)。
 > 商业法务原则：严格遵循商用收敛规范，应用名、副标题、宣传文本、关键词、应用描述、审核备注与商店截图均**不出现**第三方方案商标词，仅以「可选双拼方案」中性呈现。
 
@@ -25,7 +25,7 @@
 **宣传文本（Promotional Text，上限 170 字符）**
 
 ```
-每天触碰最多次的键盘，值得安静与准确。开箱即用标准全拼与单手九宫格，34.6 万+ 离线词库与 48.2 MB 双段模型本机运算；下拉按音节筛选、长按以词定字，不开「完全访问」照常打字，零联网零广告。
+每天触碰最多次的键盘，值得安静与准确。开箱即用标准全拼与单手九宫格，40.2 万+ 离线真词库（含 1.9 万新华字典单字、3 万+ 完整成语）与 48.2 MB 双段模型本机运算；原生超扁平简洁皮肤，零联网零广告。
 ```
 
 **关键词（Keywords，上限 100 字符，英文逗号分隔无空格，不重复名称与副标题词）**
@@ -48,8 +48,8 @@
 【触点几何自动纠错与成熟英文】
 结合手指在屏幕上的落点偏移与中文上下文统计模型，自动扶正邻键误触、漏按、多按与顺手换位，空格上屏后提供一键撤回；英文模式支持句首自动大写、离线下一词联想与纯字母 ABC 零干预模式。
 
-【63 MB 纯本机离线语言引擎】
-内置 63 MB 离线资源包，包含 34.6 万+ 精选中文词库（414 音节）、48.2 MB 双段量化语言模型（整句解码与上下文联想）以及 3.7 MB 英文词表，毫秒级本机响应，不依赖云端，也不接入第三方大模型。
+【64 MB 纯本机离线厚底词库与语言引擎】
+内置 64 MB 离线资源包，包含 40.2 万+ 地基中文词库（414 音节 / 19,003 唯一单字覆盖《新华字典》级全集 / 30,304 条完整汉语成语与大学职场社会真词）、48.2 MB 双段量化语言模型（整句解码与上下文联想）以及 3.7 MB 英文词表，毫秒级本机响应，不依赖云端，也不接入第三方大模型。
 
 【不开「完全访问」也能完整打字】
 iOS 的「允许完全访问」仅用于启用按键震动与系统按键音。即使保持关闭，全拼、九宫格、可选双拼方案、触点纠错、词语联想与符号表情仍可完整使用。键盘扩展零联网、零读取剪贴板、零广告与追踪 SDK。
@@ -57,7 +57,7 @@ iOS 的「允许完全访问」仅用于启用按键震动与系统按键音。�
 【顺手手势与双风格外观】
 - 标点轻上滑直出副符号、首行 q–p 上滑直出数字、空格左右滑移游标与括号智能跳出；
 - 组字左划退格一键清空、空闲态左划退格整词删除并支持撤回，内置四则心算与相对日期联想；
-- 原生风简洁皮肤（日间/深色中性键帽 + 无障碍高对比蓝）与 Mosto 双材质（日光暖瓷 / 夜灯炭紫）一键切换；
+- 原生超扁平简洁皮肤（去立体投影与渐变，日/夜纯净中性灰白键帽与克制单强调色）与 Mosto 双材质（日光暖瓷 / 夜灯炭紫）一键切换；
 - 伴侣应用采用克制工业精工界面，提供双皮肤试触、真机验通、手势图谱与可选双拼键位练习。
 
 【隐私承诺】
@@ -86,9 +86,9 @@ The surface you touch most often every day deserves hardware-grade precision, ca
 Key Features
 - Full Pinyin & 9-Key T9 First: Fast whole-sentence Full Pinyin decoding, initials shorthand, inline mixed Chinese-English typing, 84% portrait one-handed alignment, and an 8-tile hardware control deck.
 - Pull-Down Candidate Grid & Char Extraction: Pull down the candidate strip to browse all matches with syllable-prefix filtering, an equal-width single-character grid (exact readings first), multi-step segment undo, and long-press word-to-character extraction.
-- Touch-Geometry Autocorrect & Mature English: Combines spatial touch-offset modeling with a 63 MB on-device asset pack (346k+ curated Chinese entries, a 48.2 MB dual-section quantized language model, and a 3.7 MB English lexicon) to correct adjacent-key slips, missed or extra taps, and transpositions, with one-tap undo right after Space. English mode adds sentence-start auto-capitalization, offline next-word prediction, and Pure Letter ABC mode.
+- Touch-Geometry Autocorrect & Mature English: Combines spatial touch-offset modeling with a 64 MB on-device asset pack (402k+ curated Chinese entries with 19k Xinhua-grade single characters and 30,304 full idioms, a 48.2 MB dual-section quantized language model, and a 3.7 MB English lexicon) to correct adjacent-key slips, missed or extra taps, and transpositions, with one-tap undo right after Space. English mode adds sentence-start auto-capitalization, offline next-word prediction, and Pure Letter ABC mode.
 - 100% Offline, No Full Access Required: All typing, autocorrect, prediction, candidate lookup, and emoji/kaomoji decks work completely without enabling "Allow Full Access". Enabling Full Access is strictly optional and only activates haptics and key clicks. Zero network requests, zero clipboard reads, zero tracking SDKs.
-- Tactile Craft & Expressive Gestures: Switch between a crisp iOS-native Plain skin (WCAG AA high-contrast blue accents) and sculpted Day Ceramic / Night Charcoal Mosto materials, slide Space to move the cursor, flick punctuation or top-row keys for symbols and digits, and swipe left from Delete to clear or remove whole words with undo.
+- Tactile Craft & Expressive Gestures: Switch between a crisp iOS-native ultra-flat Plain skin (zero drop shadow, pure flat keycaps, restrained accent) and sculpted Day Ceramic / Night Charcoal Mosto materials, slide Space to move the cursor, flick punctuation or top-row keys for symbols and digits, and swipe left from Delete to clear or remove whole words with undo.
 
 Privacy Promise
 Every character you type stays strictly on your device. Mosto Keyboard never connects to the internet, never reads your clipboard, and never collects personal data.
@@ -129,7 +129,7 @@ Every character you type stays strictly on your device. Mosto Keyboard never con
 Thank you for reviewing Mosto Keyboard (Mosto键盘).
 
 1. No Account & 100% Offline Architecture:
-   Neither the companion app nor the keyboard extension requires an account or internet connection. The keyboard extension (.appex) contains a 63 MB on-device asset pack (346k+ curated Chinese entries, 48.2 MB quantized language model, 3.7 MB English lexicon), makes zero network requests, performs zero clipboard reads, and contains zero third-party analytics or advertising SDKs.
+   Neither the companion app nor the keyboard extension requires an account or internet connection. The keyboard extension (.appex) contains a 64 MB on-device asset pack (402k+ Chinese entries including 19k Xinhua-grade characters and 30k+ idioms, 48.2 MB quantized language model, 3.7 MB English lexicon), makes zero network requests, performs zero clipboard reads, and contains zero third-party analytics or advertising SDKs.
 
 2. No "Allow Full Access" Required:
    All core features—Full Pinyin (QWERTY), 9-key T9, optional Shuangpin layout, touch-offset autocorrect, pull-down candidate grid with syllable-prefix filter and long-press character extraction, 8-tile control deck, one-handed mode, and Emoji/Kaomoji panels—work completely without enabling "Allow Full Access". Enabling Full Access is strictly optional and only enables tactile haptics and system key click sounds.
@@ -151,17 +151,17 @@ Thank you for reviewing Mosto Keyboard (Mosto键盘).
 
 | 平台类别 | 苹果官方最大尺寸（竖屏） | 苹果官方最大尺寸（横屏） | 格式与硬性合规要求 | 本项目是否必填 |
 | ----- | ----- | ----- | ----- | ----- |
-| **iPhone 6.9"（配备灵动岛大屏）** | **`1320 x 2868 px`** | `2868 x 1320 px` | PNG（不透明扁平 `RGB`），**严禁 Alpha 透明通道**，sRGB | **必填（R123 已生成 6 张存于 `docs/store-assets/iphone-6.9-1320x2868/`）** |
+| **iPhone 6.9"（配备灵动岛大屏）** | **`1320 x 2868 px`** | `2868 x 1320 px` | PNG（不透明扁平 `RGB`），**严禁 Alpha 透明通道**，sRGB | **必填（R124 已生成 6 张存于 `docs/store-assets/iphone-6.9-1320x2868/`）** |
 | iPhone 6.5" / 6.3" | `1284 x 2778` / `1206 x 2622` | 横屏同比例 | 上传 6.9" `1320 x 2868` 后自动适配，无需重复上传 | 可选 |
 | iPad 13" 显示屏 | `2064 x 2752 px` | `2752 x 2064 px` | 仅当 `TARGETED_DEVICE_FAMILY` 包含 iPad 时必填（当前为 `1` 即纯 iPhone） | 无需 |
 
-### R123 最新 6 张 `1320 x 2868 px` 纯 RGB 市场图清单（`docs/store-assets/iphone-6.9-1320x2868/`）
+### R124 最新 6 张 `1320 x 2868 px` 纯 RGB 市场图清单（`docs/store-assets/iphone-6.9-1320x2868/`）
 
-| 序号 | 文件名 | 尺寸与色彩模式 | 主标题 | 副标题 | 实机渲染依据（R123 CI 快照） |
+| 序号 | 文件名 | 尺寸与色彩模式 | 主标题 | 副标题 | 实机渲染依据（R124 CI 快照） |
 | ----- | ----- | ----- | ----- | ----- | ----- |
-| 1 | `01_plain_native_autocorrect_1320x2868.png` | `1320x2868` RGB sRGB | 原生风简洁键帽，偏键自动扶正 | 34.6 万+ 离线词库与 48.2 MB 双段模型本机运算 | `day_plain_composing.png` + `night_plain_composing.png` |
+| 1 | `01_plain_native_autocorrect_1320x2868.png` | `1320x2868` RGB sRGB | 顺手就准，偏键自动扶正 | 40.2 万+ 离线真词库（含 3 万+ 成语）与 48.2 MB 模型 | `day_plain_composing.png` + `night_plain_composing.png` |
 | 2 | `02_candidate_grid_extract_1320x2868.png` | `1320x2868` RGB sRGB | 下拉按音节筛选，长按以词定字 | 等宽单字网格优先呈现精准读音，选字不费眼 | `day_grid.png` + `night_grid.png` |
 | 3 | `03_t9_onehand_deck_1320x2868.png` | `1320x2868` RGB sRGB | 单手九宫格与 8 格硬件主控台 | 左侧实时拼音微调，竖屏单手模式随手切 | `day_t9_composing.png` + `day_settings.png` |
 | 4 | `04_dual_materials_craft_1320x2868.png` | `1320x2868` RGB sRGB | 日光暖瓷与夜灯炭紫双材质 | 零重影雕塑键帽，自然适配日夜双态外观 | `day_letters_composing.png` + `night_letters_composing.png` |
-| 5 | `05_offline_privacy_zero_access_1320x2868.png` | `1320x2868` RGB sRGB | 不开完全访问，照常完整打字 | 63 MB 纯本机离线，零联网零读剪贴板 | `day_app_privacy.png` + `day_settings_noaccess.png` |
+| 5 | `05_offline_privacy_zero_access_1320x2868.png` | `1320x2868` RGB sRGB | 不开完全访问，照常完整打字 | 64 MB 纯本机离线，零联网零读剪贴板 | `day_app_privacy.png` + `day_settings_noaccess.png` |
 | 6 | `06_industrial_companion_1320x2868.png` | `1320x2868` RGB sRGB | 工业精工伴侣，开箱三步验通 | 双皮肤实时试触、手势图谱与可选双拼练习 | `day_app_home0.png` + `night_app_home0.png` |

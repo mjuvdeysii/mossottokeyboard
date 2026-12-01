@@ -117,9 +117,9 @@ final class KeyView: UIView {
         super.init(frame: .zero)
         isUserInteractionEnabled = false
         layer.masksToBounds = false
-        layer.shadowRadius = Metrics.shadowBlur
-        layer.shadowOffset = CGSize(width: 0, height: Metrics.lip)
-        layer.shadowOpacity = 1
+        layer.shadowRadius = Theme.plain ? 0 : Metrics.shadowBlur
+        layer.shadowOffset = Theme.plain ? .zero : CGSize(width: 0, height: Metrics.lip)
+        layer.shadowOpacity = Theme.plain ? 0 : 1
         surfaceLayer.masksToBounds = true
         surfaceLayer.cornerRadius = Metrics.cornerRadius
         surfaceLayer.cornerCurve = .continuous
@@ -247,7 +247,7 @@ final class KeyView: UIView {
     private func applyPressState() {
         CATransaction.begin(); CATransaction.setDisableActions(true)
         surfaceLayer.colors = pressed ? pressedColors : restColors
-        layer.shadowOpacity = pressed ? 0 : 1
+        layer.shadowOpacity = (pressed || Theme.plain) ? 0 : 1
         CATransaction.commit()
         if currentStyle == .function {
             let fg = pressed ? pressedFg : restFg
@@ -261,6 +261,7 @@ final class KeyView: UIView {
         lastResolvedStyle = t.userInterfaceStyle
         let softDay = softenedForDarkGlass && t.userInterfaceStyle != .dark
         let softNight = softenedForLightGlass && t.userInterfaceStyle == .dark
+        let isPlain = Theme.plain
         let topColor: UIColor, bottomColor: UIColor, downColor: UIColor, under: UIColor, fg: UIColor, downFg: UIColor
         currentStyle = spec.action == .shift && spec.style == .normal ? .normal : spec.style
         switch currentStyle {
@@ -277,17 +278,23 @@ final class KeyView: UIView {
             }
             fg = Theme.keyText; downFg = Theme.keyText
         case .function:
-            if softDay {
+            if isPlain && spec.action == .ret {
+                topColor = Theme.plainReturnInactive; bottomColor = Theme.plainReturnInactive
+                downColor = Theme.functionPressed; under = .clear
+                fg = Theme.plainReturnInactiveText; downFg = Theme.keyText
+            } else if softDay {
                 topColor = Theme.forcedDayFunctionTop; bottomColor = Theme.forcedDayFunctionKey
                 downColor = Theme.forcedDayFunctionPressed; under = Theme.forcedDayFunctionLip
+                fg = Theme.functionText; downFg = Theme.keyText
             } else if softNight {
                 topColor = Theme.forcedNightFunctionTop; bottomColor = Theme.forcedNightFunctionKey
                 downColor = Theme.forcedNightFunctionPressed; under = Theme.forcedNightFunctionLip
+                fg = Theme.functionText; downFg = Theme.keyText
             } else {
                 topColor = Theme.functionTop; bottomColor = Theme.functionKey
                 downColor = Theme.functionPressed; under = Theme.functionLip
+                fg = Theme.functionText; downFg = Theme.keyText
             }
-            fg = Theme.functionText; downFg = Theme.keyText
         case .accent:
             topColor = Theme.accentTop; bottomColor = Theme.accentKey
             downColor = Theme.accentPressed; under = Theme.accentLip
@@ -296,8 +303,8 @@ final class KeyView: UIView {
         let topResolved = topColor.resolvedColor(with: t)
         let bottomResolved = bottomColor.resolvedColor(with: t)
         let downResolved = downColor.resolvedColor(with: t)
-        let downWellResolved = Theme.mix(downResolved, .black, t.userInterfaceStyle == .dark ? 0.14 : 0.05)
-        let topCG = topResolved.cgColor
+        let downWellResolved = isPlain ? downResolved : Theme.mix(downResolved, .black, t.userInterfaceStyle == .dark ? 0.14 : 0.05)
+        let topCG = isPlain ? bottomResolved.cgColor : topResolved.cgColor
         let bottomCG = bottomResolved.cgColor
         let downCG = downResolved.cgColor
         restColors = [topCG, bottomCG]
@@ -305,24 +312,26 @@ final class KeyView: UIView {
         restFg = fg.resolvedColor(with: t)
         pressedFg = downFg.resolvedColor(with: t)
         CATransaction.begin(); CATransaction.setDisableActions(true)
-        layer.shadowColor = under.resolvedColor(with: t).cgColor
-        let smartSpaceRim = spec.action == .space && spec.isSmartSpace
+        layer.shadowRadius = isPlain ? 0 : Metrics.shadowBlur
+        layer.shadowOffset = isPlain ? .zero : CGSize(width: 0, height: Metrics.lip)
+        layer.shadowColor = isPlain ? nil : under.resolvedColor(with: t).cgColor
+        let smartSpaceRim = spec.action == .space && spec.isSmartSpace && !isPlain
         surfaceLayer.borderWidth = smartSpaceRim ? 1.0 : 0
         surfaceLayer.borderColor = smartSpaceRim
             ? Theme.correctedMark.withAlphaComponent(0.55).resolvedColor(with: t).cgColor
             : nil
         if let dot = statusDot {
             dot.backgroundColor = Theme.correctedMark.resolvedColor(with: t).cgColor
-            dot.isHidden = blanked || Theme.plain || !spec.isSmartSpace
+            dot.isHidden = blanked || isPlain || !spec.isSmartSpace
         }
         if let notch = spaceNotch {
             notch.backgroundColor = Theme.spaceNotch.resolvedColor(with: t).cgColor
-            notch.isHidden = blanked || Theme.plain || spec.action != .space || spec.isSmartSpace || bounds.width <= 96
+            notch.isHidden = blanked || isPlain || spec.action != .space || spec.isSmartSpace || bounds.width <= 96
         }
         CATransaction.commit()
         if currentStyle != .function {
             if spec.action == .space && spec.isSmartSpace {
-                label.textColor = Theme.correctedMark.resolvedColor(with: t)
+                label.textColor = (isPlain ? Theme.keyText : Theme.correctedMark).resolvedColor(with: t)
             } else {
                 let spaceAlpha: CGFloat = UIAccessibility.isDarkerSystemColorsEnabled ? 0.96 : 0.90
                 label.textColor = spec.action == .space ? Theme.secondaryText.withAlphaComponent(spaceAlpha).resolvedColor(with: t) : restFg
@@ -364,7 +373,12 @@ final class KeyView: UIView {
     var borderWidthForTests: CGFloat { surfaceLayer.borderWidth }
     var shadowOpacityForTests: Float { layer.shadowOpacity }
     var shadowRadiusForTests: CGFloat { layer.shadowRadius }
+    var cornerRadiusForTests: CGFloat { surfaceLayer.cornerRadius }
     var hasSculptedGradientForTests: Bool { (surfaceLayer.colors?.count ?? 0) == 2 }
+    var isFlatSolidSurfaceForTests: Bool {
+        guard let cols = surfaceLayer.colors as? [CGColor], cols.count == 2 else { return false }
+        return cols[0] == cols[1]
+    }
     var labelFontSizeForTests: CGFloat { label.font.pointSize }
     var labelFontNameForTests: String { label.font.fontName }
     var labelMinYForTests: CGFloat { label.frame.minY }
@@ -661,14 +675,14 @@ final class KeyPreview: UIView {
         let bubbleResolved = Theme.bubble.resolvedColor(with: t)
         let fnResolved = Theme.functionKey.resolvedColor(with: t)
         let top = bubbleResolved.cgColor
-        let bottom = Theme.mix(bubbleResolved, fnResolved, 0.22).cgColor
+        let bottom = Theme.plain ? top : Theme.mix(bubbleResolved, fnResolved, 0.22).cgColor
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         surfaceLayer.colors = [top, bottom]
         surfaceLayer.borderWidth = isFlicked ? 1.0 : 0
         surfaceLayer.borderColor = isFlicked ? Theme.correctedMark.resolvedColor(with: t).cgColor : nil
         CATransaction.commit()
-        layer.shadowOpacity = t.userInterfaceStyle == .dark ? 0.36 : 0.16
+        layer.shadowOpacity = t.userInterfaceStyle == .dark ? (Theme.plain ? 0.26 : 0.36) : (Theme.plain ? 0.11 : 0.16)
         layer.shadowColor = (Theme.plain ? UIColor.black : Theme.deepViolet).cgColor
         label.font = Theme.font(28, .medium)
         label.textColor = isFlicked ? Theme.correctedMark : Theme.keyText
@@ -828,9 +842,11 @@ final class AltPopup: UIView {
         let fnResolved = Theme.functionKey.resolvedColor(with: t)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        surfaceLayer.colors = [bubbleResolved.cgColor, Theme.mix(bubbleResolved, fnResolved, 0.22).cgColor]
+        surfaceLayer.colors = Theme.plain
+            ? [bubbleResolved.cgColor, bubbleResolved.cgColor]
+            : [bubbleResolved.cgColor, Theme.mix(bubbleResolved, fnResolved, 0.22).cgColor]
         CATransaction.commit()
-        layer.shadowOpacity = t.userInterfaceStyle == .dark ? 0.36 : 0.16
+        layer.shadowOpacity = t.userInterfaceStyle == .dark ? (Theme.plain ? 0.26 : 0.36) : (Theme.plain ? 0.11 : 0.16)
         layer.shadowColor = (Theme.plain ? UIColor.black : Theme.deepViolet).cgColor
         let reduceMotion = UIAccessibility.isReduceMotionEnabled
         let indicatorColor = (Theme.plain ? Theme.selectionText : Theme.correctedMark).resolvedColor(with: t).cgColor

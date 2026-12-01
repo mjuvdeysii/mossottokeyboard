@@ -1409,7 +1409,7 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
             if poolVisuals[n] != visKey {
                 poolVisuals[n] = visKey
                 switch bgKind {
-                case 1: l.backgroundColor = Theme.functionKey
+                case 1: l.backgroundColor = Theme.plain ? Theme.keyPressed : Theme.functionKey
                 case 3: l.backgroundColor = Theme.correctedTint
                 case 2: l.backgroundColor = Theme.firstCandidateTint
                 default: l.backgroundColor = .clear
@@ -1860,7 +1860,7 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
         compositionLabel.textColor = Theme.secondaryText.resolvedColor(with: t)
         compositionHairline.backgroundColor = Theme.separator.resolvedColor(with: t).cgColor
         undoSegmentButton.backgroundColor = Theme.preeditPillBg.resolvedColor(with: t)
-        undoSegmentButton.setTitleColor(Theme.correctedMark.resolvedColor(with: t), for: .normal)
+        undoSegmentButton.setTitleColor((Theme.plain ? Theme.keyText : Theme.correctedMark).resolvedColor(with: t), for: .normal)
         prefixHairline.backgroundColor = Theme.separator.resolvedColor(with: t).cgColor
         for b in prefixButtons {
             let active = selectedPrefixTapCount == b.tag
@@ -1870,7 +1870,7 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
             b.accessibilityTraits = active ? [.button, .selected] : .button
         }
         extractHairline.backgroundColor = Theme.separator.resolvedColor(with: t).cgColor
-        extractTitleLabel.textColor = Theme.correctedMark.resolvedColor(with: t)
+        extractTitleLabel.textColor = (Theme.plain ? Theme.keyText : Theme.correctedMark).resolvedColor(with: t)
         extractCloseButton.tintColor = Theme.secondaryText.resolvedColor(with: t)
         for b in extractButtons {
             b.backgroundColor = Theme.key.resolvedColor(with: t)
@@ -2103,8 +2103,10 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
             b.tintColor = Theme.functionText
             b.backgroundColor = .clear
             b.layer.cornerRadius = Metrics.cornerRadius
+            b.layer.shadowRadius = Theme.plain ? 0 : Metrics.shadowBlur
+            b.layer.shadowOpacity = Theme.plain ? 0 : 1
             b.layer.shadowOffset = CGSize(width: 0, height: Metrics.lip)
-            b.layer.shadowColor = Theme.functionLip.resolvedColor(with: traitCollection).cgColor
+            b.layer.shadowColor = Theme.plain ? nil : Theme.functionLip.resolvedColor(with: traitCollection).cgColor
         }
         applyDockGradients()
         updateFilterRailStyle()
@@ -2148,7 +2150,7 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
         }
         override var isHighlighted: Bool {
             didSet {
-                contentView.backgroundColor = isHighlighted ? Theme.functionKey : baseBackground
+                contentView.backgroundColor = isHighlighted ? (Theme.plain ? Theme.keyPressed : Theme.functionKey) : baseBackground
                 if !UIAccessibility.isReduceMotionEnabled {
                     contentView.transform = isHighlighted ? CGAffineTransform(scaleX: 0.96, y: 0.96) : .identity
                 }
@@ -2724,28 +2726,31 @@ private final class HardwareTileButton: UIControl {
         let t = traitCollection
         let dark = t.userInterfaceStyle == .dark
         let pressed = isHighlighted && !locked
-        let topColor = Theme.keyTop.resolvedColor(with: t)
+        let isPlain = Theme.plain
+        let topColor = (isPlain ? Theme.key : Theme.keyTop).resolvedColor(with: t)
         let botColor = Theme.key.resolvedColor(with: t)
         let down = Theme.keyPressed.resolvedColor(with: t)
-        let downWell = Theme.mix(down, dark ? .black : Theme.deepViolet, dark ? 0.14 : 0.06)
+        let downWell = isPlain ? down : Theme.mix(down, dark ? .black : Theme.deepViolet, dark ? 0.14 : 0.06)
         let surfaceColors = pressed ? [downWell.cgColor, down.cgColor] : [topColor.cgColor, botColor.cgColor]
         let ledColor: UIColor = locked
             ? Theme.statusLedMuted.withAlphaComponent(0.35)
             : (isModeSelector ? Theme.selection.withAlphaComponent(activeTint ? 0.95 : 0.55) : (activeTint ? Theme.statusLedActive : Theme.statusLedMuted))
-        let showHalo = activeTint && !locked
+        let showHalo = !isPlain && activeTint && !locked
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         surfaceLayer.colors = surfaceColors
         surfaceLayer.cornerRadius = Metrics.cornerRadius
         layer.backgroundColor = nil
         layer.borderWidth = 0
-        layer.shadowColor = Theme.keyLip.resolvedColor(with: t).cgColor
-        layer.shadowOpacity = pressed ? 0 : 1
+        layer.shadowRadius = isPlain ? 0 : Metrics.shadowBlur
+        layer.shadowOffset = isPlain ? .zero : CGSize(width: 0, height: Metrics.lip)
+        layer.shadowColor = isPlain ? nil : Theme.keyLip.resolvedColor(with: t).cgColor
+        layer.shadowOpacity = (pressed || isPlain) ? 0 : 1
         ledDot.backgroundColor = ledColor.resolvedColor(with: t).cgColor
         ledHalo.isHidden = !showHalo
         ledHalo.backgroundColor = Theme.statusLedActive.resolvedColor(with: t).withAlphaComponent(dark ? 0.34 : 0.24).cgColor
         CATransaction.commit()
-        let activeFg = Theme.plain ? Theme.correctedMark : Theme.selection
+        let activeFg = isPlain ? Theme.keyText : Theme.selection
         let tint: UIColor = locked ? Theme.secondaryText.withAlphaComponent(0.6) : (isModeSelector ? (activeTint ? activeFg : Theme.keyText.withAlphaComponent(0.76)) : (activeTint ? activeFg : Theme.secondaryText))
         iconView.tintColor = tint.resolvedColor(with: t)
         eyebrowLabel.textColor = Theme.secondaryText
@@ -3158,9 +3163,10 @@ final class SettingsPanelView: UIView {
         backDeckButton.backgroundColor = Theme.functionKey
         backDeckButton.setTitleColor(Theme.keyText, for: .normal)
         backDeckButton.tintColor = Theme.keyText
-        doneButton.backgroundColor = Theme.correctedTint
-        doneButton.tintColor = Theme.correctedMark
-        doneButton.setTitleColor(Theme.correctedMark, for: .normal)
+        doneButton.backgroundColor = Theme.plain ? Theme.key : Theme.correctedTint
+        let doneFg = Theme.plain ? Theme.keyText : Theme.correctedMark
+        doneButton.tintColor = doneFg
+        doneButton.setTitleColor(doneFg, for: .normal)
         moreButton.backgroundColor = Theme.functionKey
         moreButton.setTitleColor(Theme.functionText, for: .normal)
         accessBanner.textColor = Theme.correctedMark
@@ -3785,6 +3791,9 @@ final class SettingsPanelView: UIView {
     var allTilesSculptedBorderlessForTests: Bool {
         hardwareTiles.allSatisfy { $0.hasSculptedSurfaceForTests && $0.borderWidthForTests == 0 && $0.shadowRadiusForTests >= 1.2 }
     }
+    var hardwareTileShadowsZeroForTests: Bool {
+        hardwareTiles.allSatisfy { $0.layer.shadowOpacity == 0 && $0.shadowRadiusForTests == 0 && $0.borderWidthForTests == 0 }
+    }
     var activeLedHaloCountForTests: Int { hardwareTiles.filter(\.activeLedHaloVisibleForTests).count }
     var chromePillsBorderlessForTests: Bool {
         backDeckButton.layer.borderWidth == 0 && guidePill.layer.borderWidth == 0 && telemetryChips.allSatisfy { $0.borderWidthForTests == 0 }
@@ -4105,10 +4114,10 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
     private func styleButton(_ b: UIButton, active: Bool) {
         b.titleLabel?.font = Theme.font(active ? 16.5 : 16, active ? .bold : .semibold)
         if active {
-            b.backgroundColor = Theme.key
+            b.backgroundColor = Theme.plain ? Theme.keyPressed : Theme.key
             b.layer.cornerRadius = 7
             b.layer.cornerCurve = .continuous
-            let fg = Theme.plain ? Theme.correctedMark : Theme.keyText
+            let fg = Theme.keyText
             b.tintColor = fg
             b.setTitleColor(fg, for: .normal)
             b.accessibilityTraits = [.button, .selected]

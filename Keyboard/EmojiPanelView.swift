@@ -1624,8 +1624,8 @@ final class SymbolPanelView: UIView, UICollectionViewDataSource, UICollectionVie
         deleteButton.tintColor = Theme.keyText
         spaceButton.backgroundColor = Theme.key
         spaceButton.setTitleColor(Theme.keyText, for: .normal)
-        closeButton.backgroundColor = Theme.correctedTint
-        closeButton.setTitleColor(Theme.correctedMark, for: .normal)
+        closeButton.backgroundColor = Theme.plain ? Theme.functionKey : Theme.correctedTint
+        closeButton.setTitleColor(Theme.plain ? Theme.functionText : Theme.correctedMark, for: .normal)
         returnButton.backgroundColor = Theme.accentKey
         returnButton.setTitleColor(Theme.accentText, for: .normal)
         collection.reloadData()

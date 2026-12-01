@@ -26,6 +26,8 @@ def _read_third_party_license(filename):
 
 VERBATIM_THIRD_PARTY_TEXTS = [
     _read_third_party_license("rime-wanxiang-data-LICENSE.txt"),
+    _read_third_party_license("chinese-xinhua-LICENSE.txt"),
+    _read_third_party_license("mozillazg-pinyin-LICENSE.txt"),
     _read_third_party_license("symspell-LICENSE.txt"),
     _read_third_party_license("emojibase-LICENSE.txt"),
     _read_third_party_license("unicode-cldr-LICENSE.txt"),
@@ -167,9 +169,11 @@ DOCS = [
             (
                 "一、第三方开放数据与构建组件致谢",
                 [
-                    "Mosto键盘坚持完全本机计算、不依赖云端词库。本应用的核心解码器、触点纠错模型与交互视觉为开发者原创作品；离线词库、语言统计与表情元数据基于以下开放数据项目合规整理与署名致谢（不含任何 GPL/LGPL/AGPL 等传染性开源数据）：",
+                    "Mosto键盘坚持完全本机计算、不依赖云端词库。本应用的核心解码器、触点纠错模型与交互视觉为开发者原创作品；离线词库、语言统计与表情元数据基于以下宽松许可的开放数据项目合规整理与署名致谢（不含任何传染性开源许可数据）：",
                     [
-                        "万象开放词库与语法模型（rime-wanxiang-data，作者 amzxyz，源码：https://github.com/amzxyz/rime-wanxiang-data）：提供基础中文单字词库、现代英文补充词表与整句/联想语言统计语料，经本机离线筛选、重标度与 8-bit 量化蒸馏后使用（CC-BY-4.0：https://creativecommons.org/licenses/by/4.0/）。依据 CC-BY-4.0 第 3(a) 条注明：数据已作裁剪与格式改编，按“现状”提供，不作任何担保。",
+                        "万象开放词库与语法模型（rime-wanxiang-data，作者 amzxyz，源码：https://github.com/amzxyz/rime-wanxiang-data）：提供基础中文单字词库、现代社会/行业词表与整句/联想语言统计语料，经本机离线筛选、去碎话净化与 8-bit 量化蒸馏后使用（CC-BY-4.0：https://creativecommons.org/licenses/by/4.0/）。依据 CC-BY-4.0 第 3(a) 条注明：数据已作裁剪与格式改编，按“现状”提供，不作任何担保。",
+                        "中华新华字典数据库（chinese-xinhua，作者 PWXCOO，源码：https://github.com/pwxcoo/chinese-xinhua）：提供新华字典级单字全集、标准汉语词语与三万余条中华成语基础校核词目（MIT）。",
+                        "汉字与词语拼音数据（pinyin-data / phrase-pinyin-data，作者 mozillazg，源码：https://github.com/mozillazg/pinyin-data、https://github.com/mozillazg/phrase-pinyin-data）：提供标准单字与多音词组普通话拼音校核数据（MIT）。",
                         "SymSpell 英文词频表（frequency_dictionary_en_82_765，作者 Wolf Garbe，源码：https://github.com/wolfgarbe/SymSpell）：提供英文基础词频统计（MIT），其上游结合 Google Books Ngram（CC-BY-3.0：https://creativecommons.org/licenses/by/3.0/）与 SCOWL 词表（宽松许可），用于英文纠错与中英混输候选排序。",
                         "Emojibase（作者 Miles Johnson，源码：https://github.com/milesj/emojibase）：提供标准 Unicode Emoji 列表、分组与版本元数据（MIT）。",
                         "Unicode CLDR（源码：https://github.com/unicode-org/cldr）：提供标准中文表情名称与检索词，用于本机表情联想（Unicode-3.0：https://www.unicode.org/license.txt）。",
@@ -555,7 +559,7 @@ def render_index_html():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mosto键盘 · 纯离线全拼九宫格精准中文输入法</title>
-<meta name="description" content="Mosto键盘是磨石工坊 · Mosto Works 出品的纯离线 iOS 中英文输入法，以全拼与单手九宫格为主、内置可选双拼方案，63 MB 本机离线引擎，零联网、零读剪贴板。">
+<meta name="description" content="Mosto键盘是磨石工坊 · Mosto Works 出品的纯离线 iOS 中英文输入法，以全拼与单手九宫格为主、内置可选双拼方案，64 MB 本机离线引擎，零联网、零读剪贴板。">
 <link rel="canonical" href="https://mostoworks.com/keyboard/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="磨石工坊 · Mosto Works">
@@ -665,14 +669,14 @@ details p{{margin:8px 0 0;color:var(--sub);font-size:14.5px}}
         <span class="pill">全拼 · 九宫格 · 可选双拼方案 · 免完全访问</span>
       </div>
       <h1>把每天触碰最多次的屏幕，打磨到硬件级准度</h1>
-      <p>Mosto键盘由磨石工坊 · Mosto Works 打造，是一款 100% 本机离线的 iOS 输入法。开箱即用标准 26 键全拼与单手九宫格，内置 34.6 万+ 精选词库与 48.2 MB 双段语言模型，支持触点纠错、候选下拉按音节筛选与长按以词定字，零联网、零读取剪贴板。</p>
+      <p>Mosto键盘由磨石工坊 · Mosto Works 打造，是一款 100% 本机离线的 iOS 输入法。开箱即用标准 26 键全拼与单手九宫格，内置 40.2 万+ 地基词库（覆盖 1.9 万新华字典级汉字、3 万+ 完整成语与真实职场生活词汇）与 48.2 MB 双段语言模型，支持触点纠错、候选下拉按音节筛选与长按以词定字，零联网、零读取剪贴板。</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="#support">三步启用指引与支持</a>
         <a class="btn btn-secondary" href="#features">查看核心能力</a>
         <a class="btn btn-secondary" href="privacy.html">隐私承诺</a>
       </div>
       <div class="spec-strip" aria-label="离线引擎规格">
-        <div class="spec-cell"><div class="spec-val">34.6 万+</div><div class="spec-lbl">本机离线词库</div></div>
+        <div class="spec-cell"><div class="spec-val">40.2 万+</div><div class="spec-lbl">本机离线词库</div></div>
         <div class="spec-cell"><div class="spec-val">48.2 MB</div><div class="spec-lbl">端侧双段模型</div></div>
         <div class="spec-cell"><div class="spec-val">0 KB</div><div class="spec-lbl">云端联网上传</div></div>
       </div>
@@ -737,7 +741,7 @@ details p{{margin:8px 0 0;color:var(--sub);font-size:14.5px}}
     <article class="card">
       <div class="icon-box">纠</div>
       <h3>触点几何自动纠错</h3>
-      <p>结合真实落点偏移与 63 MB 离线语言资源（34.6 万+ 精选词库与 48.2 MB 双段量化模型），扶正邻键误触、多按、漏按与换位，空格后一键撤回。</p>
+      <p>结合真实落点偏移与 64 MB 离线语言资源（40.2 万+ 真词与 3 万+ 成语词库 + 48.2 MB 双段量化模型），扶正邻键误触、多按、漏按与换位，空格后一键撤回。</p>
     </article>
     <article class="card">
       <div class="icon-box">隐</div>
@@ -745,9 +749,9 @@ details p{{margin:8px 0 0;color:var(--sub);font-size:14.5px}}
       <p>键盘扩展全程零联网、零读取剪贴板、零统计 SDK。「允许完全访问」仅用于启用按键震动与系统按键音，关闭状态照常完整使用。</p>
     </article>
     <article class="card">
-      <div class="icon-box">手</div>
-      <h3>顺手手势与可选双拼方案</h3>
-      <p>标点上滑副符号、首行上滑数字、空格游标微调、退格左划清空/删词、内置四则心算与相对日期联想；设置内提供可选双拼方案与键位练习。</p>
+      <div class="icon-box">简</div>
+      <h3>原生超扁平简洁皮肤与双材质</h3>
+      <p>提供贴近 iOS 原生的超扁平简洁皮肤（去立体纯白/深灰键帽，克制单一强调色）与磨石工坊标志性 Mosto 双材质（日光暖瓷 / 夜灯炭紫），随系统深浅色自动切换。</p>
     </article>
   </section>
 

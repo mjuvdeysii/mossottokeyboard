@@ -190,6 +190,7 @@ enum KeyboardTests {
         r116IdiomCoverageAndAntiNoiseGate(window)
         r121CandidateLookupAndCompositionRefactor(window)
         r123PrefixLabelsAndIndustrialCompanionGate(window)
+        r124FoundationLexiconAndFlatPlainGate(window)
         fuzz(window)
         KeyboardSettings.shared.scheme = saved.0; KeyboardSettings.shared.pinyinGrid = saved.1; KeyboardSettings.shared.english = saved.2
         report.insert(failures == 0 ? "ALL PASS (\(report.count) checks)" : "FAILURES \(failures)", at: 0)
@@ -3965,17 +3966,33 @@ enum KeyboardTests {
                 kv.layoutIfNeeded()
                 for action in [KeyAction.char("a"), .shift, .delete, .ret, .space] {
                     guard let cap = kv.keyViewForTests(action) else { craftOk = false; continue }
-                    if !cap.hasSculptedGradientForTests
-                        || cap.hasTopHighlightForTests
-                        || cap.borderWidthForTests != 0
-                        || cap.shadowRadiusForTests < 1.2
-                        || cap.shadowOpacityForTests != 1 {
-                        craftOk = false
+                    if plain {
+                        // R124: 简洁模式 uses true iOS-native ultra-flat caps (zero 3D lip shadow, solid flat fill, 10pt corners).
+                        if !cap.isFlatSolidSurfaceForTests
+                            || cap.hasTopHighlightForTests
+                            || cap.borderWidthForTests != 0
+                            || cap.shadowRadiusForTests != 0
+                            || cap.shadowOpacityForTests != 0
+                            || abs(cap.cornerRadiusForTests - 10.0) > 0.1 {
+                            craftOk = false
+                        }
+                        cap.pressed = true
+                        if cap.shadowOpacityForTests != 0 { craftOk = false }
+                        cap.pressed = false
+                        if cap.shadowOpacityForTests != 0 { craftOk = false }
+                    } else {
+                        if !cap.hasSculptedGradientForTests
+                            || cap.hasTopHighlightForTests
+                            || cap.borderWidthForTests != 0
+                            || cap.shadowRadiusForTests < 1.2
+                            || cap.shadowOpacityForTests != 1 {
+                            craftOk = false
+                        }
+                        cap.pressed = true
+                        if cap.shadowOpacityForTests != 0 { craftOk = false }
+                        cap.pressed = false
+                        if cap.shadowOpacityForTests != 1 { craftOk = false }
                     }
-                    cap.pressed = true
-                    if cap.shadowOpacityForTests != 0 { craftOk = false }
-                    cap.pressed = false
-                    if cap.shadowOpacityForTests != 1 { craftOk = false }
                 }
             }
         }
@@ -5680,6 +5697,113 @@ enum KeyboardTests {
         log(t9Clean && keepsShortest && plainMarkAA && abcPanguClean && punctPanguClean,
             "r123.Post-audit P0/P1 fixes hold (T9 prefix, shortest chip, plain dark mark AA, ABC+pangu)",
             "t9=\(t9Labels) shortest=\(keepsShortest) markCR=(\(String(format: "%.1f", darkMarkOnKeyCR)),\(String(format: "%.1f", darkMarkOnPanelCR)),\(String(format: "%.1f", dayMarkOnPanelCR)),\(String(format: "%.1f", darkAccentTopCR))) abcPangu=\(abcPanguClean) punctPangu=\(punctPanguClean)")
+    }
+
+    // MARK: - R124: Xinhua Single-Char + 30k Idiom + Adult/Workplace Real-Word Foundation & Ultra-Flat Plain Skin
+
+    static func r124FoundationLexiconAndFlatPlainGate(_ window: UIWindow) {
+        _ = window
+        let bundle = KeyboardViewController.resourceBundle
+        guard let lexPath = bundle.path(forResource: "lexicon", ofType: "bin"),
+              let lex = try? Lexicon(path: lexPath) else {
+            log(false, "r124.Foundation lexicon & ultra-flat plain gate", "lexicon load failed")
+            return
+        }
+        let dec = Decoder(lexicon: lex)
+        if let gPath = bundle.path(forResource: "grammar", ofType: "gram") {
+            dec.grammar = try? Grammar(path: gPath)
+        }
+        dec.scheme = .quanpin
+
+        // 1. Full Xinhua Zidian single-character foundation (>= 18,000 unique single chars + rare Xinhua probes)
+        var uniqueSingles = Set<String>()
+        for s in 0..<lex.syllables.count {
+            for idx in lex.singles(UInt16(s)) {
+                uniqueSingles.insert(lex.text(lex.entry(idx)))
+            }
+        }
+        let rareXinhuaProbes = ["龘", "靐", "饕", "餮", "耄", "耋", "龃", "龉", "旖", "旎", "璀", "璨", "氤", "氲", "羁", "绊", "魑", "魅", "魍", "魉"]
+        let rareMisses = rareXinhuaProbes.filter { !uniqueSingles.contains($0) }
+        let singlesOk = uniqueSingles.count >= 18_000 && rareMisses.isEmpty
+        log(singlesOk,
+            "r124.Lexicon includes full Xinhua Zidian single-character foundation (>=18k chars)",
+            "uniqueSingles=\(uniqueSingles.count) rareMisses=\(rareMisses)")
+
+        // 2. Compulsory-education idioms & adult/workplace/life genuine 2/3/4/5-char words hit Top-1
+        func taps(_ s: String) -> [Tap] { s.map { Tap(key: $0, alternatives: [($0, 0)]) } }
+        let idiomCases: [(String, String)] = [
+            ("yegonghaolong", "叶公好龙"), ("kuafuzhuri", "夸父逐日"), ("xuanliangcigu", "悬梁刺股"),
+            ("zaobitouguang", "凿壁偷光"), ("nangyingyingxue", "囊萤映雪"), ("chengmenlixue", "程门立雪"),
+            ("wenjiqiwu", "闻鸡起舞"), ("wangmeizhike", "望梅止渴"), ("huabingchongji", "画饼充饥"),
+            ("duiniutanqin", "对牛弹琴"), ("yubangxiangzheng", "鹬蚌相争"), ("handanxuebu", "邯郸学步"),
+            ("zhengrenmailv", "郑人买履"), ("quweicunzhen", "去伪存真"), ("yinyefeishi", "因噎废食"),
+            ("chaqiangrenyi", "差强人意"), ("bowenqiangzhi", "博闻强识"), ("taoguangyanghui", "韬光养晦"),
+        ]
+        let adultCases: [(String, String)] = [
+            ("jixiaokaohe", "绩效考核"), ("laodongzhongcai", "劳动仲裁"), ("wuxianyijin", "五险一金"),
+            ("tijianbaogao", "体检报告"), ("zichanfuzhaibiao", "资产负债表"), ("gerensuodeshui", "个人所得税"),
+            ("xinnengyuanqiche", "新能源汽车"), ("dayuyanmoxing", "大语言模型"), ("youmenluoganjun", "幽门螺杆菌"),
+            ("jiazhuangxianjiejie", "甲状腺结节"), ("budongchanquanzheng", "不动产权证"), ("yezhuweiyuanhui", "业主委员会"),
+            ("saodijiqiren", "扫地机器人"), ("kongqizhaguo", "空气炸锅"), ("xingzhengfuyi", "行政复议"),
+            ("biyelunwen", "毕业论文"), ("kaitibaogao", "开题报告"), ("dengjipai", "登机牌"),
+        ]
+        var idiomMisses: [String] = []
+        for (py, want) in idiomCases {
+            let got = dec.decode(taps(py)).candidates.first?.text ?? ""
+            if got != want { idiomMisses.append("\(py)->\(got)") }
+        }
+        var adultMisses: [String] = []
+        for (py, want) in adultCases {
+            let got = dec.decode(taps(py)).candidates.first?.text ?? ""
+            if got != want { adultMisses.append("\(py)->\(got)") }
+        }
+        // 3. Anti-fragment ("碎话") purity lock
+        let sylId = Dictionary(uniqueKeysWithValues: lex.syllables.enumerated().map { ($1, UInt16($0)) })
+        let bannedFrags: [(String, [String])] = [
+            ("会更换", ["hui", "geng", "huan"]),
+            ("会拉着", ["hui", "la", "zhe"]),
+            ("他闭上", ["ta", "bi", "shang"]),
+            ("一辈子打", ["yi", "bei", "zi", "da"]),
+            ("一直在叫", ["yi", "zhi", "zai", "jiao"]),
+            ("一定要投", ["yi", "ding", "yao", "tou"]),
+            ("睡前可以", ["shui", "qian", "ke", "yi"]),
+            ("一把杀", ["yi", "ba", "sha"]),
+            ("三封信", ["san", "feng", "xin"]),
+        ]
+        let fragLeaks = bannedFrags.filter { text, pys in
+            let ids = pys.compactMap { sylId[$0] }
+            guard ids.count == pys.count else { return false }
+            return lex.score(of: ids, text: text) != nil
+        }.map(\.0)
+        log(idiomMisses.isEmpty && adultMisses.isEmpty && fragLeaks.isEmpty,
+            "r124.Compulsory idioms & adult/workplace real words rank Top-1 with zero fragment leaks",
+            "idiomMiss=\(idiomMisses) adultMiss=\(adultMisses) fragLeaks=\(fragLeaks)")
+
+        // 4. Ultra-flat iOS-native 简洁 skin: zero 3D shadow lip, flat solid fill, 10pt corners, restrained monochrome selection
+        let prevPlain = Theme.plain
+        Theme.plain = true
+        defer { Theme.plain = prevPlain }
+        let kv = KeyboardView(spatial: SpatialModel.standard(width: 393))
+        kv.frame = CGRect(x: 0, y: 0, width: 393, height: 216)
+        kv.overrideUserInterfaceStyle = .light
+        kv.configure(LayoutContext(page: .letters, chinese: true, showGlobe: false, returnLabel: nil,
+                                   returnIsAccent: false, shifted: false, capsLock: false, keyBorders: true))
+        kv.layoutIfNeeded()
+        let flatOk = [KeyAction.char("q"), .shift, .delete, .space, .ret].allSatisfy { act in
+            guard let cap = kv.keyViewForTests(act) else { return false }
+            return cap.isFlatSolidSurfaceForTests
+                && cap.shadowOpacityForTests == 0
+                && cap.shadowRadiusForTests == 0
+                && abs(cap.cornerRadiusForTests - 10.0) < 0.1
+                && cap.borderWidthForTests == 0
+        }
+        let sp = SettingsPanelView(frame: CGRect(x: 0, y: 0, width: 393, height: 216))
+        sp.themeChanged()
+        sp.layoutIfNeeded()
+        let flatTilesOk = sp.hardwareTileShadowsZeroForTests
+        log(flatOk && flatTilesOk,
+            "r124.Plain skin renders ultra-flat zero-shadow iOS-native caps and flat settings tiles",
+            "flatCaps=\(flatOk) flatTiles=\(flatTilesOk)")
     }
 }
 
