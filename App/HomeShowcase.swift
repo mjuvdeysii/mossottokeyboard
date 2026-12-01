@@ -337,16 +337,27 @@ struct MonolithKeycapView: View {
                         Text(initialMark)
                             .font(.system(size: 9.0, weight: .bold, design: .rounded))
                             .foregroundStyle(MossOttoStyle.violet)
-                    }
-                    ForEach(finals, id: \.self) { f in
-                        Text(f)
-                            .font(.system(size: 9.0, weight: .medium, design: .rounded))
-                            .foregroundStyle(MossOttoStyle.inkSecondary)
+                        if finals.count > 1 {
+                            Text(finals.joined(separator: " "))
+                                .font(.system(size: 8.5, weight: .medium, design: .rounded))
+                                .foregroundStyle(MossOttoStyle.inkSecondary)
+                        } else if let f = finals.first {
+                            Text(f)
+                                .font(.system(size: 9.0, weight: .medium, design: .rounded))
+                                .foregroundStyle(MossOttoStyle.inkSecondary)
+                        }
+                    } else {
+                        ForEach(finals, id: \.self) { f in
+                            Text(f)
+                                .font(.system(size: 9.0, weight: .medium, design: .rounded))
+                                .foregroundStyle(MossOttoStyle.inkSecondary)
+                        }
                     }
                     Spacer(minLength: 0)
                 }
                 .lineLimit(1)
-                .minimumScaleFactor(0.58)
+                .minimumScaleFactor(0.55)
+                .padding(.horizontal, 1.5)
                 .padding(.top, 3)
             } else {
                 VStack(spacing: 2) {

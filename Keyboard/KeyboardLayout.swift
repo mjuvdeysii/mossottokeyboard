@@ -513,10 +513,10 @@ enum Theme {
     /// The correction caption under the first candidate (typed → meant), small type on the tinted pill: both halves
     /// at least 4.5 : 1 against the pill in every style and light.
     static var captionTyped: UIColor { plain ? dyn(hex(0x48484A), hex(0xC7C7CC)) : dyn(hex(0x55488A), hex(0xC8BEEA)) }
-    static var captionMeant: UIColor { plain ? dyn(hex(0x0055B3), hex(0x58A6FF)) : correctedMark }
+    static var captionMeant: UIColor { plain ? dyn(hex(0x004999), hex(0x92CBFF)) : correctedMark }
     /// Behind the corrected first choice and the undo chip: a soft tint of the correction colour.
     private static let mosto_correctedMark: UIColor = dyn(hex(0x633EBF), hex(0xFFC45A))
-    private static let plain_correctedMark: UIColor = dyn(hex(0x0066CC), hex(0x006AE0))
+    private static let plain_correctedMark: UIColor = dyn(hex(0x004999), hex(0x92CBFF))
     static var correctedTint: UIColor { plain ? plain_correctedTint : mosto_correctedTint }
     private static let mosto_correctedTint: UIColor = dyn(hex(0x633EBF, 0.14), hex(0xFFC45A, 0.20))
     private static let plain_correctedTint: UIColor = dyn(hex(0x0066CC, 0.14), hex(0x006AE0, 0.22))

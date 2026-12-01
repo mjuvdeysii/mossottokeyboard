@@ -82,12 +82,14 @@ struct ContentView: View {
         .environment(\.appNavigation, nav)
         .tint(mostoTint)
 
+        #if DEBUG
         .task {
             if SnapshotRenderer.requested,
                let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {
                 SnapshotRenderer.run(in: scene)
             }
         }
+        #endif
     }
 }
 
@@ -111,7 +113,11 @@ private struct CompanionHomeScreen: View {
                     added: added,
                     verifyText: $verifyText,
                     typing: $typing,
-                    onVerified: { family.celebrateVerification() }
+                    onVerified: {
+                        KeyboardStatus.markVerified()
+                        added = true
+                        family.celebrateVerification()
+                    }
                 )
 
                 CompanionCapabilitiesSection()
@@ -246,7 +252,7 @@ struct CompanionKeyboardStudioHero: View {
         return r.uiImage?.size ?? .zero
     }
 
-    private let demoCandidates = ["今天天气", "在路上了", "下午好", "会议纪要"]
+    private let demoCandidates = ["今天", "天气", "下午好", "会议"]
     private let rowKeys = ["Q", "W", "E", "R", "T", "Y", "U"]
 
     var body: some View {
@@ -289,29 +295,32 @@ struct CompanionKeyboardStudioHero: View {
 
             // Miniature live keyboard deck previewing 简洁 (iOS native) & Mosto keycap materials
             VStack(spacing: 7) {
-                HStack(spacing: 6) {
+                HStack(spacing: 5) {
                     Text("jintian")
                         .font(.system(size: 11, weight: .semibold, design: preset.isPlain ? .default : .rounded))
-                        .foregroundStyle(preset.ink.opacity(0.72))
-                        .padding(.horizontal, 8)
+                        .foregroundStyle(preset.ink.opacity(0.75))
+                        .padding(.horizontal, 7)
                         .padding(.vertical, 3)
                         .background(Capsule().fill(preset.fnBg.opacity(0.75)))
+                        .fixedSize()
                     ForEach(Array(demoCandidates.enumerated()), id: \.offset) { idx, word in
                         Text(word)
-                            .font(.system(size: 13.5, weight: idx == 0 ? .semibold : .regular, design: preset.isPlain ? .default : .rounded))
+                            .font(.system(size: 13, weight: idx == 0 ? .semibold : .regular, design: preset.isPlain ? .default : .rounded))
                             .foregroundStyle(preset.ink)
-                            .padding(.horizontal, idx == 0 ? 8 : 5)
+                            .padding(.horizontal, idx == 0 ? 7 : 4)
                             .padding(.vertical, 3)
                             .background(
                                 RoundedRectangle(cornerRadius: 7, style: .continuous)
                                     .fill(idx == 0 ? preset.accentTop.opacity(preset.isNight ? 0.24 : 0.14) : Color.clear)
                             )
                             .lineLimit(1)
+                            .fixedSize(horizontal: idx < 3, vertical: false)
                     }
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.down")
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(preset.ink.opacity(0.55))
+                        .fixedSize()
                 }
                 .padding(.horizontal, 4)
 
@@ -612,7 +621,7 @@ struct CompanionEnableCard: View {
                     if SnapshotRenderer.requested {
                         Text(challenge.prompt)
                             .font(.subheadline)
-                            .foregroundStyle(MossOttoStyle.inkSecondary.opacity(0.68))
+                            .foregroundStyle(MossOttoStyle.inkSecondary.opacity(0.85))
                             .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
                     } else {
                         HStack(spacing: 8) {
@@ -892,9 +901,9 @@ struct GestureAtlasContent: View {
 
             Card(title: "高频核心手势") {
                 atlasRow(
-                    cap: "，↑。",
+                    cap: ",↑。",
                     title: "标点上滑副符号",
-                    chips: ["，↑。", "/↑、", "¥↑$", "（↑【"]
+                    chips: ["，↑。", "/↑、", "¥↑$", "（↑【】"]
                 )
                 Divider()
                 atlasRow(
@@ -1080,17 +1089,26 @@ struct GestureAtlasContent: View {
     }
 
     private func atlasRow(cap: String = "", symbol: String? = nil, title: String, chips: [String]) -> some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .top, spacing: 12) {
             MonolithKeycapView(label: cap, symbol: symbol, cornerRadius: 9)
                 .frame(width: 58, height: 40)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 6) {
                 Text(title)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(MossOttoStyle.inkPrimary)
-                Text(chips.joined(separator: "  ·  "))
-                    .font(.caption)
-                    .foregroundStyle(MossOttoStyle.inkSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                WrapLayout(spacing: 5, lineSpacing: 5) {
+                    ForEach(chips, id: \.self) { chip in
+                        Text(chip)
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(MossOttoStyle.inkSecondary)
+                            .padding(.horizontal, 7.5)
+                            .padding(.vertical, 3.5)
+                            .background(
+                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .fill(MossOttoStyle.surfaceMuted)
+                            )
+                    }
+                }
             }
             Spacer(minLength: 0)
         }
@@ -1220,7 +1238,7 @@ struct AboutCompanionContent: View {
                     trustTile(icon: "wifi.slash", tint: MossOttoStyle.moss, title: "全程不联网", subtitle: "零网络请求")
                     trustTile(icon: "doc.on.clipboard", tint: MossOttoStyle.moss, title: "不读剪贴板", subtitle: "也不读通讯录")
                     trustTile(icon: "hand.raised.fill", tint: MossOttoStyle.violet, title: "无需完全访问", subtitle: "不授权照常打字")
-                    trustTile(icon: "iphone", tint: MossOttoStyle.lampAmber, title: "只留在手机里", subtitle: "随删随清")
+                    trustTile(icon: "iphone", tint: MossOttoStyle.ottoIndigo, title: "只留在手机里", subtitle: "随删随清")
                 }
 
                 Divider()
@@ -1530,14 +1548,14 @@ struct PrivacyCommitmentContent: View {
             icon: "lock.shield",
             tint: MossOttoStyle.moss,
             title: "键盘与伴侣应用彼此独立",
-            detail: "系统键盘的学习记录与偏好仅存放在键盘扩展自己的本机空间，伴侣应用仅保存彩蛋最高分等轻量记录，彼此独立、绝不跨应用读取输入内容。"
+            detail: "系统键盘的学习记录与偏好仅存放在键盘扩展自己的本机空间，伴侣应用仅保存键盘验证状态，绝不跨应用读取输入内容。"
         ),
         RowItem(
             id: "full-access",
             icon: "hand.raised",
-            tint: MossOttoStyle.lampAmber,
+            tint: MossOttoStyle.ottoIndigo,
             title: "“允许完全访问”只用于声效与震动",
-            detail: "不开启也能使用全部全拼、九宫格、双拼与自动纠错功能；开启后也绝不联网或读取剪贴板。"
+            detail: "不开启也能使用全部全拼、九宫格、双拼与自动纠错功能；开启后也绝不联网或读取剪贴板，系统文本替换仅在内存中按需匹配。"
         ),
         RowItem(
             id: "clear-anytime",
@@ -1557,7 +1575,7 @@ struct PrivacyCommitmentContent: View {
                     .frame(width: 42, height: 42)
                     .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(MossOttoStyle.moss.opacity(0.14)))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("零数据收集 · 零网络权限")
+                    Text("零数据收集 · 零联网请求")
                         .font(.subheadline.weight(.bold))
                         .foregroundStyle(MossOttoStyle.inkPrimary)
                     Text("不联网、不读取剪贴板，与 App Store 隐私声明一致")
@@ -1798,6 +1816,7 @@ struct MosslingAppStoreSheet: UIViewControllerRepresentable {
         vc.loadProduct(withParameters: [SKStoreProductParameterITunesItemIdentifier: NSNumber(value: MosslingLink.appleID)]) { ok, _ in
             if !ok {
                 DispatchQueue.main.async {
+                    context.coordinator.dismiss()
                     UIApplication.shared.open(MosslingLink.appStoreURL)
                 }
             }

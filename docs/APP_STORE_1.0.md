@@ -13,7 +13,7 @@
 | **套装 ID（Bundle ID）** | — | `app.mossling.keyboard` | `app.mossling.keyboard` | 与 Xcode 工程一致 |
 | **主要类别（Primary Category）** | 必选 | `效率`（Productivity） | `Productivity` | 推荐主类 |
 | **次要类别（Secondary Category）** | 可选 | `工具`（Utilities） | `Utilities` | 推荐副类 |
-| **内容版权（Content Rights）** | 必选 | 选「否，不包含、显示或访问第三方版权内容」（已合规署名开源数据） | No | 零 Copyleft / 纯 CC-BY-4.0 & MIT & Unicode-3.0 |
+| **内容版权（Content Rights）** | 必选 | 选「是，且我拥有必要的使用权利」（已按 CC-BY-4.0 / MIT / Unicode-3.0 完整署名内置开放语料与版权原文） | Yes, and I have the necessary rights | 零 Copyleft / 完整署名原文已内置于 App 与官网 |
 | **年龄分级（Age Rating）** | 必选 | `4+`（全部内容问卷均选「无 / 否」） | `4+` | 预计 4+ |
 | **隐私政策网址（Privacy Policy URL）** | 必填 | `https://mostoworks.com/keyboard/privacy.html` | 同左 | 实测 HTTP 200 |
 | **中国大陆 App 备案号** | 中国区必填 | 取得后填写；未取得前先不勾选中国大陆店面 | — | 不阻断海外首发 |

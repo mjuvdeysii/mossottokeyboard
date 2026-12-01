@@ -37,7 +37,7 @@ final class CandidateStrip: UIScrollView {
 /// the last one cut at the edge where more follow), and a chevron that opens the full grid. Idle it stays empty —
 /// only Mosto sits at its left. The pinyin is written into the text field as marked text; with that turned off it
 /// shows above the candidates.
-final class CandidateBarView: UIView, UIScrollViewDelegate {
+final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerDelegate {
     var onSelect: ((Int) -> Void)?
     var onExpand: (() -> Void)?
     var onSettings: (() -> Void)?
@@ -244,6 +244,12 @@ final class CandidateBarView: UIView, UIScrollViewDelegate {
         strip.disableAllEdgeEffects()
         strip.backgroundColor = .clear
         strip.panGestureRecognizer.addTarget(self, action: #selector(stripPanned(_:)))
+        let pullDownPan = UIPanGestureRecognizer(target: self, action: #selector(stripPanned(_:)))
+        pullDownPan.cancelsTouchesInView = false
+        pullDownPan.delaysTouchesBegan = false
+        pullDownPan.delaysTouchesEnded = false
+        pullDownPan.delegate = self
+        stripBox.addGestureRecognizer(pullDownPan)
         correctionBar.cornerRadius = 1
         correctionBar.zPosition = 10
         correctionBar.isHidden = true
@@ -1519,11 +1525,15 @@ final class CandidateBarView: UIView, UIScrollViewDelegate {
 
     private var didTriggerPullDown = false
 
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        true
+    }
+
     @objc private func stripPanned(_ g: UIPanGestureRecognizer) {
         if g.state == .began || g.state == .ended || g.state == .cancelled {
             didTriggerPullDown = false
         }
-        let tr = g.translation(in: strip)
+        let tr = g.translation(in: stripBox)
         if g.state == .changed,
            !didTriggerPullDown,
            !candidates.isEmpty,
@@ -1789,7 +1799,7 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
     }
 
     var onSelect: ((Int) -> Void)?
-    var onSelectExtractedChar: ((String) -> Void)?
+    var onSelectExtractedChar: ((String, Int) -> Void)?
     var onClose: (() -> Void)?
     var onDelete: (() -> Void)?
     var onFilterToggle: (() -> Void)?
@@ -1799,13 +1809,15 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
     private var allCandidates: [Candidate] = []
     private var displayedIndices: [Int] = []
     private var filterMode: FilterMode = .all
-    /// Gboard / SwiftKey-inspired syllable-prefix filter (nil = all prefix lengths; otherwise exact `tapCount`).
+    /// Syllable-prefix filter (nil = all prefix lengths; otherwise exact `tapCount`).
     private var prefixOptions: [(label: String, tapCount: Int)] = []
     private var selectedPrefixTapCount: Int? = nil
-    /// Google Pinyin「以词定字」inline single-character extractor triggered by long-pressing any multi-char candidate.
+    /// Inline「以词定字」single-character extractor triggered by long-pressing any multi-char Chinese candidate.
     private var extractChars: [String] = []
+    private var extractSourceTapCount: Int = 0
     private var committedSummary: String = ""
     private var remainingSummary: String = ""
+    private var isT9Context: Bool = false
     private let compositionBar = UIView()
     private let compositionHairline = CALayer()
     private let compositionLabel = UILabel()
@@ -1867,10 +1879,11 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
     }
 
     /// Updates the top multi-step composition context strip when composing segmented phrases inside the grid.
-    func setCompositionContext(committed: String, remaining: String) {
-        let remainingChanged = remainingSummary != remaining
+    func setCompositionContext(committed: String, remaining: String, isT9: Bool = false) {
+        let contextChanged = remainingSummary != remaining || isT9Context != isT9
         committedSummary = committed
         remainingSummary = remaining
+        isT9Context = isT9
         let showBar = !committed.isEmpty
         let changed = compositionBar.isHidden == showBar
         compositionBar.isHidden = !showBar
@@ -1879,17 +1892,20 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
         } else {
             compositionLabel.text = nil
         }
-        if remainingChanged && !allCandidates.isEmpty {
+        if contextChanged && !allCandidates.isEmpty {
+            selectedPrefixTapCount = nil
             rebuildPrefixOptions()
+            rebuildDisplayed()
             updateFilterRailStyle()
+            collection.reloadData()
             setNeedsLayout()
         } else if changed {
             setNeedsLayout()
         }
     }
 
-    /// Builds Gboard/SwiftKey-style syllable prefix filter chips from active candidates (e.g. `nihao · 2字`, `ni · 单字`),
-    /// falling back cleanly to non-repeating length labels (`前2字`, `单字`) when raw ASCII prefixes are unavailable.
+    /// Builds syllable prefix filter chips from active candidates (e.g. `nihao · 2字`, `ni · 单字`),
+    /// falling back cleanly to non-repeating length labels (`前2字`, `单字`) in T9 or when raw ASCII prefixes are unavailable.
     private func rebuildPrefixOptions() {
         var seenTapCounts = Set<Int>()
         for c in allCandidates where c.tapCount > 0 && !c.syllables.isEmpty {
@@ -1902,11 +1918,18 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
             prefixBar.isHidden = true
             return
         }
+        // Keep up to 4 prefix chips while guaranteeing the shortest (single-char) tapCount is never dropped.
+        let pickedTapCounts: [Int]
+        if sortedTapCounts.count <= 4 {
+            pickedTapCounts = sortedTapCounts
+        } else {
+            pickedTapCounts = Array(sortedTapCounts.prefix(3)) + [sortedTapCounts.last!]
+        }
         let raw = remainingSummary.replacingOccurrences(of: " ", with: "")
-        let isAscii = !raw.isEmpty && raw.allSatisfy { $0.isASCII && ($0.isLetter || $0 == "'") }
+        let isAscii = !isT9Context && !raw.isEmpty && raw.allSatisfy { $0.isASCII && ($0.isLetter || $0 == "'") }
         var usedLabels = Set<String>()
-        prefixOptions = sortedTapCounts.prefix(4).map { tc in
-            let charLen = allCandidates.first(where: { $0.tapCount == tc })?.text.count ?? 0
+        prefixOptions = pickedTapCounts.map { tc in
+            let charLen = allCandidates.first(where: { $0.tapCount == tc && !$0.syllables.isEmpty })?.text.count ?? 0
             let rawPrefix: String? = (isAscii && tc <= raw.count)
                 ? String(raw.prefix(tc)).trimmingCharacters(in: CharacterSet(charactersIn: "'"))
                 : nil
@@ -1959,12 +1982,14 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
         }
     }
 
-    /// Opens the Google Pinyin「以词定字」inline bar for any multi-character candidate to pick a single character directly.
-    func showExtractChars(for word: String) {
+    /// Opens the inline「以词定字」bar for any multi-character Chinese candidate to pick a single character directly.
+    func showExtractChars(for word: String, tapCount: Int = 0) {
         let chars = Array(word).map(String.init)
         guard chars.count >= 2 else { dismissExtractChars(); return }
         extractChars = chars
+        extractSourceTapCount = tapCount
         extractBar.isHidden = false
+        prefixBar.accessibilityElementsHidden = true
         while extractButtons.count < chars.count {
             let b = UIButton(type: .custom)
             b.titleLabel?.font = Theme.font(17, .semibold)
@@ -1986,12 +2011,15 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
         }
         updateFilterRailStyle()
         setNeedsLayout()
+        UIAccessibility.post(notification: .layoutChanged, argument: extractBar)
     }
 
     func dismissExtractChars() {
         guard !extractBar.isHidden || !extractChars.isEmpty else { return }
         extractChars = []
+        extractSourceTapCount = 0
         extractBar.isHidden = true
+        prefixBar.accessibilityElementsHidden = false
         setNeedsLayout()
     }
 
@@ -2190,6 +2218,7 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
         collection.clipsToBounds = true
         collection.disableAllEdgeEffects()
         collection.alwaysBounceHorizontal = false
+        collection.alwaysBounceVertical = true
         collection.showsHorizontalScrollIndicator = false
         collection.dataSource = self
         collection.delegate = self
@@ -2289,12 +2318,21 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
     @objc private func closeTapped() { onClose?() }
     @objc private func undoSegmentTapped() { onUndoSegment?() }
     @objc private func deleteDown() {
-        onDelete?()
         deleteTimer?.invalidate()
+        deleteTimer = nil
+        onDelete?()
+        guard !isHidden, window != nil else { return }
         let t = Timer(timeInterval: 0.45, repeats: false) { [weak self] _ in
-            let r = Timer(timeInterval: 0.09, repeats: true) { [weak self] _ in self?.onDelete?() }
+            guard let self, !self.isHidden, self.window != nil else { return }
+            let r = Timer(timeInterval: 0.09, repeats: true) { [weak self] timer in
+                guard let self, !self.isHidden, self.window != nil else {
+                    timer.invalidate()
+                    return
+                }
+                self.onDelete?()
+            }
             RunLoop.main.add(r, forMode: .common)
-            self?.deleteTimer = r
+            self.deleteTimer = r
         }
         RunLoop.main.add(t, forMode: .common)
         deleteTimer = t
@@ -2309,11 +2347,12 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
         guard let ip = collection.indexPathForItem(at: p), ip.item < displayedIndices.count else { return }
         let realIdx = displayedIndices[ip.item]
         let c = allCandidates[realIdx]
-        if c.text.count >= 2 && !c.isEnglish {
-            showExtractChars(for: c.text)
+        if c.text.count >= 2 && !c.isEnglish && !c.syllables.isEmpty {
+            showExtractChars(for: c.text, tapCount: c.tapCount)
             onFilterToggle?()
+        } else {
+            onLongPress?(realIdx)
         }
-        onLongPress?(realIdx)
     }
     @objc private func prefixButtonTapped(_ sender: UIButton) {
         let tc = sender.tag
@@ -2331,8 +2370,9 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
     @objc private func extractCharTapped(_ sender: UIButton) {
         guard sender.tag >= 0 && sender.tag < extractChars.count else { return }
         let ch = extractChars[sender.tag]
+        let consumed = extractSourceTapCount
         dismissExtractChars()
-        onSelectExtractedChar?(ch)
+        onSelectExtractedChar?(ch, consumed)
     }
     @objc private func closeExtractTapped() { dismissExtractChars() }
     @objc private func filterButtonTapped(_ sender: UIButton) {
@@ -2343,7 +2383,21 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
     }
 
     private func setFilterMode(_ next: FilterMode) {
-        guard next != filterMode else { return }
+        if next == filterMode {
+            // Allow tapping "全部" to clear an active syllable-prefix filter.
+            if next == .all && selectedPrefixTapCount != nil {
+                selectedPrefixTapCount = nil
+                rebuildDisplayed()
+                updateFilterRailStyle()
+                setNeedsLayout()
+                onFilterToggle?()
+                collection.reloadData()
+                collection.setContentOffset(.zero, animated: false)
+                collection.layoutIfNeeded()
+                updateCollectionBottomFade()
+            }
+            return
+        }
         filterMode = next
         if next != .all { selectedPrefixTapCount = nil }
         rebuildDisplayed()
@@ -2359,9 +2413,9 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
     func show(_ candidates: [Candidate], preserveFilter: Bool = false) {
         allCandidates = candidates
         dismissExtractChars()
+        selectedPrefixTapCount = nil
         if !preserveFilter {
             filterMode = .all
-            selectedPrefixTapCount = nil
         } else {
             switch filterMode {
             case .all: break
@@ -3153,6 +3207,9 @@ final class SettingsPanelView: UIView {
         offlineStatusLabel.isHidden = !guidePill.isHidden
         guidePill.backgroundColor = (on ? Theme.key : Theme.functionKey)
         guidePill.setTitleColor(on ? Theme.keyText : Theme.functionText, for: .normal)
+        guidePill.accessibilityLabel = "键位提示"
+        guidePill.accessibilityValue = on ? "开" : "关"
+        guidePill.accessibilityTraits = on ? [.button, .selected] : .button
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         guideLed.backgroundColor = (on ? Theme.statusLedActive : Theme.statusLedMuted).resolvedColor(with: t).cgColor
@@ -3171,6 +3228,7 @@ final class SettingsPanelView: UIView {
         l.textColor = Theme.keyText
         l.tag = Self.tagPrimary
         l.numberOfLines = 1
+        control.accessibilityLabel = text
         return .control(icon: iv, label: l, control: control)
     }
 
@@ -3439,7 +3497,7 @@ final class SettingsPanelView: UIView {
             spoken: "按键震动：\(feedbackAvailable ? (s.feedback ? prof.deckValue : "已关闭") : "需允许完全访问")"
         )
         pureLetterTile.configure(
-            icon: "textformat.abc",
+            icon: "a.square",
             eyebrow: "纯字母",
             value: s.enPureLetters ? "开启" : "关闭",
             active: s.enPureLetters,

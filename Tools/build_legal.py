@@ -10,10 +10,11 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MOSSLING_SITE = "https://mostoworks.com/"
+MOSSLING_PAGE = "https://mostoworks.com/mossling.html"
 SITE = MOSSLING_SITE.rstrip("/") + "/keyboard"
 SUPPORT_URL = SITE + "/#support"
 MOSSLING_STORE = "https://apps.apple.com/app/id6825856138"
-EFFECTIVE = "2026 年 11 月 29 日"
+EFFECTIVE = "2026 年 12 月 1 日"
 
 URL_RX = re.compile(r"https://[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+")
 
@@ -34,7 +35,8 @@ DOCS = [
                 "二、键盘扩展全程离线，伴侣应用零追踪",
                 [
                     "Mosto键盘系统扩展（.appex）100% 在你的设备本地运行：不发起任何网络请求，不读取剪贴板、通讯录、相册、定位或其他应用数据。你在任何应用内输入的文字内容，开发者均无法获取。",
-                    "伴侣应用同样不自建后台服务器，不采集或上传任何个人信息；仅当你主动轻点官方支持入口、官网介绍或《摸索台灯》关联卡片时，应用才会通过系统内置浏览器（SFSafariViewController）或 Apple 原生商店卡片（StoreKit）打开你选择的目标页面。",
+                    "系统文本替换按需只读：键盘扩展仅在本机调用 Apple 系统接口 requestSupplementaryLexicon（UILexicon，60 秒轻节流）读取你自行设置的 iOS 系统文本替换快捷短语，且严格过滤仅保留“快捷码与替换文本不同”的短语条目（自动忽略无快捷码的通讯录人名项），仅暂存于运行内存用于候选匹配，绝不写入磁盘或上传。",
+                    "伴侣应用同样不自建后台服务器，不采集或上传任何个人信息；仅当你主动轻点官方支持入口、官网链接、外部许可协议或《摸索台灯》关联卡片时，应用才会通过系统内置浏览器（SFSafariViewController）、Apple 原生商店卡片（StoreKit）或系统 Safari 打开你选择的目标页面。",
                     "本应用不含任何生成式人工智能（AI）或大语言模型功能，也不接入云端推理服务；所有候选排序、触点纠错与词语联想均由本机内置词库与静态统计语言模型完成。",
                 ],
             ),
@@ -45,9 +47,8 @@ DOCS = [
                     [
                         "键盘学习记录（键盘扩展本机空间）：你主动选过的词组与双词衔接偏好，用于让常用表达排在更靠前的位置；",
                         "触点偏移习惯（键盘扩展本机空间）：按键落点的本机统计偏移，用于优化全拼、九宫格与可选双拼方案的纠错准度；",
-                        "键盘偏好与常用表情（键盘扩展本机空间）：输入方案（全拼 / 可选双拼）、九宫格/全键盘开关、日夜外观与最近使用的表情/颜文字；",
-                        "本机诊断计数（键盘扩展本机空间）：按键响应耗时与系统状态计数，仅在键盘内“诊断”面板中向你本人展示；",
-                        "伴侣应用轻量偏好（伴侣应用本机空间）：离线彩蛋小游戏《桌边夜行 · Mosto Run》的本机最高分与音效开关，不接触任何输入记录。",
+                        "键盘偏好与常用表情（键盘扩展本机空间）：输入方案（全拼 / 可选双拼）、九宫格/全键盘开关、单手模式、外观偏好、异常启动保护计数与最近使用的表情/颜文字；",
+                        "伴侣应用验证状态（伴侣应用本机空间）：仅记录你是否已在伴侣应用内完成真机试打验证（纯本机自有偏好，不读取系统其他应用数据，也不接触任何键盘输入内容）。",
                     ],
                     "如你在 iOS 系统设置中开启了 iCloud 云备份或整机本地备份，上述设备数据可能随系统整机备份一并保存，由 Apple 按照对应系统隐私条款处理。",
                 ],
@@ -56,7 +57,7 @@ DOCS = [
                 "四、系统权限说明",
                 [
                     [
-                        "“允许完全访问”（可选）：iOS 为第三方键盘提供的系统开关。本应用仅在开启后用于播放按键震动反馈与系统按键声效；不开启也能完整使用全拼、九宫格、可选双拼、触点纠错与词语联想等全部核心功能。即便开启，键盘扩展依然零联网、零剪贴板读取。",
+                        "“允许完全访问”（可选）：iOS 为第三方键盘提供的系统开关。本应用仅在开启后用于播放按键震动反馈与系统按键声效；不开启也能完整使用全拼、九宫格、可选双拼、触点纠错、候选网格与词语联想等全部核心功能。即便开启，键盘扩展依然零联网、零读取剪贴板。",
                         "未申请敏感权限：本应用不申请定位、相机、麦克风、通讯录、照片图库、蓝牙、日历、通知或剪贴板读取权限。",
                     ],
                 ],
@@ -73,7 +74,7 @@ DOCS = [
                     "你可以随时查阅并彻底清除本机保留的本地数据：",
                     [
                         "清除输入学习数据：在系统键盘内点击控制台 › 更多 › 本机词库 ›“清空已学习的词语与触点习惯”，即可立即清除全部个人学习词库与触点偏移；",
-                        "清除全部本机数据：卸载 Mosto键盘后，设备中保存的所有配置、词库学习记录与彩蛋最高分将被 iOS 系统彻底清除；开发者无任何云端留存。",
+                        "清除全部本机数据：卸载 Mosto键盘后，设备中保存的所有配置与词库学习记录将被 iOS 系统彻底清除；开发者无任何云端留存。",
                     ],
                 ],
             ),
@@ -81,7 +82,7 @@ DOCS = [
                 "七、未成年人保护与支持渠道",
                 [
                     "本应用不收集任何人的个人信息，包括未满 14 周岁儿童及未成年人的个人信息。",
-                    "当你通过 App Store、TestFlight 或官网支持中心主动向我们提交产品反馈时，相关诊断与描述仅用于排查问题和改善产品体验。",
+                    "当你通过 support@mostoworks.com、privacy@mostoworks.com 或 App Store 官方支持渠道主动向我们提交产品反馈时，相关描述仅用于排查问题和改善产品体验。",
                     "本政策如有更新，将在官方支持页面与本应用内同步公布并更新生效日期。",
                 ],
             ),
@@ -98,7 +99,7 @@ DOCS = [
             (
                 "一、条款适用与服务性质",
                 [
-                    "本协议约定你与磨石工坊 · Mosto Works（下称“开发者”）之间就下载、安装与使用 Mosto键盘（下称“本应用”）所形成的权利义务。安装或继续使用本应用，即表示你已阅读并同意本协议。",
+                    "本协议约定你与磨石工坊 · Mosto Works（亦含曾用工作室名 OTTOSSOM Studio，下称“开发者”）之间就下载、安装与使用 Mosto键盘（下称“本应用”）所形成的权利义务。安装或继续使用本应用，即表示你已阅读并同意本协议。",
                     "本应用为免费提供的纯离线工具软件，不含广告、订阅或应用内购买；后续版本更新通过 Apple App Store 统一分发。",
                 ],
             ),
@@ -129,8 +130,8 @@ DOCS = [
                 "五、第三方名称与非隶属声明",
                 [
                     "“小鹤双拼”“小鹤音形”是小鹤官方发布的输入方案名称，相关名称、标识及商标等权利归其权利人所有。本应用与小鹤及其权利人没有隶属、合作、授权或背书关系。",
-                    "本应用中的“小鹤双拼”选项仅指与该方案兼容的声母/韵母键位映射规则，由开发者依据公开汉语拼音规则独立实现；本应用不包含、不分发小鹤音形码表、小鹤官方软件或其词库，也不使用小鹤的标识。",
-                    "iOS、iPhone、TestFlight、App Store、Safari 是 Apple Inc. 的注册商标；本应用与 Apple 没有隶属、合作或背书关系。如任何权利人认为本应用存在名称或权利疑义，请通过官网支持中心联系，开发者将及时核实处理。",
+                    "本应用中的可选双拼方案仅指与该方案兼容的声母/韵母键位映射规则，由开发者依据公开汉语拼音规则独立实现；本应用不包含、不分发小鹤音形码表、小鹤官方软件或其词库，也不使用小鹤的标识。",
+                    "iOS、iPhone、TestFlight、App Store、Safari 是 Apple Inc. 的注册商标；本应用与 Apple 没有隶属、合作或背书关系。如任何权利人认为本应用存在名称或权利疑义，请通过 support@mostoworks.com 或官网支持中心联系，开发者将及时核实处理。",
                 ],
             ),
             (
@@ -153,18 +154,31 @@ DOCS = [
             (
                 "一、第三方开放数据与构建组件致谢",
                 [
-                    "Mosto键盘坚持完全本机计算、不依赖云端词库。本应用的核心解码器、触点纠错模型与交互视觉为开发者原创作品；离线词库、语言统计与表情元数据基于以下开放数据项目合规整理与署名致谢：",
+                    "Mosto键盘坚持完全本机计算、不依赖云端词库。本应用的核心解码器、触点纠错模型与交互视觉为开发者原创作品；离线词库、语言统计与表情元数据基于以下开放数据项目合规整理与署名致谢（不含任何 GPL/LGPL/AGPL 等传染性开源数据）：",
                     [
-                        "万象开放词库与语法模型（rime-wanxiang-data，作者 amzxyz）：提供基础中文单字词库、现代英文补充词表与整句/联想语言统计语料，经本机离线筛选与压缩整理后使用（CC-BY-4.0）",
-                        "SymSpell 英文词频表（frequency_dictionary_en_82_765）：提供英文基础词频统计，基于 Google Books Ngram（CC-BY-3.0）与 SCOWL（宽松许可）整理，用于中英混输候选排序（MIT）",
-                        "Emojibase：提供标准 Unicode Emoji 列表、分组与版本元数据（MIT）",
-                        "Unicode CLDR：提供标准中文表情名称与检索词，用于本机表情联想（Unicode-3.0）",
+                        "万象开放词库与语法模型（rime-wanxiang-data，作者 amzxyz，源码：https://github.com/amzxyz/rime-wanxiang-data）：提供基础中文单字词库、现代英文补充词表与整句/联想语言统计语料，经本机离线筛选、重标度与 8-bit 量化蒸馏后使用（CC-BY-4.0：https://creativecommons.org/licenses/by/4.0/）。依据 CC-BY-4.0 第 3(a) 条注明：数据已作裁剪与格式改编，按“现状”提供，不作任何担保。",
+                        "SymSpell 英文词频表（frequency_dictionary_en_82_765，作者 Wolf Garbe，源码：https://github.com/wolfgarbe/SymSpell）：提供英文基础词频统计（MIT），其上游结合 Google Books Ngram（CC-BY-3.0：https://creativecommons.org/licenses/by/3.0/）与 SCOWL 词表（宽松许可），用于英文纠错与中英混输候选排序。",
+                        "Emojibase（作者 Miles Johnson，源码：https://github.com/milesj/emojibase）：提供标准 Unicode Emoji 列表、分组与版本元数据（MIT）。",
+                        "Unicode CLDR（源码：https://github.com/unicode-org/cldr）：提供标准中文表情名称与检索词，用于本机表情联想（Unicode-3.0：https://www.unicode.org/license.txt）。",
                     ],
                     "上述公开数据、标准与开源项目的所有权及商标权归原机构或原作者所有，本应用仅作合规署名致谢，不代表原机构或原作者对本应用的背书或合作关系。",
                 ],
             ),
             (
-                "二、离线合规、无生成式 AI 与平台规范",
+                "二、第三方许可与版权声明原文",
+                [
+                    "依据各开源与开放数据许可条款，以下完整保留其版权与许可声明原文：",
+                    [
+                        "SymSpell (MIT License) — Copyright (c) 2018 Wolf Garbe. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.",
+                        "Emojibase (MIT License) — Copyright (c) 2017 Miles Johnson. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.",
+                        "Unicode CLDR (Unicode License v3) — Copyright © 2001–2026 Unicode, Inc. Permission is hereby granted, free of charge, to any person obtaining a copy of data files and any associated documentation (the \"Data Files\") or software and any associated documentation (the \"Software\") to deal in the Data Files or Software without restriction, provided that either (a) this copyright and permission notice appear with all copies of the Data Files or Software, or (b) this copyright and permission notice appear in associated Documentation. THE DATA FILES AND SOFTWARE ARE PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.",
+                        "SCOWL / WordNet / UKACD (Upstream of SymSpell) — The collective work SCOWL is Copyright 2000-2018 by Kevin Atkinson. WordNet 1.6 is Copyright 1997 by Princeton University. UKACD (UK Advanced Cryptics Dictionary): Copyright (c) J Ross Beresford 1993-1999. All Rights Reserved. The following restriction is placed on the use of this publication: if the UK Advanced Cryptics Dictionary is used in a software package or redistributed in any form, the copyright notice must be prominently displayed and the text of this document must be included verbatim.",
+                        "rime-wanxiang-data (CC BY 4.0) — Author: amzxyz (https://github.com/amzxyz/rime-wanxiang-data). Licensed under Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/legalcode). Adapted into compact offline binary tables for Mosto键盘; provided AS IS without warranty of any kind.",
+                    ],
+                ],
+            ),
+            (
+                "三、离线合规、无生成式 AI 与平台规范",
                 [
                     [
                         "纯本地单机工具：Mosto键盘扩展全程离线运行，伴侣应用亦不设后台服务器、账号系统或信息流发布服务；如未来版本新增任何联网服务，将在上线前依法完成对应地区的合规备案与公示。",
@@ -175,10 +189,10 @@ DOCS = [
                 ],
             ),
             (
-                "三、同门产品与官方支持",
+                "四、同门产品与官方支持",
                 [
                     "同门系列作品：《摸索台灯》（Mossling）与《Mosto键盘》均属独立厂牌「磨石工坊 · Mosto Works」，Moss、Otto 与 Mosto 均由同一独立开发者创作。",
-                    "如需获取使用帮助、查阅最新说明或提交意见反馈，请通过下方官方支持中心联系我们。",
+                    "如需获取使用帮助、查阅最新说明或提交意见反馈，请发送邮件至 support@mostoworks.com 或通过下方官方支持中心联系我们。",
                 ],
             ),
         ],
@@ -186,6 +200,7 @@ DOCS = [
             ("访问 Mosto键盘 官网与支持", "support@mostoworks.com · 商务 hello@mostoworks.com", SUPPORT_URL),
             ("在 App Store 查看《摸索台灯》", "磨石工坊 · Mosto Works 同门亲子陪伴应用", MOSSLING_STORE),
             ("查看 CC-BY-4.0 许可协议", "Creative Commons 官方条款", "https://creativecommons.org/licenses/by/4.0/"),
+            ("查看 CC-BY-3.0 许可协议", "Google Books Ngram 上游许可", "https://creativecommons.org/licenses/by/3.0/"),
             ("查看 MIT 许可协议", "Open Source Initiative 官方条款", "https://opensource.org/license/mit"),
             ("查看 Unicode-3.0 许可协议", "Unicode Consortium 官方条款", "https://www.unicode.org/license.txt"),
         ],
@@ -204,7 +219,7 @@ def esc(s):
         stripped = raw_url.rstrip(".,;:!?)")
         tail = raw_url[len(stripped):]
         safe_url = html.escape(stripped, quote=True)
-        parts.append(f'<a href="{safe_url}">{html.escape(stripped)}</a>{html.escape(tail)}')
+        parts.append(f'<a href="{safe_url}" rel="noopener noreferrer">{html.escape(stripped)}</a>{html.escape(tail)}')
         pos = m.end()
     if pos < len(s):
         parts.append(html.escape(s[pos:]))
@@ -212,34 +227,58 @@ def esc(s):
 
 
 SHARED_CSS = """:root{
-  --bg:#F7F4EE;
+  --bg:#EFEFF2;
   --surface:#FFFFFF;
-  --surface-muted:#EFEAE0;
-  --ink:#1E192B;
-  --sub:#6A6478;
-  --line:#E4DDD0;
-  --violet:#633EBF;
-  --on-violet:#FFFFFF;
-  --amber:#D69A34;
-  --moss:#55704A;
-  --otto:#203872;
-  --shadow:0 12px 32px rgba(30,25,43,.06);
+  --surface-muted:#E4E5E9;
+  --ink:#111317;
+  --sub:#525760;
+  --line:#D1D4DA;
+  --accent:#1C2026;
+  --on-accent:#FFFFFF;
+  --steel:#3A4656;
+  --bronze:#6C5A3C;
+  --shadow:0 8px 24px rgba(17,19,23,.05);
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --bg:#14121D;
-    --surface:#1F1B2E;
-    --surface-muted:#28233B;
-    --ink:#F4F1FA;
-    --sub:#A7A1B8;
+    --bg:#0D0E11;
+    --surface:#16181D;
+    --surface-muted:#21242B;
+    --ink:#F2F3F5;
+    --sub:#9298A3;
     --line:rgba(255,255,255,.11);
-    --violet:#A78BFA;
-    --on-violet:#1A1429;
-    --amber:#FFC45A;
-    --moss:#7EA86E;
-    --otto:#7FA6E8;
-    --shadow:0 14px 36px rgba(0,0,0,.35);
+    --accent:#E6E8EC;
+    --on-accent:#0E1014;
+    --steel:#98A6B8;
+    --bronze:#C4AE88;
+    --shadow:0 12px 32px rgba(0,0,0,.38);
   }
+}
+:root[data-theme="light"]{
+  --bg:#EFEFF2;
+  --surface:#FFFFFF;
+  --surface-muted:#E4E5E9;
+  --ink:#111317;
+  --sub:#525760;
+  --line:#D1D4DA;
+  --accent:#1C2026;
+  --on-accent:#FFFFFF;
+  --steel:#3A4656;
+  --bronze:#6C5A3C;
+  --shadow:0 8px 24px rgba(17,19,23,.05);
+}
+:root[data-theme="dark"]{
+  --bg:#0D0E11;
+  --surface:#16181D;
+  --surface-muted:#21242B;
+  --ink:#F2F3F5;
+  --sub:#9298A3;
+  --line:rgba(255,255,255,.11);
+  --accent:#E6E8EC;
+  --on-accent:#0E1014;
+  --steel:#98A6B8;
+  --bronze:#C4AE88;
+  --shadow:0 12px 32px rgba(0,0,0,.38);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -250,15 +289,15 @@ body{
   font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","SF Pro Text",system-ui,sans-serif;
   -webkit-font-smoothing:antialiased;
 }
-a{color:var(--violet);text-decoration:none}
-a:hover{text-decoration:underline}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+a:hover{text-decoration-color:var(--ink)}
 .topbar{
   position:sticky;
   top:0;
   z-index:20;
   backdrop-filter:blur(16px);
   -webkit-backdrop-filter:blur(16px);
-  background:color-mix(in srgb,var(--bg) 86%,transparent);
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
   border-bottom:1px solid var(--line);
 }
 .topbar-inner{
@@ -277,6 +316,7 @@ a:hover{text-decoration:underline}
   gap:10px;
   font-weight:700;
   color:var(--ink);
+  text-decoration:none;
   letter-spacing:-.01em;
 }
 .brand picture,.brand img{
@@ -293,14 +333,14 @@ nav{
   font-size:14px;
   font-weight:500;
 }
-nav a{color:var(--sub)}
+nav a{color:var(--sub);text-decoration:none}
 nav a:hover,nav a[aria-current="page"]{color:var(--ink);text-decoration:none}
 .wrap{max-width:1040px;margin:0 auto;padding:32px 20px 64px}
 .narrow{max-width:780px}
 .card{
   background:var(--surface);
   border:1px solid var(--line);
-  border-radius:22px;
+  border-radius:16px;
   padding:22px 24px;
   box-shadow:var(--shadow);
 }
@@ -309,28 +349,38 @@ nav a:hover,nav a[aria-current="page"]{color:var(--ink);text-decoration:none}
   align-items:center;
   justify-content:center;
   gap:8px;
-  padding:12px 20px;
-  border-radius:14px;
+  padding:11px 20px;
+  border-radius:12px;
   font-size:15px;
   font-weight:600;
+  text-decoration:none;
   transition:transform .15s ease,opacity .15s ease;
 }
 .btn:hover{text-decoration:none;transform:translateY(-1px)}
-.btn-primary{background:var(--violet);color:var(--on-violet)}
+.btn-primary{background:var(--accent);color:var(--on-accent)}
 .btn-secondary{background:var(--surface-muted);color:var(--ink);border:1px solid var(--line)}
 .pill{
   display:inline-flex;
   align-items:center;
   gap:6px;
-  padding:5px 12px;
+  padding:4px 11px;
   border-radius:999px;
   font-size:12px;
   font-weight:600;
-  background:color-mix(in srgb,var(--violet) 12%,transparent);
-  color:var(--violet);
+  background:var(--surface-muted);
+  color:var(--ink);
+  border:1px solid var(--line);
 }
-.pill-moss{background:color-mix(in srgb,var(--moss) 14%,transparent);color:var(--moss)}
-.pill-amber{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber)}
+.theme-pill{
+  padding:5px 11px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--ink);
+  font-size:12.5px;
+  font-weight:600;
+  cursor:pointer;
+}
 footer{
   margin-top:48px;
   padding-top:24px;
@@ -355,7 +405,9 @@ footer{
   width:auto;
 }
 .footer-links{display:flex;gap:16px;flex-wrap:wrap}
-.footer-links a{color:var(--sub)}
+.footer-links a{color:var(--sub);text-decoration:none}
+.footer-links a:hover{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.001ms!important}}
 """
 
 FAVICON_TAGS = (
@@ -364,20 +416,21 @@ FAVICON_TAGS = (
 )
 
 
-def nav_html(current="index"):
+def nav_html(current="index", include_theme_btn=False):
     links = [
         ("index.html", "首页", "index"),
         ("index.html#features", "核心能力", "features"),
-        ("index.html#family", "磨石工坊", "family"),
         ("index.html#support", "官方支持", "support"),
         ("privacy.html", "隐私政策", "privacy"),
         ("terms.html", "用户协议", "terms"),
         ("notices.html", "致谢与合规", "notices"),
     ]
-    nav_items = []
+    nav_items = ['<a href="' + MOSSLING_SITE + '" style="font-weight:600;color:var(--ink)">← 磨石工坊</a>']
     for href, label, key in links:
         cur = ' aria-current="page"' if key == current else ""
         nav_items.append(f'<a href="{href}"{cur}>{html.escape(label)}</a>')
+    if include_theme_btn:
+        nav_items.append('<button class="theme-pill" id="kb-theme-btn" type="button">深色</button>')
     return (
         '<header class="topbar"><div class="topbar-inner">'
         '<a class="brand" href="index.html">'
@@ -393,12 +446,13 @@ def footer_html():
     return (
         "<footer>"
         '<div class="footer-brand">'
-        '<a href="' + MOSSLING_SITE + '" aria-label="磨石工坊 · Mosto Works">'
+        '<a href="' + MOSSLING_SITE + '" aria-label="磨石工坊 · Mosto Works" style="text-decoration:none">'
         '<picture><source srcset="brand/mosto-works-lockup-dark.svg" media="(prefers-color-scheme: dark)">'
         '<img src="brand/mosto-works-lockup.svg" alt="磨石工坊 · Mosto Works" height="22"></picture></a>'
         "<span>Mosto键盘 · 纯离线零追踪 · © 2026 磨石工坊 · Mosto Works</span></div>"
         '<div class="footer-links">'
         '<a href="' + MOSSLING_SITE + '">磨石工坊总站</a>'
+        '<a href="' + MOSSLING_PAGE + '">摸索台灯</a>'
         '<a href="privacy.html">隐私政策</a>'
         '<a href="terms.html">用户协议</a>'
         '<a href="notices.html">第三方致谢与合规声明</a>'
@@ -413,29 +467,26 @@ LEGAL_PAGE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · Mosto键盘</title>
+<link rel="canonical" href="{canonical}">
 {favicons}
 <style>
 {css}
 .doc-head{{margin-bottom:20px}}
-.doc-head h1{{font-size:30px;line-height:1.25;margin:8px 0 6px;letter-spacing:-.02em}}
-.doc-meta{{color:var(--sub);font-size:14px}}
-.doc-section{{margin:14px 0}}
+.doc-head h1{{font-size:28px;line-height:1.25;margin:10px 0 6px;letter-spacing:-.02em}}
+.doc-meta{{font-size:13.5px;color:var(--sub)}}
+.doc-section{{margin-bottom:16px}}
 .doc-section h2{{font-size:17px;margin:0 0 10px;letter-spacing:-.01em}}
-.doc-section p,.doc-section li{{margin:8px 0;color:var(--ink)}}
-.doc-section ul{{margin:8px 0;padding-left:20px}}
-.actions{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:18px}}
+.doc-section p{{margin:0 0 10px;color:var(--ink);font-size:15px}}
+.doc-section p:last-child{{margin-bottom:0}}
+.doc-section ul{{margin:0 0 10px;padding-left:20px}}
+.doc-section li{{margin:8px 0;font-size:14.5px;word-break:break-word}}
+.actions{{display:grid;gap:10px;margin-top:20px}}
 .action-card{{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  padding:14px 18px;
-  border-radius:16px;
-  background:var(--surface);
-  border:1px solid var(--line);
-  color:var(--ink);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);
+  color:var(--ink);text-decoration:none;
 }}
-.action-card:hover{{text-decoration:none;border-color:var(--violet)}}
+.action-card:hover{{text-decoration:none;border-color:var(--ink)}}
 .action-title{{font-weight:600;font-size:15px}}
 .action-sub{{font-size:13px;color:var(--sub)}}
 </style>
@@ -458,28 +509,31 @@ LEGAL_PAGE = """<!doctype html>
 
 
 def render_legal_body(sections):
-    parts = []
+    chunks = []
     for heading, items in sections:
-        inner = []
+        inner = [f"<h2>{html.escape(heading)}</h2>"]
         for it in items:
             if isinstance(it, list):
-                inner.append("<ul>" + "".join(f"<li>{esc(x)}</li>" for x in it) + "</ul>")
+                lis = "".join(f"<li>{esc(x)}</li>" for x in it)
+                inner.append(f"<ul>{lis}</ul>")
             else:
                 inner.append(f"<p>{esc(it)}</p>")
-        parts.append(f'<section class="card doc-section"><h2>{html.escape(heading)}</h2>{"".join(inner)}</section>')
-    return "\n  ".join(parts)
+        chunks.append(f'<section class="card doc-section">{"".join(inner)}</section>')
+    return "\n  ".join(chunks)
 
 
-def render_legal_actions(actions):
-    if not actions:
+def render_legal_actions(doc_id, actions):
+    # Omit self-referential "在浏览器中查看..." cards on standalone web pages (kept in App/LegalText.swift).
+    web_actions = [a for a in actions if not a[2].endswith(f"/{doc_id}.html")]
+    if not web_actions:
         return ""
     cards = []
-    for title, subtitle, url in actions:
+    for title, subtitle, url in web_actions:
         cards.append(
-            f'<a class="action-card" href="{html.escape(url, quote=True)}">'
+            f'<a class="action-card" href="{html.escape(url, quote=True)}" rel="noopener noreferrer">'
             f'<div><div class="action-title">{html.escape(title)}</div>'
             f'<div class="action-sub">{html.escape(subtitle)}</div></div>'
-            '<span aria-hidden="true">↗</span></a>'
+            f'<span aria-hidden="true">↗</span></a>'
         )
     return '<div class="actions">' + "".join(cards) + "</div>"
 
@@ -490,99 +544,100 @@ def render_index_html():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mosto键盘 · 全拼九宫格离线精准中文输入法</title>
-<meta name="description" content="Mosto键盘是磨石工坊 · Mosto Works 出品的纯离线 iOS 中文输入法，原生支持全拼全键盘与单手九宫格，并内置可选双拼方案，以触点几何纠错与零联网隐私守护每天的高频输入。">
+<title>Mosto键盘 · 纯离线全拼九宫格精准中文输入法</title>
+<meta name="description" content="Mosto键盘是磨石工坊 · Mosto Works 出品的纯离线 iOS 中英文输入法，以全拼与单手九宫格为主、内置可选双拼方案，63 MB 本机离线引擎，零联网、零读剪贴板。">
+<link rel="canonical" href="https://mostoworks.com/keyboard/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="磨石工坊 · Mosto Works">
+<meta property="og:title" content="Mosto键盘 · 纯离线全拼九宫格精准中文输入法">
+<meta property="og:description" content="磨石工坊 · Mosto Works 出品的纯离线 iOS 中文输入法：全拼、单手九宫格、触点纠错、候选下拉与以词定字，不开完全访问照常完整打字。">
+<meta name="twitter:card" content="summary">
 {FAVICON_TAGS}
 <style>
 {SHARED_CSS}
 .hero{{
-  position:relative;
-  overflow:hidden;
-  border-radius:28px;
-  padding:36px 32px;
-  background:radial-gradient(circle at 82% 12%,color-mix(in srgb,var(--amber) 22%,transparent),transparent 46%),
-             radial-gradient(circle at 14% 85%,color-mix(in srgb,var(--violet) 16%,transparent),transparent 52%),
-             var(--surface);
-  border:1px solid var(--line);
-  box-shadow:var(--shadow);
   display:grid;
-  grid-template-columns:1.25fr .95fr;
+  grid-template-columns:1.1fr .9fr;
   gap:28px;
   align-items:center;
+  padding:20px 0 12px;
 }}
-@media (max-width:780px){{.hero{{grid-template-columns:1fr;padding:26px 20px}}}}
+@media (max-width:860px){{.hero{{grid-template-columns:1fr}}}}
 .hero-badges{{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}}
-.hero h1{{font-size:38px;line-height:1.18;margin:0 0 14px;letter-spacing:-.025em}}
-@media (max-width:600px){{.hero h1{{font-size:30px}}}}
-.hero p{{margin:0 0 22px;color:var(--sub);font-size:16.5px;max-width:54ch}}
-.hero-cta{{display:flex;gap:12px;flex-wrap:wrap}}
-.hero-stage{{
-  background:var(--surface-muted);
+.hero h1{{font-size:clamp(28px,4vw,42px);line-height:1.18;margin:0 0 14px;letter-spacing:-.025em}}
+.hero p{{color:var(--sub);margin:0 0 22px;font-size:16px;max-width:54ch}}
+.hero-cta{{display:flex;gap:10px;flex-wrap:wrap}}
+.spec-strip{{
+  margin-top:20px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  background:var(--surface);
   border:1px solid var(--line);
-  border-radius:22px;
-  padding:20px;
+  border-radius:14px;
+  overflow:hidden;
+}}
+.spec-cell{{padding:12px 14px;text-align:center;border-right:1px solid var(--line)}}
+.spec-cell:last-child{{border-right:none}}
+.spec-val{{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}}
+.spec-lbl{{font-size:12px;color:var(--sub)}}
+.hero-stage{{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:18px;
+  box-shadow:var(--shadow);
   display:flex;
   flex-direction:column;
-  gap:14px;
+  gap:12px;
 }}
 .preview-bar{{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:8px 12px;
-  font-size:13px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:9px 12px;border-radius:12px;background:var(--surface-muted);
 }}
-.preview-cands{{display:flex;gap:10px;font-weight:600;color:var(--ink)}}
-.preview-fix{{color:var(--violet);font-size:12px;font-weight:600}}
-.key-grid{{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}}
+.preview-cands{{display:flex;gap:10px;font-size:15px;font-weight:600}}
+.preview-fix{{
+  font-size:12px;font-weight:600;color:var(--ink);
+  background:var(--surface);border:1px solid var(--line);
+  padding:3px 9px;border-radius:999px;
+}}
 .kcap{{
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:10px;
-  height:38px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-weight:600;
-  font-size:14px;
-  box-shadow:0 2px 0 color-mix(in srgb,var(--ink) 8%,transparent);
+  background:var(--surface-muted);border:1px solid var(--line);border-radius:8px;
+  padding:9px 0;text-align:center;font-weight:600;font-size:13.5px;color:var(--ink);
+  cursor:pointer;box-shadow:0 1.5px 0 var(--line);
 }}
-.kcap.accent{{background:var(--violet);color:var(--on-violet);border-color:transparent}}
-.kcap.amber{{background:color-mix(in srgb,var(--amber) 24%,var(--surface));color:var(--ink)}}
-.section-head{{margin:48px 0 18px}}
-.section-head h2{{font-size:26px;margin:6px 0 4px;letter-spacing:-.02em}}
-.section-head p{{margin:0;color:var(--sub)}}
-.bento{{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}}
+.kcap.hit{{background:var(--accent);color:var(--on-accent);border-color:transparent}}
+.kcap.target{{background:var(--surface);border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}}
+.kb-demo-pills{{display:flex;gap:6px;flex-wrap:wrap}}
+.kb-demo-pill{{
+  padding:4px 10px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);color:var(--sub);font-size:12px;font-weight:600;cursor:pointer;
+}}
+.kb-demo-pill.active{{background:var(--accent);color:var(--on-accent);border-color:transparent}}
+.section-head{{margin:44px 0 18px}}
+.section-head h2{{font-size:24px;margin:8px 0 6px;letter-spacing:-.02em}}
+.section-head p{{margin:0;color:var(--sub);font-size:15px}}
+.bento{{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}}
 @media (max-width:860px){{.bento{{grid-template-columns:repeat(2,1fr)}}}}
-@media (max-width:580px){{.bento{{grid-template-columns:1fr}}}}
-.bento .card{{padding:20px 22px;display:flex;flex-direction:column;gap:8px}}
-.bento h3{{margin:4px 0 2px;font-size:17px}}
-.bento p{{margin:0;color:var(--sub);font-size:14.5px}}
+@media (max-width:560px){{.bento{{grid-template-columns:1fr}}}}
+.bento h3{{margin:10px 0 6px;font-size:16px}}
+.bento p{{margin:0;color:var(--sub);font-size:14px}}
 .icon-box{{
-  width:36px;height:36px;border-radius:10px;
-  display:inline-flex;align-items:center;justify-content:center;
-  font-weight:700;font-size:14px;
-  background:color-mix(in srgb,var(--violet) 14%,transparent);
-  color:var(--violet);
+  width:34px;height:34px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--surface-muted);border:1px solid var(--line);color:var(--ink);font-size:13px;font-weight:700;
 }}
-.icon-box.moss{{background:color-mix(in srgb,var(--moss) 15%,transparent);color:var(--moss)}}
-.icon-box.amber{{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)}}
-.icon-box.otto{{background:color-mix(in srgb,var(--otto) 15%,transparent);color:var(--otto)}}
-.family-grid{{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}}
-@media (max-width:760px){{.family-grid{{grid-template-columns:1fr}}}}
-.member-tag{{font-size:12px;font-weight:600;color:var(--sub)}}
 .sister-banner{{
+  margin-top:28px;
   display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
-  background:linear-gradient(135deg,color-mix(in srgb,var(--otto) 8%,var(--surface)),color-mix(in srgb,var(--amber) 10%,var(--surface)));
 }}
 .support-grid{{display:grid;grid-template-columns:1fr 1.15fr;gap:16px}}
 @media (max-width:780px){{.support-grid{{grid-template-columns:1fr}}}}
 .steps{{margin:0;padding-left:20px}}
-.steps li{{margin:10px 0}}
+.steps li{{margin:9px 0;font-size:15px}}
+.contact-box{{
+  margin-top:16px;padding:14px 16px;border-radius:12px;
+  background:var(--surface-muted);border:1px solid var(--line);font-size:14px;color:var(--sub);
+}}
+.contact-box a{{color:var(--ink);font-weight:600}}
 details{{border-bottom:1px solid var(--line);padding:12px 0}}
 details:last-of-type{{border-bottom:none}}
 summary{{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}}
@@ -591,115 +646,117 @@ details p{{margin:8px 0 0;color:var(--sub);font-size:14.5px}}
 </style>
 </head>
 <body>
-{nav_html("index")}
+{nav_html("index", include_theme_btn=True)}
 <main class="wrap">
-  <section class="hero">
+  <section class="hero" id="demo">
     <div>
       <div class="hero-badges">
-        <span class="pill">全拼 · 九宫格 · 纯离线中文键盘</span>
-        <span class="pill pill-moss">100% 本机离线 · 零联网</span>
+        <span class="pill">iOS 纯离线中英文输入法</span>
+        <span class="pill">全拼 · 九宫格 · 可选双拼方案 · 免完全访问</span>
       </div>
       <h1>把每天触碰最多次的屏幕，打磨到硬件级准度</h1>
-      <p>Mosto键盘是磨石工坊 · Mosto Works 独立打造的纯离线中文 iOS 键盘。开箱即用全拼全键盘与单手九宫格，融合触点几何纠错、48.3 MB 本机离线语言模型与零“完全访问”隐私边界，让每天的高频打字安静而顺手。</p>
+      <p>Mosto键盘由磨石工坊 · Mosto Works 打造，是一款 100% 本机离线的 iOS 输入法。开箱即用标准 26 键全拼与单手九宫格，内置 34.6 万+ 精选词库与 48.2 MB 双段语言模型，支持触点纠错、候选下拉按音节筛选与长按以词定字，零联网、零读取剪贴板。</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="#support">App Store 即将上架 · 启用指引</a>
-        <a class="btn btn-secondary" href="#features">了解六大核心能力</a>
+        <a class="btn btn-primary" href="#support">三步启用指引与支持</a>
+        <a class="btn btn-secondary" href="#features">查看核心能力</a>
+        <a class="btn btn-secondary" href="privacy.html">隐私承诺</a>
+      </div>
+      <div class="spec-strip" aria-label="离线引擎规格">
+        <div class="spec-cell"><div class="spec-val">34.6 万+</div><div class="spec-lbl">本机离线词库</div></div>
+        <div class="spec-cell"><div class="spec-val">48.2 MB</div><div class="spec-lbl">端侧双段模型</div></div>
+        <div class="spec-cell"><div class="spec-val">0 KB</div><div class="spec-lbl">云端联网上传</div></div>
       </div>
     </div>
-    <div class="hero-stage" aria-label="Mosto键盘触点纠错示意">
+    <div class="hero-stage" aria-label="Mosto键盘触点纠错在线演示">
       <div class="preview-bar">
-        <div class="preview-cands"><span>你好</span><span style="color:var(--sub);font-weight:500">尼好</span><span style="color:var(--sub);font-weight:500">拟好</span></div>
-        <span class="preview-fix">nihap → nihao</span>
+        <div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span id="kb-input-view" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;font-size:13.5px">nihap</span>
+          <div class="preview-cands" id="kb-cands">
+            <span id="kb-c1">你好</span>
+            <span id="kb-c2" style="color:var(--sub);font-weight:500">你好吗</span>
+            <span id="kb-c3" style="color:var(--sub);font-weight:500">你好呀</span>
+          </div>
+        </div>
+        <span class="preview-fix" id="kb-fix">按偏 p 自动纠为 o</span>
       </div>
-      <div class="key-grid">
-        <div class="kcap">Q</div><div class="kcap">W</div><div class="kcap">E</div><div class="kcap">R</div><div class="kcap">T</div><div class="kcap">Y</div>
-        <div class="kcap">A</div><div class="kcap">S</div><div class="kcap">D</div><div class="kcap">F</div><div class="kcap amber">G</div><div class="kcap">H</div>
-        <div class="kcap">123</div><div class="kcap">，↑。</div><div class="kcap" style="grid-column:span 2">空格游标</div><div class="kcap">中/英</div><div class="kcap accent">换行</div>
+      <div id="kb-visual-grid" style="display:flex;flex-direction:column;gap:5px">
+        <div style="display:grid;grid-template-columns:repeat(10,1fr);gap:4px">
+          <button type="button" class="kcap" data-k="q">q</button><button type="button" class="kcap" data-k="w">w</button><button type="button" class="kcap" data-k="e">e</button><button type="button" class="kcap" data-k="r">r</button><button type="button" class="kcap" data-k="t">t</button><button type="button" class="kcap" data-k="y">y</button><button type="button" class="kcap" data-k="u">u</button><button type="button" class="kcap" data-k="i">i</button><button type="button" class="kcap target" data-k="o">o</button><button type="button" class="kcap hit" data-k="p">p</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(9,1fr);gap:4px;padding:0 12px">
+          <button type="button" class="kcap" data-k="a">a</button><button type="button" class="kcap" data-k="s">s</button><button type="button" class="kcap" data-k="d">d</button><button type="button" class="kcap" data-k="f">f</button><button type="button" class="kcap" data-k="g">g</button><button type="button" class="kcap" data-k="h">h</button><button type="button" class="kcap" data-k="j">j</button><button type="button" class="kcap" data-k="k">k</button><button type="button" class="kcap" data-k="l">l</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding:0 22px">
+          <button type="button" class="kcap" data-k="z">z</button><button type="button" class="kcap" data-k="x">x</button><button type="button" class="kcap" data-k="c">c</button><button type="button" class="kcap" data-k="v">v</button><button type="button" class="kcap" data-k="b">b</button><button type="button" class="kcap" data-k="n">n</button><button type="button" class="kcap" data-k="m">m</button><button type="button" class="kcap" data-k="back" aria-label="退格" style="font-size:12px">删</button>
+        </div>
       </div>
-      <div style="font-size:12.5px;color:var(--sub);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
-        <span>日间暖瓷 / 夜间台灯双外观</span>
-        <span>不开启完全访问亦可完整打字</span>
+      <div class="kb-demo-pills" role="group" aria-label="点击切换触点纠错示例">
+        <button type="button" class="kb-demo-pill active" data-raw="nihap" data-c1="你好" data-c2="你好吗" data-c3="你好呀" data-fix="按偏 p 自动纠为 o" data-hit="p" data-target="o">nihap → 你好</button>
+        <button type="button" class="kb-demo-pill" data-raw="woxiangg" data-c1="我想" data-c2="我想说" data-c3="我想去" data-fix="多按尾键 g 自动去抖" data-hit="g" data-target="">woxiangg → 我想</button>
+        <button type="button" class="kb-demo-pill" data-raw="bzd" data-c1="不知道" data-c2="不知情" data-c3="标志着" data-fix="三键简拼直出高频词" data-hit="b" data-target="d">bzd → 不知道</button>
+        <button type="button" class="kb-demo-pill" data-raw="jintina" data-c1="今天" data-c2="今天天气" data-c3="今晚" data-fix="相邻换位自动扶正" data-hit="n" data-target="a">jintina → 今天</button>
+      </div>
+      <div style="font-size:12px;color:var(--sub);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <span>实心键：实际落点 · 描边键：自动扶正目标</span>
+        <span>原生简洁皮肤 / Mosto 双材质一键切换</span>
       </div>
     </div>
   </section>
 
   <div id="features" class="section-head">
     <span class="pill">六大核心能力</span>
-    <h2>为大众高频中文输入而设的精准引擎</h2>
-    <p>没有云端猜测、没有广告推送，把每一分计算留在本机输入手感上。</p>
+    <h2>为高频中文输入打磨的纯离线引擎</h2>
+    <p>没有云端猜测、没有广告推送，把全部算力与细节留在本机输入手感上。</p>
   </div>
   <section class="bento">
     <article class="card">
       <div class="icon-box">全</div>
-      <h3>全拼全键盘，整句直接顺打</h3>
-      <p>针对日常全拼习惯优化整句解码、简拼（如 bzd）与中英混输，长句首词精准命中，无需逐词确认。</p>
+      <h3>全拼全键盘与中英混输</h3>
+      <p>深度优化日常整句解码、高频简拼（如 bzd、nh）与中英免切混输；英文模式支持句首自动大写、离线下一词联想与纯字母 ABC 模式。</p>
     </article>
     <article class="card">
-      <div class="icon-box otto">九</div>
-      <h3>九宫格全拼，单手顺滑跟手</h3>
-      <p>2–9 键单手快速拼词，左侧动态拼音微调栏随打随选，右侧独立符号面板保持底栏零漂移。</p>
+      <div class="icon-box">九</div>
+      <h3>单手九宫格与 8 格主控台</h3>
+      <p>2–9 键单手速打，左侧动态拼音微调随打随选；支持 84% 竖屏单手左右贴边，顶栏齿轮直达 8 格硬件主控台。</p>
     </article>
     <article class="card">
-      <div class="icon-box amber">纠</div>
-      <h3>触点几何纠错，顺手就读准</h3>
-      <p>结合真实手指落点概率与语言统计，自动修正偏邻键、多按、漏按与相邻换位；空格后支持一键撤回原键。</p>
+      <div class="icon-box">筛</div>
+      <h3>候选下拉、单字网格与以词定字</h3>
+      <p>轻下滑展开完整候选，支持按音节前缀快速筛选、等宽 7 列单字网格与长按多字词组「以词定字」，分步选词可随时撤回上段。</p>
     </article>
     <article class="card">
-      <div class="icon-box">语</div>
-      <h3>48.3 MB 纯本机离线语言模型</h3>
-      <p>千万级开放中文语料离线蒸馏，同时承担整句解码与 38 万条上下文联想，毫秒响应、零网络等待。</p>
+      <div class="icon-box">纠</div>
+      <h3>触点几何自动纠错</h3>
+      <p>结合真实落点偏移与 63 MB 离线语言资源（34.6 万+ 精选词库与 48.2 MB 双段量化模型），扶正邻键误触、多按、漏按与换位，空格后一键撤回。</p>
     </article>
     <article class="card">
-      <div class="icon-box moss">隐</div>
-      <h3>无需“完全访问”的隐私证明</h3>
-      <p>键盘扩展全程零联网、零剪贴板读取。个人词频、双词习惯与触点偏移只留在设备本地，随删随清。</p>
+      <div class="icon-box">隐</div>
+      <h3>不开「完全访问」照常完整打字</h3>
+      <p>键盘扩展全程零联网、零读取剪贴板、零统计 SDK。「允许完全访问」仅用于启用按键震动与系统按键音，关闭状态照常完整使用。</p>
     </article>
     <article class="card">
-      <div class="icon-box">双</div>
-      <h3>高效手势与可选双拼支持</h3>
-      <p>自带标点轻上滑、空格游标微调、行内四则心算与横滑表情/颜文字面板，并可在设置中按需开启双拼方案。</p>
-    </article>
-  </section>
-
-  <div id="family" class="section-head">
-    <span class="pill pill-amber">磨石工坊 · Mosto Works</span>
-    <h2>认识住在键盘与书桌上的三位伙伴</h2>
-    <p>Mosto键盘与《摸索台灯》同属磨石工坊 · Mosto Works，在同一套日光暖瓷与夜间微光设计语言下陪伴左右。</p>
-  </div>
-  <section class="family-grid">
-    <article class="card">
-      <div class="member-tag">Moss · 摸索与好奇心</div>
-      <h3>Moss</h3>
-      <p style="color:var(--sub);margin:6px 0 0;font-size:14.5px">顶着薄荷嫩芽的绒绿小鹅卵石，象征每一次下意识按键时的好奇、轻快与克制护持。</p>
-    </article>
-    <article class="card">
-      <div class="member-tag">Mosto · 键盘里的伙伴</div>
-      <h3>Mosto</h3>
-      <p style="color:var(--sub);margin:6px 0 0;font-size:14.5px">住在键盘底栏的紫色小魔王：单击切表情、双击呼出自适应颜文字面板、长按直达键盘控制台。</p>
-    </article>
-    <article class="card">
-      <div class="member-tag">Otto · 台灯与柔和陪伴</div>
-      <h3>Otto</h3>
-      <p style="color:var(--sub);margin:6px 0 0;font-size:14.5px">头顶暖金灯珠的深蓝台灯大人，在深夜里为键盘与书桌调亮一束柔和而不刺眼的微光。</p>
+      <div class="icon-box">手</div>
+      <h3>顺手手势与可选双拼方案</h3>
+      <p>标点上滑副符号、首行上滑数字、空格游标微调、退格左划清空/删词、内置四则心算与相对日期联想；设置内提供可选双拼方案与键位练习。</p>
     </article>
   </section>
 
   <section class="card sister-banner">
     <div style="max-width:58ch">
-      <span class="pill pill-amber" style="margin-bottom:8px">同门作品 · 《摸索台灯》</span>
-      <h3 style="margin:4px 0 6px;font-size:21px">孩子摸索，大人点灯</h3>
-      <p style="margin:0;color:var(--sub);font-size:15px">《摸索台灯》（Mossling）是一款 0–3 岁亲子共玩、床头夜灯与成长手账 iOS 应用。把键盘上的安静手感带回书桌，和 Moss、Otto 一起度过温柔的夜晚。</p>
+      <span class="pill" style="margin-bottom:8px">磨石工坊同门作品 · 《摸索台灯》</span>
+      <h3 style="margin:4px 0 6px;font-size:20px">孩子摸索，大人点灯</h3>
+      <p style="margin:0;color:var(--sub);font-size:14.5px">同属「磨石工坊 · Mosto Works」的 0–3 岁离线亲子夜灯与成长记录应用，坚持同等纯离线与零追踪边界。</p>
     </div>
     <div class="hero-cta">
-      <a class="btn btn-primary" href="{MOSSLING_STORE}">前往 App Store 了解《摸索台灯》</a>
-      <a class="btn btn-secondary" href="{MOSSLING_SITE}">访问磨石工坊总站</a>
+      <a class="btn btn-primary" href="{MOSSLING_STORE}" rel="noopener noreferrer">在 App Store 查看《摸索台灯》</a>
+      <a class="btn btn-secondary" href="{MOSSLING_PAGE}">了解《摸索台灯》</a>
     </div>
   </section>
 
   <div id="support" class="section-head">
-    <span class="pill pill-moss">官方支持中心</span>
-    <h2>启用指南与常见问题</h2>
-    <p>三步开启 Mosto键盘；如在使用中需要协助，欢迎查阅下方常见问题或通过 App Store 商品页联系开发者。</p>
+    <span class="pill">官方支持中心</span>
+    <h2>启用指南、联系方式与常见问题</h2>
+    <p>三步开启 Mosto键盘；如在使用、隐私合规或权利通知方面需要协助，欢迎直接通过下方官方邮箱联系。</p>
   </div>
   <section class="support-grid">
     <div class="card">
@@ -707,35 +764,74 @@ details p{{margin:8px 0 0;color:var(--sub);font-size:14.5px}}
       <ol class="steps">
         <li>打开 iPhone 的 <strong>设置 › 通用 › 键盘 › 键盘</strong>；</li>
         <li>轻点 <strong>添加新键盘</strong>，在列表中选中 <strong>Mosto键盘</strong>；</li>
-        <li>在任意输入框长按地球键切换至 Mosto键盘即可使用（不开启“允许完全访问”也可正常完成全部输入与纠错）。</li>
+        <li>在任意输入框长按地球键切换至 Mosto键盘即可使用（不开启“允许完全访问”也能正常完成全部输入与纠错）。</li>
       </ol>
-      <div style="margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--surface-muted);font-size:14px;color:var(--sub)">
-        反馈与协助：请通过 <strong>App Store 商品页支持入口</strong> 或 <strong>TestFlight 反馈功能</strong> 与磨石工坊 · Mosto Works 取得联系，我们会在第一时间跟进处理。
+      <div class="contact-box">
+        <div><strong>技术支持与问题反馈</strong>：<a href="mailto:support@mostoworks.com">support@mostoworks.com</a></div>
+        <div style="margin-top:4px"><strong>隐私与合规联络</strong>：<a href="mailto:privacy@mostoworks.com">privacy@mostoworks.com</a></div>
+        <div style="margin-top:4px"><strong>商务与媒体联系</strong>：<a href="mailto:hello@mostoworks.com">hello@mostoworks.com</a></div>
       </div>
     </div>
     <div class="card">
       <h3 style="margin:0 0 6px">常见问答</h3>
       <details open>
         <summary>不开启“允许完全访问”也能使用吗？</summary>
-        <p>可以。全拼、九宫格、可选双拼、触点纠错、词库联想与表情/颜文字面板均 100% 本地运行，无需“允许完全访问”。该系统开关仅用于开启按键震动与系统声效。</p>
+        <p>可以。全拼、九宫格、可选双拼、触点纠错、候选网格与表情/颜文字面板均 100% 本地运行，无需“允许完全访问”。该系统开关仅用于开启按键震动与系统声效。</p>
       </details>
       <details>
-        <summary>如何在全拼、九宫格与可选双拼之间切换？</summary>
-        <p>在 Mosto键盘中轻点顶栏右侧齿轮图标，或长按底栏 Mosto 图标打开控制台，即可直接切换全拼 / 双拼、九宫格 / 全键盘以及日光 / 夜灯外观。</p>
+        <summary>如何在全拼、九宫格、可选双拼与皮肤之间切换？</summary>
+        <p>在 Mosto键盘中轻点顶栏右侧齿轮打开 8 格主控台，即可切换全拼 / 双拼、26 键 / 九宫格、单手模式、纯字母 ABC 与原生简洁 / Mosto 外观。</p>
+      </details>
+      <details>
+        <summary>如何使用下拉单字网格与长按「以词定字」？</summary>
+        <p>组字时向下轻拉候选栏或轻点右侧箭头展开完整列表，顶部可按音节前缀快速筛选，底部可切换等宽单字网格；长按任意多字词组即可唤出「以词定字」条直接选取单字。</p>
       </details>
       <details>
         <summary>如何清除我学过的词和触点习惯？</summary>
         <p>在键盘内打开控制台 › 更多 › 本机词库，轻点“清空已学习的词语与触点习惯”即可立即清空；卸载应用后所有本地记录也会随系统容器彻底删除。</p>
-      </details>
-      <details>
-        <summary>键盘内为什么不支持联网云同步？</summary>
-        <p>我们希望键盘扩展成为绝对可信的纯离线输入工具：不发起网络请求、不读写剪贴板、不采集任何个人输入习惯，彻底消除隐忧。</p>
       </details>
     </div>
   </section>
 
   {footer_html()}
 </main>
+<script>
+(function(){{
+  function getS(k){{try{{return localStorage.getItem(k)}}catch(e){{return null}}}}
+  function setS(k,v){{try{{localStorage.setItem(k,v)}}catch(e){{}}}}
+  var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var saved = getS("mosto-theme");
+  var isDark = saved ? saved === "dark" : prefersDark;
+  var btn = document.getElementById("kb-theme-btn");
+  function apply(d){{
+    isDark = d; setS("mosto-theme", d ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", d ? "dark" : "light");
+    if(btn) btn.textContent = d ? "浅色" : "深色";
+  }}
+  apply(isDark);
+  if(btn) btn.addEventListener("click", function(){{ apply(!isDark); }});
+  var pills = document.querySelectorAll(".kb-demo-pill");
+  var inp = document.getElementById("kb-input-view");
+  var c1 = document.getElementById("kb-c1"), c2 = document.getElementById("kb-c2"), c3 = document.getElementById("kb-c3");
+  var fix = document.getElementById("kb-fix");
+  var keys = document.querySelectorAll(".kcap");
+  function showCase(p){{
+    pills.forEach(function(x){{ x.classList.toggle("active", x === p); }});
+    if(inp) inp.textContent = p.getAttribute("data-raw") || "";
+    if(c1) c1.textContent = p.getAttribute("data-c1") || "";
+    if(c2) c2.textContent = p.getAttribute("data-c2") || "";
+    if(c3) c3.textContent = p.getAttribute("data-c3") || "";
+    if(fix) fix.textContent = p.getAttribute("data-fix") || "";
+    var hit = p.getAttribute("data-hit") || "", target = p.getAttribute("data-target") || "";
+    keys.forEach(function(k){{
+      var ch = k.getAttribute("data-k");
+      k.classList.toggle("hit", ch === hit);
+      k.classList.toggle("target", ch === target);
+    }});
+  }}
+  pills.forEach(function(p){{ p.addEventListener("click", function(){{ showCase(p); }}); }});
+}})();
+</script>
 </body>
 </html>
 """
@@ -749,6 +845,7 @@ def render_compat_stub(filename, title):
 <meta http-equiv="refresh" content="0; url=notices.html">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} · Mosto键盘</title>
+<link rel="canonical" href="https://mostoworks.com/keyboard/notices.html">
 {FAVICON_TAGS}
 <style>{SHARED_CSS}</style>
 </head>
@@ -775,11 +872,12 @@ def main():
                 LEGAL_PAGE.format(
                     title=html.escape(title),
                     effective=html.escape(EFFECTIVE),
+                    canonical=f"https://mostoworks.com/keyboard/{did}.html",
                     favicons=FAVICON_TAGS,
                     css=SHARED_CSS,
                     nav=nav_html(did),
                     body=render_legal_body(sections),
-                    actions=render_legal_actions(actions),
+                    actions=render_legal_actions(did, actions),
                     footer=footer_html(),
                 )
             )

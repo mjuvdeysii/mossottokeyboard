@@ -32,8 +32,8 @@ struct XiaoheGuideContent: View {
                 XiaoheDrill()
                 Divider()
                 HStack(spacing: 12) {
-                    Legend(color: MossOttoStyle.violet, text: "zh / ch / sh")
-                    Legend(color: MossOttoStyle.inkSecondary, text: "韵母")
+                    Legend(color: MossOttoStyle.violet, text: "zh / ch / sh", filledSquare: true)
+                    Legend(color: MossOttoStyle.inkSecondary, text: "韵母", filledSquare: false)
                     Spacer(minLength: 0)
                     Text("其余声母即键帽本字")
                         .font(.caption)
@@ -272,10 +272,20 @@ struct ChartKey: View {
 
 private struct Legend: View {
     let color: Color, text: String
+    var filledSquare: Bool = true
     var body: some View {
         HStack(spacing: 5) {
-            Circle().fill(color).frame(width: 8, height: 8)
-            Text(text).foregroundStyle(MossOttoStyle.inkSecondary)
+            if filledSquare {
+                RoundedRectangle(cornerRadius: 2.5, style: .continuous)
+                    .fill(color)
+                    .frame(width: 8, height: 8)
+            } else {
+                Circle()
+                    .strokeBorder(color, lineWidth: 1.5)
+                    .frame(width: 8, height: 8)
+            }
+            Text(text).foregroundStyle(filledSquare ? MossOttoStyle.inkPrimary : MossOttoStyle.inkSecondary)
+                .fontWeight(filledSquare ? .semibold : .regular)
         }
     }
 }

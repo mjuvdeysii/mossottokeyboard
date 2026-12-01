@@ -37,7 +37,12 @@ final class EngineHost {
         ?? CTFontCreateWithName("PingFangSC-Regular" as CFString, 17, nil)
     private static var cachedEnglish: EnglishLexicon?
     private static var cachedEmojiHints: [String: [String]]?
-    private static var cachedReadings: [Character: [UInt16]]?
+    private static let readingsLock = NSLock()
+    private static var _cachedReadings: [Character: [UInt16]]?
+    private static var cachedReadings: [Character: [UInt16]]? {
+        get { readingsLock.lock(); defer { readingsLock.unlock() }; return _cachedReadings }
+        set { readingsLock.lock(); defer { readingsLock.unlock() }; _cachedReadings = newValue }
+    }
     private static var cachedLexicon: Lexicon?
     private static var cachedGrammar: Grammar?
     private static var cachedSentence: Grammar?

@@ -324,7 +324,7 @@ final class KeyView: UIView {
             if spec.action == .space && spec.isSmartSpace {
                 label.textColor = Theme.correctedMark.resolvedColor(with: t)
             } else {
-                let spaceAlpha: CGFloat = UIAccessibility.isDarkerSystemColorsEnabled ? 0.88 : 0.70
+                let spaceAlpha: CGFloat = UIAccessibility.isDarkerSystemColorsEnabled ? 0.96 : 0.90
                 label.textColor = spec.action == .space ? Theme.secondaryText.withAlphaComponent(spaceAlpha).resolvedColor(with: t) : restFg
             }
             icon.tintColor = restFg
@@ -669,7 +669,7 @@ final class KeyPreview: UIView {
         surfaceLayer.borderColor = isFlicked ? Theme.correctedMark.resolvedColor(with: t).cgColor : nil
         CATransaction.commit()
         layer.shadowOpacity = t.userInterfaceStyle == .dark ? 0.36 : 0.16
-        layer.shadowColor = (Theme.plain ? Theme.hex(0x13241E) : Theme.deepViolet).cgColor
+        layer.shadowColor = (Theme.plain ? UIColor.black : Theme.deepViolet).cgColor
         label.font = Theme.font(28, .medium)
         label.textColor = isFlicked ? Theme.correctedMark : Theme.keyText
     }
@@ -831,7 +831,7 @@ final class AltPopup: UIView {
         surfaceLayer.colors = [bubbleResolved.cgColor, Theme.mix(bubbleResolved, fnResolved, 0.22).cgColor]
         CATransaction.commit()
         layer.shadowOpacity = t.userInterfaceStyle == .dark ? 0.36 : 0.16
-        layer.shadowColor = (Theme.plain ? Theme.hex(0x13241E) : Theme.deepViolet).cgColor
+        layer.shadowColor = (Theme.plain ? UIColor.black : Theme.deepViolet).cgColor
         let reduceMotion = UIAccessibility.isReduceMotionEnabled
         let indicatorColor = (Theme.plain ? Theme.selectionText : Theme.correctedMark).resolvedColor(with: t).cgColor
 
@@ -2283,7 +2283,7 @@ final class KeyboardView: UIView {
         tr.altOptions = [alt] + kv.spec.moreAlts
         if tr.altOptions.count == 1 {
             showPreview(tr, text: alt)
-            tr.preview?.label.textColor = Theme.correctedMark
+            tr.preview?.setFlicked(true)
             lastPreviewShownForTests = (tr.preview != nil && tr.preview?.isHidden == false)
         } else {
             recyclePreview(tr.preview); tr.preview = nil

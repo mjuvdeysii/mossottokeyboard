@@ -1,3 +1,4 @@
+#if DEBUG
 import UIKit
 import SwiftUI
 
@@ -266,7 +267,7 @@ enum SnapshotRenderer {
                     root.addSubview(panel)
                     kb.isHidden = true; bar.isHidden = true   // as in the keyboard: the panel replaces them
                     panel.setNight(night)
-                    panel.setLearned("词库 1866491 条 · 已学习 0 个词")
+                    panel.setLearned("词库 346768 条 · 已学习 0 个词")
                     if shot.panel == "settings_noaccess" {
                         // as KeyboardViewController.applySettings shows it without 允许完全访问
                         panel.setFeedbackAvailable(false)
@@ -416,3 +417,8 @@ enum SnapshotRenderer {
         CFRunLoopWakeUp(CFRunLoopGetMain())
     }
 }
+#else
+enum SnapshotRenderer {
+    static let requested = false
+}
+#endif

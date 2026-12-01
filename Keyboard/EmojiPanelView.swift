@@ -385,6 +385,7 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
         mostoReturnButton.addTarget(self, action: #selector(backTapped), for: .touchUpInside)
 
         deleteButton.setImage(UIImage(systemName: "delete.left", withConfiguration: cfg), for: .normal)
+        deleteButton.accessibilityLabel = "删除"
         deleteButton.addTarget(self, action: #selector(deleteDown), for: .touchDown)
         deleteButton.addTarget(self, action: #selector(deleteUp), for: [.touchUpInside, .touchUpOutside, .touchCancel])
 
@@ -402,11 +403,10 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
             b.layer.cornerCurve = .continuous
             dockBar.addSubview(b)
         }
-        returnButton.backgroundColor = Theme.accentKey
-        returnButton.setTitleColor(Theme.accentText, for: .normal)
         applyLips()
 
         let tabCfg = UIImage.SymbolConfiguration(pointSize: 15, weight: .regular)
+        emojiSwitchTab.imageView?.overrideUserInterfaceStyle = .light
         emojiSwitchTab.setImage(UIImage(systemName: "face.smiling", withConfiguration: tabCfg), for: .normal)
         emojiSwitchTab.tintColor = Theme.secondaryText
         emojiSwitchTab.accessibilityLabel = "切换回表情"
@@ -418,6 +418,7 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
 
         for (i, (name, symbol)) in ([("常用", "clock")] + Self.categoryNames).enumerated() {
             let b = UIButton(type: .system)
+            if symbol == "face.smiling" { b.imageView?.overrideUserInterfaceStyle = .light }
             b.setImage(UIImage(systemName: symbol, withConfiguration: tabCfg), for: .normal)
             b.tintColor = Theme.secondaryText
             b.tag = i
@@ -467,7 +468,7 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
         dockHairline.backgroundColor = Theme.separator.resolvedColor(with: t).cgColor
         moodHairline.backgroundColor = Theme.separator.resolvedColor(with: t).cgColor
         moodMostoBadge.backgroundColor = Theme.preeditPillBg
-        for (b, lip) in [(backButton, Theme.functionLip), (mostoReturnButton, Theme.functionLip), (deleteButton, Theme.functionLip), (returnButton, Theme.accentLip)] {
+        for (b, lip) in [(backButton, Theme.functionLip), (mostoReturnButton, Theme.functionLip), (deleteButton, Theme.functionLip), (returnButton, Theme.functionLip)] {
             b.layer.shadowColor = lip.resolvedColor(with: t).cgColor
             b.layer.shadowOpacity = 1
             b.layer.shadowRadius = Metrics.shadowBlur
@@ -480,8 +481,8 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
         let retCfg = UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold)
         mostoReturnButton.setImage(UIImage(systemName: "keyboard.chevron.compact.down", withConfiguration: retCfg), for: .normal)
         mostoReturnButton.tintColor = Theme.keyText
-        returnButton.backgroundColor = Theme.accentKey
-        returnButton.setTitleColor(Theme.accentText, for: .normal)
+        returnButton.backgroundColor = Theme.functionKey
+        returnButton.setTitleColor(Theme.keyText, for: .normal)
         emojiSwitchTab.tintColor = Theme.secondaryText.resolvedColor(with: t)
         emojiSwitchTab.backgroundColor = .clear
         if let kaomojiTab = tabButtons.last {
@@ -1389,7 +1390,8 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
         selected = s
         for (i, b) in tabButtons.enumerated() {
             b.tintColor = (i == s ? Theme.keyText : Theme.secondaryText).resolvedColor(with: traitCollection)
-            b.backgroundColor = i == s ? Theme.functionKey : .clear
+            b.backgroundColor = i == s ? Theme.preeditPillBg : .clear
+            b.accessibilityTraits = i == s ? [.button, .selected] : .button
             b.isEnabled = !sections[i].items.isEmpty
         }
         ensureSelectedTabVisible(animated: animated)
@@ -1440,12 +1442,21 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
     @objc private func settingsTapped() { onSettings?() }
 
     @objc private func deleteDown() {
-        onDelete?()
         deleteTimer?.invalidate()
+        deleteTimer = nil
+        onDelete?()
+        guard !isHidden, window != nil else { return }
         let t = Timer(timeInterval: 0.45, repeats: false) { [weak self] _ in
-            let r = Timer(timeInterval: 0.09, repeats: true) { [weak self] _ in self?.onDelete?() }
+            guard let self, !self.isHidden, self.window != nil else { return }
+            let r = Timer(timeInterval: 0.09, repeats: true) { [weak self] timer in
+                guard let self, !self.isHidden, self.window != nil else {
+                    timer.invalidate()
+                    return
+                }
+                self.onDelete?()
+            }
             RunLoop.main.add(r, forMode: .common)
-            self?.deleteTimer = r
+            self.deleteTimer = r
         }
         RunLoop.main.add(t, forMode: .common)
         deleteTimer = t
@@ -1699,12 +1710,21 @@ final class SymbolPanelView: UIView, UICollectionViewDataSource, UICollectionVie
     @objc private func returnTapped() { onReturn?() }
 
     @objc private func deleteDown() {
-        onDelete?()
         deleteTimer?.invalidate()
+        deleteTimer = nil
+        onDelete?()
+        guard !isHidden, window != nil else { return }
         let t = Timer(timeInterval: 0.45, repeats: false) { [weak self] _ in
-            let r = Timer(timeInterval: 0.09, repeats: true) { [weak self] _ in self?.onDelete?() }
+            guard let self, !self.isHidden, self.window != nil else { return }
+            let r = Timer(timeInterval: 0.09, repeats: true) { [weak self] timer in
+                guard let self, !self.isHidden, self.window != nil else {
+                    timer.invalidate()
+                    return
+                }
+                self.onDelete?()
+            }
             RunLoop.main.add(r, forMode: .common)
-            self?.deleteTimer = r
+            self.deleteTimer = r
         }
         RunLoop.main.add(t, forMode: .common)
         deleteTimer = t

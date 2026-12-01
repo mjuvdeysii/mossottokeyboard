@@ -410,11 +410,17 @@ final class KeyboardViewController: UIInputViewController {
                 return .unavailable
             }
             if d < 0 {
+                if self.cursorDragBefore.isEmpty, let fresh = proxy.documentContextBeforeInput, !fresh.isEmpty {
+                    self.cursorDragBefore = Array(fresh)
+                }
                 guard let ch = self.cursorDragBefore.popLast() else { return .hitStart }
                 self.cursorDragAfterReversed.append(ch)
                 proxy.adjustTextPosition(byCharacterOffset: -ch.utf16.count)
                 return .moved(crossedNewline: ch == "\n")
             } else {
+                if self.cursorDragAfterReversed.isEmpty, let fresh = proxy.documentContextAfterInput, !fresh.isEmpty {
+                    self.cursorDragAfterReversed = Array(fresh.reversed())
+                }
                 guard let ch = self.cursorDragAfterReversed.popLast() else { return .hitEnd }
                 self.cursorDragBefore.append(ch)
                 proxy.adjustTextPosition(byCharacterOffset: ch.utf16.count)
@@ -604,8 +610,10 @@ final class KeyboardViewController: UIInputViewController {
                     map[key] = val
                 }
             }
-            self?.supplementaryShortcuts = map
-            self?.engine.setSupplementaryShortcuts(map)
+            DispatchQueue.main.async { [weak self] in
+                self?.supplementaryShortcuts = map
+                self?.engine.setSupplementaryShortcuts(map)
+            }
         }
     }
 
@@ -1419,9 +1427,12 @@ final class KeyboardViewController: UIInputViewController {
            let ch = typed.first, ch.isASCII, ch.isLetter || ch.isNumber,
            let prev = priorContext.last, Self.isCJKHanzi(prev) {
             host.insertText(" " + typed)
+            lastCommittedContext = String((lastCommittedContext + " " + typed).suffix(16))
         } else {
             host.insertText(typed)
+            lastCommittedContext = String((lastCommittedContext + typed).suffix(16))
         }
+        lastInsertedSpace = false
         if !chinese, !isSecureField, !enPureLettersOn, english != nil {
             enTaps.append(tap)
             enTyped += typed
@@ -2041,7 +2052,7 @@ final class KeyboardViewController: UIInputViewController {
         }
         candidateBar.update(preedit: displayPreedit, candidates: r.candidates)
         if let g = gridIfLoaded, !g.isHidden {
-            g.setCompositionContext(committed: committedParts.map(\.text).joined(), remaining: displayPreedit)
+            g.setCompositionContext(committed: committedParts.map(\.text).joined(), remaining: displayPreedit, isT9: isT9)
             g.show(r.candidates, preserveFilter: true)
         }
         updateSyllablePicker(out.choices)
@@ -2057,7 +2068,7 @@ final class KeyboardViewController: UIInputViewController {
     /// current, else decoded at once — this waits only for a decode already under way.
     private func currentResult() -> Decoder.Result? {
         if resultGeneration == generation, let r = result { return r }
-        guard !taps.isEmpty, let out = engine.decodeWithTimeout(taps, literal: literalGeneration, hasCommittedParts: !committedParts.isEmpty, generation: generation, timeout: Bundle.main.bundlePath.hasSuffix(".appex") ? 0.025 : 0.5) else { return result }
+        guard !taps.isEmpty, let out = engine.decodeWithTimeout(taps, literal: literalGeneration, hasCommittedParts: !committedParts.isEmpty, generation: generation, timeout: Bundle.main.bundlePath.hasSuffix(".appex") ? 0.025 : 0.5) else { return nil }
         show(out, generation: generation)
         return out.result
     }
@@ -2669,13 +2680,26 @@ final class KeyboardViewController: UIInputViewController {
             }
         }
         g.onLongPress = { [weak self] i in self?.offerForget(i) }
-        g.onSelectExtractedChar = { [weak self] ch in
+        g.onSelectExtractedChar = { [weak self] ch, consumedTaps in
             guard let self else { return }
             self.feel(.candidate)
+            let count = consumedTaps > 0 ? min(consumedTaps, self.taps.count) : self.taps.count
+            let usedTaps = count > 0 ? Array(self.taps.prefix(count)) : []
             self.insertCommitted(ch)
-            self.lastCommittedWord = ch
-            self.clearComposition()
-            self.requestPredictions(after: self.lastCommittedContext)
+            if count > 0 {
+                self.taps.removeFirst(count)
+            }
+            if !self.taps.isEmpty {
+                self.committedParts.append((text: ch, ids: []))
+                self.committedPartTaps.append(usedTaps)
+                self.lastCommittedWord = ch
+                self.engine.setContext(self.lastCommittedContext)
+                self.refresh()
+            } else {
+                self.lastCommittedWord = ch
+                self.clearComposition()
+                self.requestPredictions(after: self.lastCommittedContext)
+            }
         }
         g.onClose = { [weak self] in self?.showGrid(false) }
         g.onUndoSegment = { [weak self] in self?.feel(.candidate); self?.undoLastCommittedSegment() }
@@ -2729,11 +2753,13 @@ final class KeyboardViewController: UIInputViewController {
             let availW = max(0, cb.width - insetL - insetR)
             let ohSpan = keyboard.activeContentSpan(forWidth: availW)
             g.frame = CGRect(x: insetL + ohSpan.originX, y: cb.minY + topBarH, width: ohSpan.width, height: max(0, cb.height - topBarH))
-            let remain = taps.contains(where: { $0.group }) ? (result?.preedit.trimmingCharacters(in: .whitespaces) ?? "") : String(taps.map(\.key))
-            g.setCompositionContext(committed: committedParts.map(\.text).joined(), remaining: remain)
+            let isT9 = taps.contains(where: { $0.group })
+            let remain = isT9 ? (result?.preedit.trimmingCharacters(in: .whitespaces) ?? "") : String(taps.map(\.key))
+            g.setCompositionContext(committed: committedParts.map(\.text).joined(), remaining: remain, isT9: isT9)
             if taps.isEmpty, !enSuggestions.isEmpty { g.show(englishCandidates()) }
             else if taps.isEmpty, !predictions.isEmpty { g.show(predictionCandidates()) }
             else if let r = result { g.show(r.candidates) }
+            else { g.show([]) }
             g.isHidden = false
             root.bringSubviewToFront(g)
         } else {
@@ -2878,7 +2904,7 @@ final class KeyboardViewController: UIInputViewController {
         let p = SymbolPanelView()
         p.isHidden = true
         root.addSubview(p)
-        p.onSymbol = { [weak self] s in self?.symbol(s) }
+        p.onSymbol = { [weak self] s in self?.handle(.char(s), tap: nil) }
         p.onDelete = { [weak self] in
             guard let self else { return }
             self.feel(.key(.delete))

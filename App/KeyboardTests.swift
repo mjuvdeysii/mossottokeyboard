@@ -1,3 +1,4 @@
+#if DEBUG
 import UIKit
 
 /// A text field for the test bench: the same calls the system's proxy takes, applied to a string with a cursor and
@@ -5617,13 +5618,63 @@ enum KeyboardTests {
             "r123.Industrial Companion App palette passes WCAG AA in Day and Night",
             "ink=(\(String(format: "%.1f", dayInkCR)),\(String(format: "%.1f", nightInkCR))) sub=(\(String(format: "%.1f", daySubCR)),\(String(format: "%.1f", nightSubCR))) cta=(\(String(format: "%.1f", dayCtaCR)),\(String(format: "%.1f", nightCtaCR)))")
 
-        // 3. CompanionKeyboardStudioHero renders cleanly in Day & Night and About/Hero avoid leaking third-party marks
+        // 3. CompanionKeyboardStudioHero renders cleanly in Day/Night with trademark-clean Home copy
         let dayHero = CompanionKeyboardStudioHero.renderSnapshotSizeForTests(width: 370, night: false)
         let nightHero = CompanionKeyboardStudioHero.renderSnapshotSizeForTests(width: 370, night: true)
         let noTrademarkLeak = !CompanionCapabilitiesSection.items.contains(where: { $0.title.contains("小鹤") || $0.detail.contains("小鹤") })
         log(dayHero.width > 300 && dayHero.height > 180 && nightHero.width > 300 && nightHero.height > 180 && noTrademarkLeak,
             "r123.CompanionKeyboardStudioHero renders cleanly in Day/Night with trademark-clean Home copy",
             "day=\(dayHero) night=\(nightHero) clean=\(noTrademarkLeak)")
+
+        // 4. Post-audit P0/P1 hardening: T9 prefixBar safety, 5-prefix single-char preservation,
+        //    plain dark correctedMark WCAG AA contrast, and ABC+pangu spacing without per-letter spaces.
+        grid.setCompositionContext(committed: "", remaining: "zhongguo", isT9: true)
+        let t9Labels = grid.prefixOptionLabelsForTests
+        let t9Clean = t9Labels == ["前2字", "单字"]
+        let manyPrefixCands = [
+            Candidate(text: "我们今天去", tapCount: 13, syllables: [1, 2, 3, 4, 5], corrected: false, score: 10),
+            Candidate(text: "我们今天", tapCount: 11, syllables: [1, 2, 3, 4], corrected: false, score: 9),
+            Candidate(text: "我们今", tapCount: 8, syllables: [1, 2, 3], corrected: false, score: 8),
+            Candidate(text: "我们", tapCount: 5, syllables: [1, 2], corrected: false, score: 7),
+            Candidate(text: "我", tapCount: 2, syllables: [1], corrected: false, score: 6),
+        ]
+        grid.setCompositionContext(committed: "", remaining: "womenjintianqu", isT9: false)
+        grid.show(manyPrefixCands)
+        let keepsShortest = grid.prefixOptionLabelsForTests.last == "wo · 单字"
+
+        let prevPlain = Theme.plain
+        Theme.plain = true
+        defer { Theme.plain = prevPlain }
+        let darkMarkOnKeyCR = cr(Theme.correctedMark, Theme.key, .dark)
+        let darkMarkOnPanelCR = cr(Theme.correctedMark, Theme.panel, .dark)
+        let dayMarkOnPanelCR = cr(Theme.correctedMark, Theme.panel, .light)
+        let plainMarkAA = darkMarkOnKeyCR >= 4.5 && darkMarkOnPanelCR >= 4.5 && dayMarkOnPanelCR >= 4.5
+
+        var abcPanguClean = false
+        if let kb = makeKeyboard(scheme: 1, grid: false, in: window) {
+            let (vc, h) = kb
+            let s = KeyboardSettings.shared
+            let savedPangu = s.panguSpacing
+            let savedPure = s.enPureLetters
+            defer {
+                s.panguSpacing = savedPangu
+                s.enPureLetters = savedPure
+                vc.applySettings()
+            }
+            s.panguSpacing = true
+            s.enPureLetters = true
+            vc.applySettings()
+            h.insertText("测试")
+            vc.handle(.toggleLanguage, tap: nil)
+            for ch in ["a", "b", "c"] {
+                vc.handle(.char(ch), tap: Tap.exact(ch.first!))
+            }
+            abcPanguClean = (h.string == "测试 abc")
+        }
+
+        log(t9Clean && keepsShortest && plainMarkAA && abcPanguClean,
+            "r123.Post-audit P0/P1 fixes hold (T9 prefix, shortest chip, plain dark mark AA, ABC+pangu)",
+            "t9=\(t9Labels) shortest=\(keepsShortest) markCR=(\(String(format: "%.1f", darkMarkOnKeyCR)),\(String(format: "%.1f", darkMarkOnPanelCR)),\(String(format: "%.1f", dayMarkOnPanelCR))) abcPangu=\(abcPanguClean)")
     }
 }
 
@@ -5647,3 +5698,4 @@ struct SeededRandom: RandomNumberGenerator {
         return (-2 * log(u1)).squareRoot() * cos(2 * Double.pi * u2)
     }
 }
+#endif

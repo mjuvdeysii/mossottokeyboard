@@ -111,12 +111,12 @@ struct EnableContent: View {
                 }
                 Group {
                     if SnapshotRenderer.requested {
-                        Text("全拼输入 nihao 或切换九宫格打一句“你好”试试")
+                        Text("全拼打 nihao 或九宫格输入“你好”")
                             .font(.subheadline)
-                            .foregroundStyle(MossOttoStyle.inkSecondary.opacity(0.68))
+                            .foregroundStyle(MossOttoStyle.inkSecondary.opacity(0.85))
                             .frame(maxWidth: .infinity, minHeight: 38, alignment: .topLeading)
                     } else {
-                        TextField("全拼输入 nihao 或切换九宫格打一句“你好”试试", text: $text, axis: .vertical)
+                        TextField("全拼打 nihao 或九宫格输入“你好”", text: $text, axis: .vertical)
                             .lineLimit(2...4)
                             .focused(typing)
                             .font(.subheadline)
@@ -146,7 +146,10 @@ struct EnableContent: View {
                     .strokeBorder(verified ? MossOttoStyle.moss.opacity(0.65) : MossOttoStyle.hairline, lineWidth: verified ? 1.1 : 0.5)
             )
             .onChange(of: verified) { ok in
-                if ok { UINotificationFeedbackGenerator().notificationOccurred(.success) }
+                if ok {
+                    KeyboardStatus.markVerified()
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                }
             }
 
             HStack(spacing: 6) {
@@ -157,7 +160,7 @@ struct EnableContent: View {
                     .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
                 Text("磨石工坊 · Mosto Works · 纯离线输入")
                     .font(.caption2.weight(.medium))
-                    .foregroundStyle(MossOttoStyle.inkSecondary.opacity(0.75))
+                    .foregroundStyle(MossOttoStyle.inkSecondary.opacity(0.85))
             }
             .padding(.top, 2)
         }
@@ -165,13 +168,15 @@ struct EnableContent: View {
 }
 
 enum KeyboardStatus {
-    /// Reads global defaults read-only to see if the keyboard extension has been added in iOS Settings.
+    private static let verifiedKey = "mosto.companion.keyboardVerified"
+
+    /// App-owned local verification status (strictly CA92.1-compliant; never reads system-owned defaults).
     static func isAdded() -> Bool {
-        guard let list = UserDefaults.standard.object(forKey: "AppleKeyboards") as? [String] else { return false }
-        let ext = Bundle.main.builtInPlugInsURL.flatMap { u in
-            (try? FileManager.default.contentsOfDirectory(at: u, includingPropertiesForKeys: nil))?.compactMap { Bundle(url: $0)?.bundleIdentifier }
-        } ?? []
-        return list.contains { ext.contains($0) }
+        UserDefaults.standard.bool(forKey: verifiedKey)
+    }
+
+    static func markVerified() {
+        UserDefaults.standard.set(true, forKey: verifiedKey)
     }
 }
 
@@ -265,8 +270,8 @@ private struct EnableStepRow: View {
     var body: some View {
         let dark = colorScheme == .dark
         let violet = Color(uiColor: EnablePalette.violet(dark: dark))
-        let gold = Color(uiColor: EnablePalette.amber(dark: dark))
-        let tint: Color = art == .globe ? gold : violet
+        let steel = MossOttoStyle.ottoIndigo
+        let tint: Color = art == .globe ? steel : violet
         let symbolName: String = {
             switch art {
             case .settings: return "gearshape.fill"
