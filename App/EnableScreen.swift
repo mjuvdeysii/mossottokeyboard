@@ -160,7 +160,7 @@ struct EnableContent: View {
                     .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
                 Text("磨石工坊 · Mosto Works · 纯离线输入")
                     .font(.caption2.weight(.medium))
-                    .foregroundStyle(MossOttoStyle.inkSecondary.opacity(0.85))
+                    .foregroundStyle(MossOttoStyle.inkSecondary)
             }
             .padding(.top, 2)
         }

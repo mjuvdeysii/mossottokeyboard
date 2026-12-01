@@ -1115,7 +1115,7 @@ final class KeyboardView: UIView {
     private func updateTrackpadRulerColors() {
         let t = traitCollection
         let clamped = trackpadEndStop != 0
-        let stopColor = Theme.plain ? Theme.selection : Theme.dyn(Theme.gold, Theme.goldGlow)
+        let stopColor = Theme.plain ? Theme.correctedMark : Theme.dyn(Theme.gold, Theme.goldGlow)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         trackpadAxis.backgroundColor = Theme.separator.resolvedColor(with: t).withAlphaComponent(0.55).cgColor

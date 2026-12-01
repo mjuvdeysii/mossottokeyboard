@@ -196,7 +196,7 @@ struct CompanionKeyboardStudioHero: View {
         var accentTop: Color {
             switch self {
             case .plainDay: return Color(uiColor: MossOttoStyle.hex(0x0E74DA))
-            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x1478EC))
+            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x046FE6))
             case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0xE7B54D))
             case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0xE0AB45))
             }
@@ -1493,10 +1493,10 @@ private struct StudioVersionFooter: View {
             }
             Text(versionLine)
                 .font(.caption2.weight(.medium).monospacedDigit())
-                .foregroundStyle(MossOttoStyle.inkSecondary.opacity(0.82))
+                .foregroundStyle(MossOttoStyle.inkSecondary)
             Text("© 2026 磨石工坊 · Mosto Works")
                 .font(.caption2)
-                .foregroundStyle(MossOttoStyle.inkSecondary.opacity(0.68))
+                .foregroundStyle(MossOttoStyle.inkSecondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
@@ -1816,6 +1816,8 @@ struct MosslingAppStoreSheet: UIViewControllerRepresentable {
         vc.loadProduct(withParameters: [SKStoreProductParameterITunesItemIdentifier: NSNumber(value: MosslingLink.appleID)]) { ok, _ in
             if !ok {
                 DispatchQueue.main.async {
+                    guard !context.coordinator.didDismiss else { return }
+                    context.coordinator.didDismiss = true
                     context.coordinator.dismiss()
                     UIApplication.shared.open(MosslingLink.appStoreURL)
                 }
@@ -1826,10 +1828,16 @@ struct MosslingAppStoreSheet: UIViewControllerRepresentable {
 
     func updateUIViewController(_ uiViewController: SKStoreProductViewController, context: Context) {}
 
+    static func dismantleUIViewController(_ uiViewController: SKStoreProductViewController, coordinator: Coordinator) {
+        coordinator.didDismiss = true
+    }
+
     final class Coordinator: NSObject, SKStoreProductViewControllerDelegate {
         let dismiss: DismissAction
+        var didDismiss = false
         init(dismiss: DismissAction) { self.dismiss = dismiss }
         func productViewControllerDidFinish(_ viewController: SKStoreProductViewController) {
+            didDismiss = true
             dismiss()
         }
     }

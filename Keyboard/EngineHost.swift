@@ -36,8 +36,12 @@ final class EngineHost {
         CTFontCreateUIFontForLanguage(.system, 17, "zh-Hans" as CFString)
         ?? CTFontCreateWithName("PingFangSC-Regular" as CFString, 17, nil)
     private static var cachedEnglish: EnglishLexicon?
-    private static var cachedEmojiHints: [String: [String]]?
     private static let readingsLock = NSLock()
+    private static var _cachedEmojiHints: [String: [String]]?
+    private static var cachedEmojiHints: [String: [String]]? {
+        get { readingsLock.lock(); defer { readingsLock.unlock() }; return _cachedEmojiHints }
+        set { readingsLock.lock(); defer { readingsLock.unlock() }; _cachedEmojiHints = newValue }
+    }
     private static var _cachedReadings: [Character: [UInt16]]?
     private static var cachedReadings: [Character: [UInt16]]? {
         get { readingsLock.lock(); defer { readingsLock.unlock() }; return _cachedReadings }

@@ -89,7 +89,7 @@ struct XiaoheGuideContent: View {
                         .font(.caption2)
                         .foregroundStyle(MossOttoStyle.inkSecondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("本应用里的“小鹤双拼”只指与该方案兼容的键位规则，由开发者依据公开的汉语拼音规则独立实现；不包含、不分发小鹤音形码表、小鹤官方软件或其词库，也不使用小鹤的标识。词库基于万象开放中文语料（CC-BY-4.0）离线整理。")
+                    Text("本应用中的可选双拼方案仅指与该方案兼容的声母/韵母键位映射规则，由开发者依据公开的汉语拼音规则独立实现；不包含、不分发小鹤音形码表、小鹤官方软件或其词库，也不使用小鹤的标识。词库基于万象开放中文语料（CC-BY-4.0）离线整理。")
                         .font(.caption2)
                         .foregroundStyle(MossOttoStyle.inkSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -411,9 +411,9 @@ struct XiaoheDrill: View {
                             VStack(spacing: 3) {
                                 Text(Self.slotRoleMarks[i])
                                     .font(.system(size: 13, weight: .semibold, design: .rounded))
-                                    .foregroundStyle(waitingHere ? MossOttoStyle.violet.opacity(0.65) : MossOttoStyle.inkSecondary.opacity(0.45))
+                                    .foregroundStyle(waitingHere ? MossOttoStyle.violet : MossOttoStyle.inkSecondary)
                                 Circle()
-                                    .fill(waitingHere ? MossOttoStyle.violet : MossOttoStyle.inkSecondary.opacity(0.25))
+                                    .fill(waitingHere ? MossOttoStyle.violet : MossOttoStyle.inkSecondary.opacity(0.5))
                                     .frame(width: 4, height: 4)
                             }
                         } else if let ch = shown {

@@ -1493,6 +1493,7 @@ final class KeyboardViewController: UIInputViewController {
         }
         if let p = pairs[out] {
             host.insertText(p.full)
+            lastCommittedContext = String((lastCommittedContext + out).suffix(16))
             let closing = p.closing
             if let openCh = out.first, let closeCh = closing.first {
                 justInsertedPair = (openCh, closeCh)
@@ -1520,6 +1521,7 @@ final class KeyboardViewController: UIInputViewController {
         } else {
             let calcInput = (out == "=" || out == "＝") ? host.documentContextBeforeInput : nil
             host.insertText(out)
+            lastCommittedContext = String((lastCommittedContext + out).suffix(16))
             if let expr = calcInput, let ans = Self.evalTrailingArithmetic(expr) {
                 predictGeneration += 1
                 predictions = [ans]
@@ -1673,6 +1675,7 @@ final class KeyboardViewController: UIInputViewController {
             reconfigure()
         }
         proxy.insertText(" ")
+        lastCommittedContext = String((lastCommittedContext + " ").suffix(16))
         lastCommittedWord = ""
         lastInsertedSpace = true
         if !chinese {
@@ -1861,6 +1864,9 @@ final class KeyboardViewController: UIInputViewController {
         let removed = String(snapshot.suffix(min(actualCount, snapshot.count)))
         lastHostWriteTime = CACurrentMediaTime()
         for _ in 0..<actualCount { host.deleteBackward() }
+        if !lastCommittedContext.isEmpty {
+            lastCommittedContext = String(lastCommittedContext.dropLast(min(actualCount, lastCommittedContext.count)))
+        }
         if !removed.isEmpty, deletedWordsBuffer.count + removed.count <= 120 {
             deletedWordsBuffer = removed + deletedWordsBuffer
         }
@@ -2068,8 +2074,10 @@ final class KeyboardViewController: UIInputViewController {
     /// current, else decoded at once — this waits only for a decode already under way.
     private func currentResult() -> Decoder.Result? {
         if resultGeneration == generation, let r = result { return r }
-        guard !taps.isEmpty, let out = engine.decodeWithTimeout(taps, literal: literalGeneration, hasCommittedParts: !committedParts.isEmpty, generation: generation, timeout: Bundle.main.bundlePath.hasSuffix(".appex") ? 0.025 : 0.5) else { return nil }
-        show(out, generation: generation)
+        let startGen = generation
+        guard !taps.isEmpty, let out = engine.decodeWithTimeout(taps, literal: literalGeneration, hasCommittedParts: !committedParts.isEmpty, generation: startGen, timeout: Bundle.main.bundlePath.hasSuffix(".appex") ? 0.025 : 0.5) else { return nil }
+        show(out, generation: startGen)
+        guard generation == startGen else { return nil }
         return out.result
     }
 
@@ -2660,6 +2668,11 @@ final class KeyboardViewController: UIInputViewController {
         }
         lastHostWriteTime = CACurrentMediaTime()
         for _ in lastPart.text { host.deleteBackward() }
+        if lastCommittedContext.hasSuffix(lastPart.text) {
+            lastCommittedContext.removeLast(lastPart.text.count)
+        } else if !lastCommittedContext.isEmpty {
+            lastCommittedContext = String(lastCommittedContext.dropLast(min(lastPart.text.count, lastCommittedContext.count)))
+        }
         if !isSecureField, !lastPart.ids.isEmpty { engine.unlearn(syllables: lastPart.ids, text: lastPart.text) }
         taps.insert(contentsOf: restoredTaps, at: 0)
         let ctx = committedParts.map(\.text).joined()
@@ -2834,6 +2847,7 @@ final class KeyboardViewController: UIInputViewController {
             guard let self else { return }
             self.feel(.key(.char(e)))
             self.host.insertText(e); self.lastEmojiInserted = e.count > 1 && !e.unicodeScalars.contains(where: { $0.properties.isEmojiPresentation }) ? e : ""
+            self.lastCommittedContext = String((self.lastCommittedContext + e).suffix(16))
             self.lastInsertedSpace = false
         }
         p.onDelete = { [weak self] in

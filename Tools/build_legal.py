@@ -18,6 +18,19 @@ EFFECTIVE = "2026 年 12 月 1 日"
 
 URL_RX = re.compile(r"https://[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+")
 
+def _read_third_party_license(filename):
+    path = os.path.join(ROOT, "ThirdParty", filename)
+    with open(path, encoding="utf-8") as fh:
+        return fh.read().strip()
+
+
+VERBATIM_THIRD_PARTY_TEXTS = [
+    _read_third_party_license("rime-wanxiang-data-LICENSE.txt"),
+    _read_third_party_license("symspell-LICENSE.txt"),
+    _read_third_party_license("emojibase-LICENSE.txt"),
+    _read_third_party_license("unicode-cldr-LICENSE.txt"),
+]
+
 # Each document: (id, title, [(heading, [paragraph | ["bullet", ...]])], [(action_title, action_subtitle, action_url)])
 DOCS = [
     (
@@ -167,15 +180,9 @@ DOCS = [
             (
                 "二、第三方许可与版权声明原文",
                 [
-                    "依据各开源与开放数据许可条款，以下完整保留其版权与许可声明原文：",
-                    [
-                        "SymSpell (MIT License) — Copyright (c) 2018 Wolf Garbe. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.",
-                        "Emojibase (MIT License) — Copyright (c) 2017 Miles Johnson. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.",
-                        "Unicode CLDR (Unicode License v3) — Copyright © 2001–2026 Unicode, Inc. Permission is hereby granted, free of charge, to any person obtaining a copy of data files and any associated documentation (the \"Data Files\") or software and any associated documentation (the \"Software\") to deal in the Data Files or Software without restriction, provided that either (a) this copyright and permission notice appear with all copies of the Data Files or Software, or (b) this copyright and permission notice appear in associated Documentation. THE DATA FILES AND SOFTWARE ARE PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.",
-                        "SCOWL / WordNet / UKACD (Upstream of SymSpell) — The collective work SCOWL is Copyright 2000-2018 by Kevin Atkinson. WordNet 1.6 is Copyright 1997 by Princeton University. UKACD (UK Advanced Cryptics Dictionary): Copyright (c) J Ross Beresford 1993-1999. All Rights Reserved. The following restriction is placed on the use of this publication: if the UK Advanced Cryptics Dictionary is used in a software package or redistributed in any form, the copyright notice must be prominently displayed and the text of this document must be included verbatim.",
-                        "rime-wanxiang-data (CC BY 4.0) — Author: amzxyz (https://github.com/amzxyz/rime-wanxiang-data). Licensed under Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/legalcode). Adapted into compact offline binary tables for Mosto键盘; provided AS IS without warranty of any kind.",
-                    ],
-                ],
+                    "依据各开源与开放数据许可条款，以下逐字完整保留全部内置开放数据的原始版权、许可与免责声明全文（与仓库 ThirdParty/*.txt 完全一致）：",
+                ]
+                + VERBATIM_THIRD_PARTY_TEXTS,
             ),
             (
                 "三、离线合规、无生成式 AI 与平台规范",
@@ -480,6 +487,7 @@ LEGAL_PAGE = """<!doctype html>
 .doc-section p:last-child{{margin-bottom:0}}
 .doc-section ul{{margin:0 0 10px;padding-left:20px}}
 .doc-section li{{margin:8px 0;font-size:14.5px;word-break:break-word}}
+.license-pre{{margin:10px 0;padding:14px 16px;border-radius:10px;background:var(--surface-muted);border:1px solid var(--line);font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word;color:var(--ink);overflow-x:auto}}
 .actions{{display:grid;gap:10px;margin-top:20px}}
 .action-card{{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -516,6 +524,8 @@ def render_legal_body(sections):
             if isinstance(it, list):
                 lis = "".join(f"<li>{esc(x)}</li>" for x in it)
                 inner.append(f"<ul>{lis}</ul>")
+            elif "\n" in it:
+                inner.append(f'<pre class="license-pre">{html.escape(it)}</pre>')
             else:
                 inner.append(f"<p>{esc(it)}</p>")
         chunks.append(f'<section class="card doc-section">{"".join(inner)}</section>')

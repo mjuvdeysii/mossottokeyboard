@@ -485,6 +485,10 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
         returnButton.setTitleColor(Theme.keyText, for: .normal)
         emojiSwitchTab.tintColor = Theme.secondaryText.resolvedColor(with: t)
         emojiSwitchTab.backgroundColor = .clear
+        for (i, b) in tabButtons.dropLast().enumerated() {
+            b.tintColor = (i == selected ? Theme.keyText : Theme.secondaryText).resolvedColor(with: t)
+            b.backgroundColor = i == selected ? Theme.preeditPillBg : .clear
+        }
         if let kaomojiTab = tabButtons.last {
             if Theme.plain {
                 let cfg = UIImage.SymbolConfiguration(pointSize: 16, weight: .medium)
@@ -1620,8 +1624,8 @@ final class SymbolPanelView: UIView, UICollectionViewDataSource, UICollectionVie
         deleteButton.tintColor = Theme.keyText
         spaceButton.backgroundColor = Theme.key
         spaceButton.setTitleColor(Theme.keyText, for: .normal)
-        closeButton.backgroundColor = Theme.selection.withAlphaComponent(0.18)
-        closeButton.setTitleColor(Theme.selection, for: .normal)
+        closeButton.backgroundColor = Theme.correctedTint
+        closeButton.setTitleColor(Theme.correctedMark, for: .normal)
         returnButton.backgroundColor = Theme.accentKey
         returnButton.setTitleColor(Theme.accentText, for: .normal)
         collection.reloadData()

@@ -424,7 +424,7 @@ enum Theme {
     private static let plain_accentKey: UIColor = dyn(hex(0x0066CC), hex(0x006AE0))
     static var accentTop: UIColor { plain ? plain_accentTop : mosto_accentTop }
     private static let mosto_accentTop: UIColor = dyn(hex(0xE7B54D), hex(0xE0AB45))
-    private static let plain_accentTop: UIColor = dyn(hex(0x0E74DA), hex(0x1478EC))
+    private static let plain_accentTop: UIColor = dyn(hex(0x0E74DA), hex(0x046FE6))
     static var accentPressed: UIColor { plain ? plain_accentPressed : mosto_accentPressed }
     private static let mosto_accentPressed: UIColor = dyn(hex(0xC9922C), hex(0xBE8828))
     private static let plain_accentPressed: UIColor = dyn(hex(0x0052A8), hex(0x0058BF))
@@ -500,7 +500,7 @@ enum Theme {
     }
     /// 键位提示 finals on the letter caps: ≥ 4.5:1 on the face by day and at night
     private static let mosto_secondaryText: UIColor = dyn(hex(0x6A5C96), hex(0xB4A8DC))
-    private static let plain_secondaryText: UIColor = dyn(hex(0x636366), hex(0xC7C7CC))
+    private static let plain_secondaryText: UIColor = dyn(hex(0x4A4A4D), hex(0xC7C7CC))
     static var preeditPillBg: UIColor { plain ? dyn(UIColor(white: 0, alpha: 0.07), UIColor(white: 1, alpha: 0.13)) : dyn(hex(0x633EBF, 0.10), UIColor(white: 1, alpha: 0.14)) }
     static var preeditPillBorder: UIColor { dyn(UIColor(white: 0, alpha: 0.06), UIColor(white: 1, alpha: 0.12)) }
     static var candidateDivider: UIColor { dyn(UIColor(white: 0, alpha: 0.11), UIColor(white: 1, alpha: 0.16)) }

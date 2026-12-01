@@ -5648,9 +5648,11 @@ enum KeyboardTests {
         let darkMarkOnKeyCR = cr(Theme.correctedMark, Theme.key, .dark)
         let darkMarkOnPanelCR = cr(Theme.correctedMark, Theme.panel, .dark)
         let dayMarkOnPanelCR = cr(Theme.correctedMark, Theme.panel, .light)
-        let plainMarkAA = darkMarkOnKeyCR >= 4.5 && darkMarkOnPanelCR >= 4.5 && dayMarkOnPanelCR >= 4.5
+        let darkAccentTopCR = cr(Theme.accentText, Theme.accentTop, .dark)
+        let plainMarkAA = darkMarkOnKeyCR >= 4.5 && darkMarkOnPanelCR >= 4.5 && dayMarkOnPanelCR >= 4.5 && darkAccentTopCR >= 4.5
 
         var abcPanguClean = false
+        var punctPanguClean = false
         if let kb = makeKeyboard(scheme: 1, grid: false, in: window) {
             let (vc, h) = kb
             let s = KeyboardSettings.shared
@@ -5670,11 +5672,14 @@ enum KeyboardTests {
                 vc.handle(.char(ch), tap: Tap.exact(ch.first!))
             }
             abcPanguClean = (h.string == "测试 abc")
+            vc.handle(.char("，"), tap: nil)
+            vc.handle(.char("x"), tap: Tap.exact("x"))
+            punctPanguClean = (h.string == "测试 abc，x")
         }
 
-        log(t9Clean && keepsShortest && plainMarkAA && abcPanguClean,
+        log(t9Clean && keepsShortest && plainMarkAA && abcPanguClean && punctPanguClean,
             "r123.Post-audit P0/P1 fixes hold (T9 prefix, shortest chip, plain dark mark AA, ABC+pangu)",
-            "t9=\(t9Labels) shortest=\(keepsShortest) markCR=(\(String(format: "%.1f", darkMarkOnKeyCR)),\(String(format: "%.1f", darkMarkOnPanelCR)),\(String(format: "%.1f", dayMarkOnPanelCR))) abcPangu=\(abcPanguClean)")
+            "t9=\(t9Labels) shortest=\(keepsShortest) markCR=(\(String(format: "%.1f", darkMarkOnKeyCR)),\(String(format: "%.1f", darkMarkOnPanelCR)),\(String(format: "%.1f", dayMarkOnPanelCR)),\(String(format: "%.1f", darkAccentTopCR))) abcPangu=\(abcPanguClean) punctPangu=\(punctPanguClean)")
     }
 }
 

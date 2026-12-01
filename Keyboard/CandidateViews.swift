@@ -1731,8 +1731,8 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
         cfg.image = UIImage(systemName: "trash", withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold))
         cfg.imagePadding = 5
         cfg.baseBackgroundColor = Theme.dyn(
-            UIColor(red: 0.84, green: 0.22, blue: 0.24, alpha: 1),
-            UIColor(red: 0.90, green: 0.30, blue: 0.30, alpha: 1)
+            UIColor(red: 0.80, green: 0.20, blue: 0.22, alpha: 1),
+            UIColor(red: 0.80, green: 0.20, blue: 0.20, alpha: 1)
         )
         cfg.baseForegroundColor = .white
         cfg.cornerStyle = .capsule
@@ -2745,7 +2745,8 @@ private final class HardwareTileButton: UIControl {
         ledHalo.isHidden = !showHalo
         ledHalo.backgroundColor = Theme.statusLedActive.resolvedColor(with: t).withAlphaComponent(dark ? 0.34 : 0.24).cgColor
         CATransaction.commit()
-        let tint: UIColor = locked ? Theme.secondaryText.withAlphaComponent(0.6) : (isModeSelector ? (activeTint ? Theme.selection : Theme.keyText.withAlphaComponent(0.76)) : (activeTint ? Theme.selection : Theme.secondaryText))
+        let activeFg = Theme.plain ? Theme.correctedMark : Theme.selection
+        let tint: UIColor = locked ? Theme.secondaryText.withAlphaComponent(0.6) : (isModeSelector ? (activeTint ? activeFg : Theme.keyText.withAlphaComponent(0.76)) : (activeTint ? activeFg : Theme.secondaryText))
         iconView.tintColor = tint.resolvedColor(with: t)
         eyebrowLabel.textColor = Theme.secondaryText
         eyebrowLabel.font = Theme.font(10.5, .medium)
@@ -3157,9 +3158,9 @@ final class SettingsPanelView: UIView {
         backDeckButton.backgroundColor = Theme.functionKey
         backDeckButton.setTitleColor(Theme.keyText, for: .normal)
         backDeckButton.tintColor = Theme.keyText
-        doneButton.backgroundColor = Theme.selection.withAlphaComponent(0.18)
-        doneButton.tintColor = Theme.selection
-        doneButton.setTitleColor(Theme.selection, for: .normal)
+        doneButton.backgroundColor = Theme.correctedTint
+        doneButton.tintColor = Theme.correctedMark
+        doneButton.setTitleColor(Theme.correctedMark, for: .normal)
         moreButton.backgroundColor = Theme.functionKey
         moreButton.setTitleColor(Theme.functionText, for: .normal)
         accessBanner.textColor = Theme.correctedMark
@@ -3385,7 +3386,6 @@ final class SettingsPanelView: UIView {
     }
 
     static let isTestFlight: Bool = {
-        if Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt" { return true }
         #if DEBUG
         return true
         #else
@@ -3453,7 +3453,7 @@ final class SettingsPanelView: UIView {
             value: s.scheme == 0 ? "双拼" : "全拼",
             active: s.scheme == 0,
             isModeSelector: true,
-            spoken: "输入方案：\(s.scheme == 0 ? "双拼（小鹤兼容键位）" : "全拼")"
+            spoken: "输入方案：\(s.scheme == 0 ? "双拼" : "全拼")"
         )
         layoutTile.configure(
             icon: s.pinyinGrid ? "square.grid.3x3" : "keyboard",
@@ -4108,7 +4108,7 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
             b.backgroundColor = Theme.key
             b.layer.cornerRadius = 7
             b.layer.cornerCurve = .continuous
-            let fg = Theme.plain ? Theme.selection : Theme.keyText
+            let fg = Theme.plain ? Theme.correctedMark : Theme.keyText
             b.tintColor = fg
             b.setTitleColor(fg, for: .normal)
             b.accessibilityTraits = [.button, .selected]

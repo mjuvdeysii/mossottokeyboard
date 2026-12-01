@@ -54,7 +54,7 @@ def ensure_bundle_ids(ids):
         if find_bundle(i):
             print(f"bundle id exists: {i}")
             continue
-        name = "Xiaohe Keyboard" + (" Ext" if i.endswith(".ext") else "")
+        name = "Mosto Keyboard" + (" Ext" if i.endswith(".ext") else "")
         call("POST", "/bundleIds", {"data": {"type": "bundleIds",
                                              "attributes": {"identifier": i, "name": name, "platform": "IOS"}}})
         print(f"::notice title=Bundle ID registered::{i}")
