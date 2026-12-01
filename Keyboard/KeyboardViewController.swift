@@ -2415,7 +2415,8 @@ final class KeyboardViewController: UIInputViewController {
             pendingSelect = (i, shown ?? Candidate(text: "", tapCount: 0, syllables: [], corrected: false, score: 0))
             if wasNil {
                 let targetGen = generation
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
+                let fallbackDelay: TimeInterval = Bundle.main.bundlePath.hasSuffix(".appex") ? 0.45 : 1.5
+                DispatchQueue.main.asyncAfter(deadline: .now() + fallbackDelay) { [weak self] in
                     guard let self, self.generation == targetGen, let p = self.pendingSelect else { return }
                     self.pendingSelect = nil
                     if let r = self.result, !r.candidates.isEmpty {

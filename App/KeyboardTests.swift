@@ -240,7 +240,9 @@ enum KeyboardTests {
             let t0 = CACurrentMediaTime()
             vc.candidateTapped(0)                 // 故意不 settle：解码仍在飞
             let blocked = (CACurrentMediaTime() - t0) * 1000
-            drain(0.3)                            // 让那一代解码回来、pending 执行
+            let tapUntil = Date().addingTimeInterval(2.0)
+            repeat { drain(0.01) } while vc.testState.composing && Date() < tapUntil
+            drain(0.02)
             log(h.string == "你好", "xiaohe.tap first candidate before decode returns still commits",
                 "text=\(h.string) tapCost=\(String(format: "%.1f", blocked))ms")
             log(blocked < 16, "xiaohe.tapping a candidate never blocks the main thread",
