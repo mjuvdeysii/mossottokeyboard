@@ -11,9 +11,10 @@ final class KeyView: UIView {
     private var guideLabel: UILabel?
     private let icon = UIImageView()
 
-    /// Mosto studio micro-craft: hardware status indicator on 中/英 and Shift, homing bar on Space.
+    /// Mosto studio micro-craft: hardware status indicator on 中/英 and Shift, homing bar on Space, and celadon glaze top sheen.
     private var statusDot: CALayer?
     private var spaceNotch: CALayer?
+    private var glazeSheen: CALayer?
     private let surfaceLayer = CAGradientLayer()
 
     var pressed = false {
@@ -248,6 +249,7 @@ final class KeyView: UIView {
         CATransaction.begin(); CATransaction.setDisableActions(true)
         surfaceLayer.colors = pressed ? pressedColors : restColors
         layer.shadowOpacity = pressed ? 0 : 1
+        glazeSheen?.isHidden = !Theme.plain || pressed || blanked
         CATransaction.commit()
         if currentStyle == .function {
             let fg = pressed ? pressedFg : restFg
@@ -431,6 +433,21 @@ final class KeyView: UIView {
             surfaceLayer.cornerRadius = cr
             let shadowRect = CGRect(x: 0.75, y: 0.5, width: max(0, f.width - 1.5), height: max(0, f.height - 0.5))
             layer.shadowPath = UIBezierPath(roundedRect: shadowRect, cornerRadius: max(1, cr - 0.5)).cgPath
+        }
+        if Theme.plain && f.width > 12 {
+            let sheen = glazeSheen ?? {
+                let s = CALayer()
+                s.cornerRadius = 0.5
+                surfaceLayer.addSublayer(s)
+                glazeSheen = s
+                return s
+            }()
+            let inset = max(5.0, cr * 0.72)
+            sheen.frame = CGRect(x: inset, y: 0.75, width: max(0, f.width - inset * 2), height: 0.75)
+            sheen.backgroundColor = Theme.celadonGlazeRim.resolvedColor(with: traitCollection).cgColor
+            sheen.isHidden = pressed || blanked
+        } else {
+            glazeSheen?.isHidden = true
         }
         let wantsDot = !Theme.plain && spec.isSmartSpace
         if wantsDot {

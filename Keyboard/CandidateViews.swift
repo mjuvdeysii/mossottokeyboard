@@ -1789,6 +1789,7 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
     }
 
     var onSelect: ((Int) -> Void)?
+    var onSelectExtractedChar: ((String) -> Void)?
     var onClose: (() -> Void)?
     var onDelete: (() -> Void)?
     var onFilterToggle: (() -> Void)?
@@ -1798,12 +1799,26 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
     private var allCandidates: [Candidate] = []
     private var displayedIndices: [Int] = []
     private var filterMode: FilterMode = .all
+    /// Gboard / SwiftKey-inspired syllable-prefix filter (nil = all prefix lengths; otherwise exact `tapCount`).
+    private var prefixOptions: [(label: String, tapCount: Int)] = []
+    private var selectedPrefixTapCount: Int? = nil
+    /// Google Pinyin「以词定字」inline single-character extractor triggered by long-pressing any multi-char candidate.
+    private var extractChars: [String] = []
     private var committedSummary: String = ""
     private var remainingSummary: String = ""
     private let compositionBar = UIView()
     private let compositionHairline = CALayer()
     private let compositionLabel = UILabel()
     private let undoSegmentButton = UIButton(type: .custom)
+    private let prefixBar = PillScrollView()
+    private let prefixHairline = CALayer()
+    private var prefixButtons: [UIButton] = []
+    private let extractBar = UIView()
+    private let extractHairline = CALayer()
+    private let extractTitleLabel = UILabel()
+    private let extractScroll = PillScrollView()
+    private var extractButtons: [UIButton] = []
+    private let extractCloseButton = UIButton(type: .system)
     private let collectionBox = UIView()
     private let collectionFade = CAGradientLayer()
     private let collection: UICollectionView
@@ -1834,6 +1849,21 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
         compositionHairline.backgroundColor = Theme.separator.resolvedColor(with: t).cgColor
         undoSegmentButton.backgroundColor = Theme.preeditPillBg.resolvedColor(with: t)
         undoSegmentButton.setTitleColor(Theme.correctedMark.resolvedColor(with: t), for: .normal)
+        prefixHairline.backgroundColor = Theme.separator.resolvedColor(with: t).cgColor
+        for b in prefixButtons {
+            let active = selectedPrefixTapCount == b.tag
+            b.backgroundColor = (active ? Theme.selection : Theme.preeditPillBg).resolvedColor(with: t)
+            b.setTitleColor((active ? Theme.selectionText : Theme.keyText).resolvedColor(with: t), for: .normal)
+            b.titleLabel?.font = Theme.font(11.5, active ? .bold : .medium)
+            b.accessibilityTraits = active ? [.button, .selected] : .button
+        }
+        extractHairline.backgroundColor = Theme.separator.resolvedColor(with: t).cgColor
+        extractTitleLabel.textColor = Theme.correctedMark.resolvedColor(with: t)
+        extractCloseButton.tintColor = Theme.secondaryText.resolvedColor(with: t)
+        for b in extractButtons {
+            b.backgroundColor = Theme.key.resolvedColor(with: t)
+            b.setTitleColor(Theme.keyText.resolvedColor(with: t), for: .normal)
+        }
     }
 
     /// Updates the top multi-step composition context strip when composing segmented phrases inside the grid.
@@ -1851,15 +1881,103 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
         if changed { setNeedsLayout() }
     }
 
+    /// Builds Gboard/SwiftKey-style syllable prefix filter chips from active candidates (e.g. `keai · 2字`, `ke · 单字`).
+    private func rebuildPrefixOptions() {
+        var seenTapCounts = Set<Int>()
+        for c in allCandidates where c.tapCount > 0 && !c.syllables.isEmpty {
+            seenTapCounts.insert(c.tapCount)
+        }
+        let sortedTapCounts = seenTapCounts.sorted(by: >)
+        guard sortedTapCounts.count >= 2 else {
+            prefixOptions = []
+            selectedPrefixTapCount = nil
+            prefixBar.isHidden = true
+            return
+        }
+        let raw = remainingSummary.replacingOccurrences(of: " ", with: "")
+        let isAscii = !raw.isEmpty && raw.allSatisfy { $0.isASCII && $0.isLetter }
+        prefixOptions = sortedTapCounts.prefix(4).map { tc in
+            let charLen = allCandidates.first(where: { $0.tapCount == tc })?.text.count ?? 0
+            let py = (isAscii && tc <= raw.count) ? String(raw.prefix(tc)) : "\(charLen)字"
+            let label = charLen == 1 ? "\(py) · 单字" : "\(py) · \(charLen)字"
+            return (label: label, tapCount: tc)
+        }
+        if let sel = selectedPrefixTapCount, !prefixOptions.contains(where: { $0.tapCount == sel }) {
+            selectedPrefixTapCount = nil
+        }
+        prefixBar.isHidden = false
+        while prefixButtons.count < prefixOptions.count {
+            let b = UIButton(type: .custom)
+            b.layer.cornerRadius = 11
+            b.layer.cornerCurve = .continuous
+            b.addTarget(self, action: #selector(prefixButtonTapped(_:)), for: .touchUpInside)
+            prefixBar.addSubview(b)
+            prefixButtons.append(b)
+        }
+        for (i, b) in prefixButtons.enumerated() {
+            if i < prefixOptions.count {
+                let opt = prefixOptions[i]
+                b.isHidden = false
+                b.tag = opt.tapCount
+                b.setTitle(opt.label, for: .normal)
+                b.accessibilityLabel = "按音节筛选 \(opt.label)"
+            } else {
+                b.isHidden = true
+            }
+        }
+    }
+
+    /// Opens the Google Pinyin「以词定字」inline bar for any multi-character candidate to pick a single character directly.
+    func showExtractChars(for word: String) {
+        let chars = Array(word).map(String.init)
+        guard chars.count >= 2 else { dismissExtractChars(); return }
+        extractChars = chars
+        extractBar.isHidden = false
+        while extractButtons.count < chars.count {
+            let b = UIButton(type: .custom)
+            b.titleLabel?.font = Theme.font(17, .semibold)
+            b.layer.cornerRadius = 8
+            b.layer.cornerCurve = .continuous
+            b.addTarget(self, action: #selector(extractCharTapped(_:)), for: .touchUpInside)
+            extractScroll.addSubview(b)
+            extractButtons.append(b)
+        }
+        for (i, b) in extractButtons.enumerated() {
+            if i < chars.count {
+                b.isHidden = false
+                b.tag = i
+                b.setTitle(chars[i], for: .normal)
+                b.accessibilityLabel = "以词定字：选「\(chars[i])」"
+            } else {
+                b.isHidden = true
+            }
+        }
+        updateFilterRailStyle()
+        setNeedsLayout()
+    }
+
+    func dismissExtractChars() {
+        guard !extractBar.isHidden || !extractChars.isEmpty else { return }
+        extractChars = []
+        extractBar.isHidden = true
+        setNeedsLayout()
+    }
+
     private func rebuildDisplayed() {
+        let baseIndices: [Int]
+        if let tc = selectedPrefixTapCount {
+            baseIndices = allCandidates.indices.filter { allCandidates[$0].tapCount == tc }
+        } else {
+            baseIndices = Array(allCandidates.indices)
+        }
         switch filterMode {
         case .all:
-            displayedIndices = Array(allCandidates.indices)
+            displayedIndices = baseIndices
         case .phrases:
-            displayedIndices = allCandidates.indices.filter { allCandidates[$0].text.count > 1 }
+            displayedIndices = baseIndices.filter { allCandidates[$0].text.count > 1 }
         case .singleChar:
             // Exact-pinyin single characters precede neighbour-key corrected homophones for clean character hunting.
-            let singles = allCandidates.indices.filter { allCandidates[$0].text.count == 1 }
+            let singles = baseIndices.filter { allCandidates[$0].text.count == 1 }
             let exact = singles.filter { !allCandidates[$0].corrected }
             let corrected = singles.filter { allCandidates[$0].corrected }
             displayedIndices = exact + corrected
@@ -2004,6 +2122,34 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
         compositionBar.addSubview(undoSegmentButton)
         addSubview(compositionBar)
 
+        prefixBar.backgroundColor = .clear
+        prefixBar.showsHorizontalScrollIndicator = false
+        prefixBar.showsVerticalScrollIndicator = false
+        prefixBar.alwaysBounceVertical = false
+        prefixBar.disableAllEdgeEffects()
+        prefixBar.isHidden = true
+        prefixBar.layer.addSublayer(prefixHairline)
+        addSubview(prefixBar)
+
+        extractBar.backgroundColor = .clear
+        extractBar.isHidden = true
+        extractBar.layer.addSublayer(extractHairline)
+        extractTitleLabel.text = "以词定字"
+        extractTitleLabel.font = Theme.font(11, .semibold)
+        extractBar.addSubview(extractTitleLabel)
+        extractScroll.backgroundColor = .clear
+        extractScroll.showsHorizontalScrollIndicator = false
+        extractScroll.showsVerticalScrollIndicator = false
+        extractScroll.alwaysBounceVertical = false
+        extractScroll.disableAllEdgeEffects()
+        extractBar.addSubview(extractScroll)
+        let xCfg = UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold)
+        extractCloseButton.setImage(UIImage(systemName: "xmark", withConfiguration: xCfg), for: .normal)
+        extractCloseButton.accessibilityLabel = "关闭以词定字"
+        extractCloseButton.addTarget(self, action: #selector(closeExtractTapped), for: .touchUpInside)
+        extractBar.addSubview(extractCloseButton)
+        addSubview(extractBar)
+
         collectionBox.backgroundColor = .clear
         collectionBox.clipsToBounds = true
         addSubview(collectionBox)
@@ -2129,8 +2275,34 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
         guard g.state == .began else { return }
         let p = g.location(in: collection)
         guard let ip = collection.indexPathForItem(at: p), ip.item < displayedIndices.count else { return }
-        onLongPress?(displayedIndices[ip.item])
+        let realIdx = displayedIndices[ip.item]
+        let c = allCandidates[realIdx]
+        if c.text.count >= 2 && !c.isEnglish {
+            showExtractChars(for: c.text)
+            onFilterToggle?()
+        }
+        onLongPress?(realIdx)
     }
+    @objc private func prefixButtonTapped(_ sender: UIButton) {
+        let tc = sender.tag
+        selectedPrefixTapCount = (selectedPrefixTapCount == tc) ? nil : tc
+        if selectedPrefixTapCount != nil { filterMode = .all }
+        rebuildDisplayed()
+        updateFilterRailStyle()
+        setNeedsLayout()
+        onFilterToggle?()
+        collection.reloadData()
+        collection.setContentOffset(.zero, animated: false)
+        collection.layoutIfNeeded()
+        updateCollectionBottomFade()
+    }
+    @objc private func extractCharTapped(_ sender: UIButton) {
+        guard sender.tag >= 0 && sender.tag < extractChars.count else { return }
+        let ch = extractChars[sender.tag]
+        dismissExtractChars()
+        onSelectExtractedChar?(ch)
+    }
+    @objc private func closeExtractTapped() { dismissExtractChars() }
     @objc private func filterButtonTapped(_ sender: UIButton) {
         setFilterMode(FilterMode(rawValue: sender.tag) ?? .all)
     }
@@ -2141,6 +2313,7 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
     private func setFilterMode(_ next: FilterMode) {
         guard next != filterMode else { return }
         filterMode = next
+        if next != .all { selectedPrefixTapCount = nil }
         rebuildDisplayed()
         updateFilterRailStyle()
         setNeedsLayout()
@@ -2153,8 +2326,10 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
 
     func show(_ candidates: [Candidate], preserveFilter: Bool = false) {
         allCandidates = candidates
+        dismissExtractChars()
         if !preserveFilter {
             filterMode = .all
+            selectedPrefixTapCount = nil
         } else {
             switch filterMode {
             case .all: break
@@ -2164,6 +2339,7 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
                 if !candidates.contains(where: { $0.text.count == 1 }) { filterMode = .all }
             }
         }
+        rebuildPrefixOptions()
         rebuildDisplayed()
         updateFilterRailStyle()
         setNeedsLayout()
@@ -2177,17 +2353,54 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
         super.layoutSubviews()
         let side: CGFloat = 54
         let dockH: CGFloat = 50
-        let compH: CGFloat = compositionBar.isHidden ? 0 : 32
-        if compH > 0 {
-            compositionBar.frame = CGRect(x: 0, y: 0, width: bounds.width, height: compH)
-            compositionHairline.frame = CGRect(x: 10, y: compH - 1 / UIScreen.main.scale, width: max(0, bounds.width - 20), height: 1 / UIScreen.main.scale)
+        let pxLine = 1 / UIScreen.main.scale
+        var topY: CGFloat = 0
+        if !compositionBar.isHidden {
+            let compH: CGFloat = 32
+            compositionBar.frame = CGRect(x: 0, y: topY, width: bounds.width, height: compH)
+            compositionHairline.frame = CGRect(x: 10, y: compH - pxLine, width: max(0, bounds.width - 20), height: pxLine)
             let undoW: CGFloat = 62
             undoSegmentButton.frame = CGRect(x: bounds.width - 10 - undoW, y: (compH - 22) / 2, width: undoW, height: 22)
             compositionLabel.frame = CGRect(x: 12, y: 0, width: max(0, undoSegmentButton.frame.minX - 18), height: compH)
+            topY += compH
         } else {
             compositionBar.frame = .zero
         }
-        collectionBox.frame = CGRect(x: 0, y: compH, width: bounds.width, height: max(0, bounds.height - dockH - compH))
+        if !extractBar.isHidden {
+            let extH: CGFloat = 36
+            extractBar.frame = CGRect(x: 0, y: topY, width: bounds.width, height: extH)
+            extractHairline.frame = CGRect(x: 10, y: extH - pxLine, width: max(0, bounds.width - 20), height: pxLine)
+            extractTitleLabel.frame = CGRect(x: 10, y: 0, width: 48, height: extH)
+            extractCloseButton.frame = CGRect(x: bounds.width - 34, y: 0, width: 28, height: extH)
+            extractScroll.frame = CGRect(x: 60, y: 0, width: max(0, extractCloseButton.frame.minX - 64), height: extH)
+            var ex: CGFloat = 0
+            for b in extractButtons where !b.isHidden {
+                b.frame = CGRect(x: ex, y: 4, width: 32, height: extH - 8)
+                ex += 36
+            }
+            extractScroll.contentSize = CGSize(width: ex, height: extH)
+            topY += extH
+        } else {
+            extractBar.frame = .zero
+        }
+        if !prefixBar.isHidden && extractBar.isHidden {
+            let preH: CGFloat = 30
+            prefixBar.frame = CGRect(x: 0, y: topY, width: bounds.width, height: preH)
+            prefixHairline.frame = CGRect(x: 10, y: preH - pxLine, width: max(0, bounds.width - 20), height: pxLine)
+            var pxX: CGFloat = 10
+            for b in prefixButtons where !b.isHidden {
+                let title = b.title(for: .normal) ?? ""
+                let tw = ceil((title as NSString).size(withAttributes: [.font: Theme.font(11.5, .bold)]).width)
+                let bw = max(46, tw + 18)
+                b.frame = CGRect(x: pxX, y: 4, width: bw, height: preH - 8)
+                pxX += bw + 6
+            }
+            prefixBar.contentSize = CGSize(width: pxX + 4, height: preH)
+            topY += preH
+        } else {
+            prefixBar.frame = .zero
+        }
+        collectionBox.frame = CGRect(x: 0, y: topY, width: bounds.width, height: max(0, bounds.height - dockH - topY))
         collection.frame = collectionBox.bounds
         collection.contentInset = UIEdgeInsets(top: 2, left: 0, bottom: 8, right: 0)
         dockBar.frame = CGRect(x: 0, y: bounds.height - dockH, width: bounds.width, height: dockH)
@@ -2313,6 +2526,17 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
     }
     var compositionBarHiddenForTests: Bool { compositionBar.isHidden }
     var compositionTextForTests: String? { compositionLabel.text }
+    var prefixBarHiddenForTests: Bool { prefixBar.isHidden }
+    var prefixOptionLabelsForTests: [String] { prefixOptions.map(\.label) }
+    func selectPrefixTapCountForTests(_ tapCount: Int?) {
+        selectedPrefixTapCount = tapCount
+        if tapCount != nil { filterMode = .all }
+        rebuildDisplayed()
+        updateFilterRailStyle()
+        collection.reloadData()
+    }
+    var extractBarHiddenForTests: Bool { extractBar.isHidden }
+    var extractCharsForTests: [String] { extractChars }
     var usesUniformSingleCharGridForTests: Bool { usesUniformSingleCharGrid }
     func tapCloseForTests() { closeTapped() }
     func tapUndoSegmentForTests() { undoSegmentTapped() }
@@ -2610,7 +2834,7 @@ final class SettingsPanelView: UIView {
     private let doubleSpacePeriodSwitch = UISwitch()
     private let soundSwitch = UISwitch()
     private let appearance = UISegmentedControl(items: ["自动", "日光", "夜灯"])
-    private let styleControl = UISegmentedControl(items: ["Mosto", "工坊"])
+    private let styleControl = UISegmentedControl(items: ["Mosto", "青瓷"])
     private let lexiconChip = TelemetryChipView()
     private let learnedChip = TelemetryChipView()
     private let learnedLabel = UILabel()
@@ -3125,7 +3349,7 @@ final class SettingsPanelView: UIView {
     private func updateStatus(night: Bool? = nil) {
         let s = KeyboardSettings.shared
         let light = night.map { $0 ? "夜灯" : "日光" } ?? (["自动", "日光", "夜灯"][s.appearance])
-        statusLabel.text = "\(s.style == 1 ? "工坊 · \(light)" : light) · \(s.scheme == 0 ? "双拼" : "全拼") · \(s.pinyinGrid ? "九宫格" : "全键盘")"
+        statusLabel.text = "\(s.style == 1 ? "薄荷青瓷 · \(light)" : light) · \(s.scheme == 0 ? "双拼" : "全拼") · \(s.pinyinGrid ? "九宫格" : "全键盘")"
     }
 
     func load() {
@@ -3192,18 +3416,18 @@ final class SettingsPanelView: UIView {
         let lightIcon: String
         let lightTitle: String
         if s.style == 1 {
-            lightIcon = "leaf.fill"
-            lightTitle = "工坊"
+            lightIcon = "sparkles"
+            lightTitle = "薄荷青瓷"
         } else {
             lightIcon = ["circle.lefthalf.filled", "sun.max.fill", "moon.stars.fill"][s.appearance]
             lightTitle = ["自动", "日光", "夜灯"][s.appearance]
         }
         lightTile.configure(
             icon: lightIcon,
-            eyebrow: "光效",
+            eyebrow: "皮肤",
             value: lightTitle,
-            active: s.style == 0,
-            spoken: "风格光效：\(s.style == 1 ? "磨石工坊" : lightTitle)"
+            active: true,
+            spoken: "键盘皮肤：\(s.style == 1 ? "薄荷青瓷" : "Mosto \(lightTitle)")"
         )
 
         numberControl.selectedSegmentIndex = s.numberPad ? 1 : 0

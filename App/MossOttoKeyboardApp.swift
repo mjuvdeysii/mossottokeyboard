@@ -60,7 +60,7 @@ struct ContentView: View {
                     .navigationTitle("Mosto键盘")
                     .navigationBarTitleDisplayMode(.large)
             }
-            .tabItem { Label("伴侣", systemImage: "lamp.desk.fill") }
+            .tabItem { Label("键盘", systemImage: "keyboard.fill") }
             .tag(AppTab.companion)
 
             NavigationStack {
@@ -91,21 +91,19 @@ struct ContentView: View {
     }
 }
 
-// MARK: - Tab 1: Companion Home (伴侣)
+// MARK: - Tab 1: Companion Home (键盘)
 
 private struct CompanionHomeScreen: View {
     @ObservedObject var family: FamilyStageModel
     @Environment(\.scenePhase) private var phase
     @State private var added = KeyboardStatus.isAdded()
     @State private var verifyText = ""
-    @State private var showMosslingWebsite = false
-    @State private var showMosslingStore = false
     @FocusState private var typing: Bool
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                FamilyLampStageView(model: family)
+            VStack(alignment: .leading, spacing: 18) {
+                CompanionKeyboardStudioHero(added: added)
 
                 CompanionSpecStrip()
 
@@ -120,7 +118,7 @@ private struct CompanionHomeScreen: View {
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
-            .padding(.bottom, 24)
+            .padding(.bottom, 28)
         }
         .background(
             MossOttoStyle.canvas
@@ -139,32 +137,277 @@ private struct CompanionHomeScreen: View {
                 added = KeyboardStatus.isAdded()
             }
         }
-        .sheet(isPresented: $family.showMostoRun) {
-            MostoRunEasterEggView {
-                family.showMostoRun = false
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                    showMosslingWebsite = true
-                }
-            }
-            .presentationDetents([.fraction(0.62), .large])
-            .presentationDragIndicator(.visible)
-        }
-        .sheet(isPresented: $showMosslingWebsite) {
-            MosslingWebsiteSheet()
-                .ignoresSafeArea()
-        }
-        .sheet(isPresented: $showMosslingStore) {
-            MosslingAppStoreSheet()
-                .ignoresSafeArea()
-        }
     }
 }
 
-/// Hardware-grade 3-metric offline authority strip beneath the Home studio stage.
+/// Mature, tactile keyboard craft hero showcasing the live Mint Celadon Porcelain & Mosto dual-skin materials.
+private struct CompanionKeyboardStudioHero: View {
+    enum SkinPreset: Int, CaseIterable, Identifiable {
+        case celadonDay, celadonNight, mostoDay, mostoNight
+        var id: Int { rawValue }
+        var title: String {
+            switch self {
+            case .celadonDay: return "薄荷青瓷 · 日"
+            case .celadonNight: return "薄荷青瓷 · 夜"
+            case .mostoDay: return "Mosto · 日光"
+            case .mostoNight: return "Mosto · 夜灯"
+            }
+        }
+        var isCeladon: Bool { self == .celadonDay || self == .celadonNight }
+        var isNight: Bool { self == .celadonNight || self == .mostoNight }
+        var trayBg: Color {
+            switch self {
+            case .celadonDay: return Color(uiColor: MossOttoStyle.hex(0xE6F1ED))
+            case .celadonNight: return Color(uiColor: MossOttoStyle.hex(0x101C1A))
+            case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0xEFEBF6))
+            case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0x191625))
+            }
+        }
+        var capTop: Color {
+            switch self {
+            case .celadonDay: return Color(uiColor: MossOttoStyle.hex(0xFBFDFC))
+            case .celadonNight: return Color(uiColor: MossOttoStyle.hex(0x253D38))
+            case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0xFFFEFC))
+            case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0x37314B))
+            }
+        }
+        var capBottom: Color {
+            switch self {
+            case .celadonDay: return Color(uiColor: MossOttoStyle.hex(0xE8F4EF))
+            case .celadonNight: return Color(uiColor: MossOttoStyle.hex(0x192B28))
+            case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0xF6F3ED))
+            case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0x2A253C))
+            }
+        }
+        var fnBg: Color {
+            switch self {
+            case .celadonDay: return Color(uiColor: MossOttoStyle.hex(0xC8DFD7))
+            case .celadonNight: return Color(uiColor: MossOttoStyle.hex(0x132220))
+            case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0xDFD9EC))
+            case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0x1E1B2B))
+            }
+        }
+        var accentTop: Color {
+            switch self {
+            case .celadonDay: return Color(uiColor: MossOttoStyle.hex(0x328A76))
+            case .celadonNight: return Color(uiColor: MossOttoStyle.hex(0x3D9E87))
+            case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0xE7B54D))
+            case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0xE0AB45))
+            }
+        }
+        var accentBottom: Color {
+            switch self {
+            case .celadonDay: return Color(uiColor: MossOttoStyle.hex(0x226E5D))
+            case .celadonNight: return Color(uiColor: MossOttoStyle.hex(0x2B826E))
+            case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0xD49C31))
+            case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0xCA932C))
+            }
+        }
+        var ink: Color {
+            switch self {
+            case .celadonDay: return Color(uiColor: MossOttoStyle.hex(0x102822))
+            case .celadonNight: return Color(uiColor: MossOttoStyle.hex(0xE8F5F0))
+            case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0x22193D))
+            case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0xF3EDE2))
+            }
+        }
+        var accentInk: Color {
+            isCeladon ? Color(uiColor: MossOttoStyle.hex(0xF8FDFA)) : Color(uiColor: MossOttoStyle.hex(0x241748))
+        }
+        var glazeRim: Color {
+            isNight ? Color(uiColor: MossOttoStyle.hex(0x9BE0CC, 0.22)) : Color.white.opacity(0.90)
+        }
+        var lipShadow: Color {
+            if isNight { return Color.black.opacity(0.45) }
+            return isCeladon ? Color(uiColor: MossOttoStyle.hex(0x12382F, 0.20)) : Color(uiColor: MossOttoStyle.hex(0x2B1961, 0.16))
+        }
+    }
+
+    let added: Bool
+    @State private var preset: SkinPreset = .celadonDay
+    @State private var pressedKey: String? = nil
+    @Environment(\.colorScheme) private var colorScheme
+
+    private let demoCandidates = ["可爱捏", "青瓷釉", "下午好", "在路上了"]
+    private let rowKeys = ["Q", "W", "E", "R", "T", "Y", "U"]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                Image("BrandMark")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 34, height: 34)
+                    .clipShape(RoundedRectangle(cornerRadius: 8.5, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8.5, style: .continuous)
+                            .strokeBorder(MossOttoStyle.hairline, lineWidth: 0.6)
+                    )
+
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("离线中文输入法")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(MossOttoStyle.inkPrimary)
+                    Text("全拼 · 小鹤双拼 · 九宫格 · 触点纠错")
+                        .font(.caption2)
+                        .foregroundStyle(MossOttoStyle.inkSecondary)
+                }
+
+                Spacer(minLength: 4)
+
+                HStack(spacing: 4) {
+                    Circle()
+                        .fill(added ? MossOttoStyle.moss : MossOttoStyle.lampAmber)
+                        .frame(width: 6, height: 6)
+                    Text(added ? "已就绪" : "待添加")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(added ? MossOttoStyle.moss : MossOttoStyle.lampAmber)
+                }
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4.5)
+                .background(Capsule().fill((added ? MossOttoStyle.moss : MossOttoStyle.lampAmber).opacity(0.12)))
+            }
+
+            // Miniature live keyboard deck previewing real Mint Celadon Porcelain & Mosto keycap materials
+            VStack(spacing: 7) {
+                HStack(spacing: 6) {
+                    Text("keainie")
+                        .font(.system(size: 11, weight: .semibold, design: preset.isCeladon ? .default : .rounded))
+                        .foregroundStyle(preset.ink.opacity(0.72))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Capsule().fill(preset.fnBg.opacity(0.75)))
+                    ForEach(Array(demoCandidates.enumerated()), id: \.offset) { idx, word in
+                        Text(word)
+                            .font(.system(size: 13.5, weight: idx == 0 ? .semibold : .regular, design: preset.isCeladon ? .default : .rounded))
+                            .foregroundStyle(preset.ink)
+                            .padding(.horizontal, idx == 0 ? 8 : 5)
+                            .padding(.vertical, 3)
+                            .background(
+                                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                    .fill(idx == 0 ? preset.accentTop.opacity(preset.isNight ? 0.24 : 0.14) : Color.clear)
+                            )
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(preset.ink.opacity(0.55))
+                }
+                .padding(.horizontal, 4)
+
+                HStack(spacing: 5) {
+                    ForEach(rowKeys, id: \.self) { ch in
+                        previewKey(label: ch, isFunction: false, isAccent: false)
+                    }
+                }
+
+                HStack(spacing: 5) {
+                    previewKey(label: "123", isFunction: true, isAccent: false, width: 46)
+                    previewKey(label: preset.isCeladon ? "薄荷青瓷 · 空格" : "Mosto · 空格", isFunction: false, isAccent: false)
+                    previewKey(label: "中", isFunction: true, isAccent: false, width: 36)
+                    previewKey(label: "发送", isFunction: false, isAccent: true, width: 58)
+                }
+            }
+            .padding(10)
+            .background(
+                RoundedRectangle(cornerRadius: 15, style: .continuous)
+                    .fill(preset.trayBg)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 15, style: .continuous)
+                    .strokeBorder(preset.isNight ? Color.white.opacity(0.08) : MossOttoStyle.hairline, lineWidth: 0.7)
+            )
+
+            HStack(spacing: 6) {
+                ForEach(SkinPreset.allCases) { item in
+                    let active = preset == item
+                    Button {
+                        UISelectionFeedbackGenerator().selectionChanged()
+                        withAnimation(.easeInOut(duration: 0.18)) { preset = item }
+                    } label: {
+                        Text(item.title)
+                            .font(.system(size: 11, weight: active ? .semibold : .medium))
+                            .foregroundStyle(active ? (item.isCeladon ? MossOttoStyle.moss : MossOttoStyle.violet) : MossOttoStyle.inkSecondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 6.5)
+                            .background(
+                                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                    .fill(active ? (item.isCeladon ? MossOttoStyle.moss : MossOttoStyle.violet).opacity(0.12) : MossOttoStyle.canvas)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                    .strokeBorder(active ? (item.isCeladon ? MossOttoStyle.moss : MossOttoStyle.violet).opacity(0.32) : MossOttoStyle.hairline, lineWidth: 0.65)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(MossOttoStyle.surface)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .strokeBorder(MossOttoStyle.hairline, lineWidth: 0.6)
+        )
+        .onAppear {
+            preset = colorScheme == .dark ? .celadonNight : .celadonDay
+        }
+    }
+
+    @ViewBuilder
+    private func previewKey(label: String, isFunction: Bool, isAccent: Bool, width: CGFloat? = nil) -> some View {
+        let isDown = pressedKey == label
+        Button {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred(intensity: 0.6)
+            pressedKey = label
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+                if pressedKey == label { pressedKey = nil }
+            }
+        } label: {
+            ZStack(alignment: .top) {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: isAccent ? [preset.accentTop, preset.accentBottom] : (isFunction ? [preset.fnBg, preset.fnBg] : [preset.capTop, preset.capBottom]),
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                    .shadow(color: isDown ? .clear : preset.lipShadow, radius: 0.8, x: 0, y: 1.1)
+
+                if preset.isCeladon && !isDown {
+                    Capsule()
+                        .fill(preset.glazeRim)
+                        .frame(height: 0.8)
+                        .padding(.horizontal, 6)
+                        .padding(.top, 0.8)
+                }
+
+                Text(label)
+                    .font(.system(size: label.count > 2 ? 11.5 : 14.5, weight: isAccent ? .semibold : .medium, design: preset.isCeladon ? .default : .rounded))
+                    .foregroundStyle(isAccent ? preset.accentInk : preset.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.72)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .frame(maxWidth: width == nil ? .infinity : width, minHeight: 34, maxHeight: 34)
+            .offset(y: isDown ? 1.0 : 0)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Hardware-grade 3-metric offline authority strip beneath the Home keyboard studio.
 private struct CompanionSpecStrip: View {
     private let metrics: [(value: String, label: String)] = [
-        ("48.3 MB", "本机离线模型"),
-        ("42 万+", "离线中文词库"),
+        ("34.6 万+", "本机离线词库"),
+        ("48.3 MB", "端侧语言模型"),
         ("0 KB", "云端联网上传"),
     ]
 
@@ -215,7 +458,7 @@ private enum TypingChallenge: Int, CaseIterable, Identifiable {
         switch self {
         case .greeting: return "切换 Mosto键盘，全拼打 nihao 或九宫格输入“你好”"
         case .typo: return "刻意按偏打 jintina，看引擎自动扶正为“今天”"
-        case .colloquial: return "直接打 zouluo 或 hh，体验“走咯 / 哈哈”首选直出"
+        case .colloquial: return "打 keainie 或 zouluo，下拉可按音节筛选或长按以词定字"
         case .mixed: return "连续输入 woyongiphone，体验中英免切顺打"
         }
     }
@@ -223,7 +466,7 @@ private enum TypingChallenge: Int, CaseIterable, Identifiable {
         switch self {
         case .greeting: return EnableContent.isVerificationPassed(text)
         case .typo: return text.contains("今天")
-        case .colloquial: return text.contains("走咯") || text.contains("哈哈")
+        case .colloquial: return text.contains("可爱捏") || text.contains("走咯") || text.contains("哈哈")
         case .mixed: return text.lowercased().contains("iphone")
         }
     }
@@ -431,10 +674,10 @@ struct CompanionCapabilitiesSection: View {
     static let items: [Item] = [
         Item(
             id: "schemes",
-            icon: "keyboard",
-            tint: MossOttoStyle.violet,
-            title: "全拼与九宫格",
-            detail: "标准全拼与单手九宫格，按需开启双拼。",
+            icon: "text.magnifyingglass",
+            tint: MossOttoStyle.moss,
+            title: "精准候选与以词定字",
+            detail: "下拉展开按音节筛选，长按词组以词定字。",
             linkLabel: "看技巧"
         ),
         Item(
@@ -442,23 +685,23 @@ struct CompanionCapabilitiesSection: View {
             icon: "wand.and.stars",
             tint: MossOttoStyle.ottoIndigo,
             title: "偏键纠错与手势",
-            detail: "触点纠错自动扶正，上滑标点与游标微调。",
+            detail: "触点几何自动扶正，空格游标与左划清空。",
             linkLabel: "看手势"
         ),
         Item(
             id: "xiaohe",
-            icon: "slider.horizontal.3",
-            tint: MossOttoStyle.lampAmber,
-            title: "键盘内即时定制",
-            detail: "点齿轮或按住 Mosto，切布局与光效。",
+            icon: "paintpalette",
+            tint: MossOttoStyle.violet,
+            title: "薄荷青瓷与双拼",
+            detail: "青瓷釉面与 Mosto 双皮肤，内置小鹤练习。",
             linkLabel: "探双拼"
         ),
         Item(
             id: "offline",
             icon: "lock.shield",
             tint: MossOttoStyle.moss,
-            title: "纯本机离线守护",
-            detail: "零联网、零读剪贴板，所有记录只留本机。",
+            title: "纯本机离线边界",
+            detail: "零联网、零读剪贴板，所有词库留在设备。",
             linkLabel: "看承诺"
         ),
     ]
@@ -968,57 +1211,7 @@ struct AboutCompanionContent: View {
                 }
             }
 
-            Card(title: "桌面伙伴") {
-                ForEach(Array(FamilyMember.allCases.enumerated()), id: \.element.id) { idx, member in
-                    if idx > 0 { Divider() }
-                    Button {
-                        UISelectionFeedbackGenerator().selectionChanged()
-                        nav?.focusFamilyMember(member)
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(uiImage: mostoImage(member.spriteName(atmosphere: .day, reacting: false)))
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 44, height: 44)
-                                .padding(4)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .fill(MossOttoStyle.canvas)
-                                )
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .strokeBorder(MossOttoStyle.hairline, lineWidth: 0.55)
-                                )
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                HStack(spacing: 6) {
-                                    Text(member.displayName)
-                                        .font(.subheadline.weight(.semibold))
-                                        .foregroundStyle(MossOttoStyle.inkPrimary)
-                                    Text(member.chineseRole)
-                                        .font(.caption2.weight(.semibold))
-                                        .foregroundStyle(member.accentColor)
-                                }
-                                Text(member.bio)
-                                    .font(.caption)
-                                    .foregroundStyle(MossOttoStyle.inkSecondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            Spacer(minLength: 4)
-                            Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(MossOttoStyle.inkSecondary.opacity(0.45))
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityElement(children: .combine)
-                }
-            }
-
             MostoWorksBrandCard()
-
-            MostoStoryCard()
 
             MosslingSisterAppCard(
                 onOpenWebsite: { showMosslingWebsite = true },
@@ -1484,64 +1677,55 @@ struct MosslingSisterAppCard: View {
     }
 
     var body: some View {
-        Card(title: "同门作品 · 摸索台灯") {
-            HStack(alignment: .top, spacing: 12) {
+        Card(title: "同门作品") {
+            HStack(spacing: 12) {
                 Image("MosslingAppIcon")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 52, height: 52)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .frame(width: 44, height: 44)
+                    .clipShape(RoundedRectangle(cornerRadius: 10.5, style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        RoundedRectangle(cornerRadius: 10.5, style: .continuous)
                             .strokeBorder(MossOttoStyle.hairline, lineWidth: 0.6)
                     )
 
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("孩子摸索，大人点灯")
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("摸索台灯")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(MossOttoStyle.inkPrimary)
-                    Text("面向 0–3 岁家庭的纯离线亲子共玩与床头夜灯陪伴应用，延续同一套日光暖瓷与夜间微光设计语言。")
+                    Text("磨石工坊 · 0–3 岁离线亲子夜灯")
                         .font(.caption)
                         .foregroundStyle(MossOttoStyle.inkSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .lineLimit(1)
                 }
-                Spacer(minLength: 0)
-            }
 
-            Divider()
+                Spacer(minLength: 4)
 
-            HStack(spacing: 10) {
-                Button(action: onOpenWebsite) {
-                    HStack(spacing: 5) {
-                        Image(systemName: "safari")
-                            .font(.system(size: 12.5, weight: .semibold))
-                        Text("访问《摸索台灯》官网")
+                HStack(spacing: 6) {
+                    Button(action: onOpenWebsite) {
+                        Text("官网")
                             .font(.caption.weight(.semibold))
+                            .foregroundStyle(MossOttoStyle.inkPrimary)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Capsule().fill(MossOttoStyle.canvas))
+                            .overlay(Capsule().strokeBorder(MossOttoStyle.hairline, lineWidth: 0.7))
                     }
-                    .foregroundStyle(MossOttoStyle.inkPrimary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(MossOttoStyle.canvas))
-                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(MossOttoStyle.hairline, lineWidth: 0.7))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("打开摸索台灯官网")
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("打开摸索台灯官网")
 
-                Button(action: onOpenStore) {
-                    HStack(spacing: 4) {
-                        Text("App Store")
+                    Button(action: onOpenStore) {
+                        Text("商店")
                             .font(.caption.weight(.semibold))
-                        Image(systemName: "arrow.up.right")
-                            .font(.system(size: 10.5, weight: .bold))
+                            .foregroundStyle(MossOttoStyle.moss)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Capsule().fill(MossOttoStyle.moss.opacity(0.12)))
+                            .overlay(Capsule().strokeBorder(MossOttoStyle.moss.opacity(0.28), lineWidth: 0.7))
                     }
-                    .foregroundStyle(MossOttoStyle.violet)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(MossOttoStyle.violet.opacity(0.11)))
-                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(MossOttoStyle.violet.opacity(0.26), lineWidth: 0.7))
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("在 App Store 打开摸索台灯")
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("在 App Store 打开摸索台灯")
             }
         }
     }

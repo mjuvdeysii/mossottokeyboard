@@ -4,8 +4,8 @@ import UIKit
 /// Full-resolution 3D studio vinyl sprites from the app asset catalog (Moss, Otto, Mosto).
 func mostoImage(_ name: String) -> UIImage { UIImage(named: name) ?? UIImage() }
 
-/// 磨石工坊（Mosto Works）studio design tokens aligned with《摸索台灯》(Mossling) warm milk-ceramic paper,
-/// warm charcoal ink, desk-lamp amber, Moss sprout green, and R50 keycap materials.
+/// 磨石工坊（Mosto Works）成熟工具美学色阶：冷润画廊白瓷（日光）/ 深邃曜石炭灰（夜灯），
+/// 与「薄荷青瓷」及「Mosto」键盘双皮肤材质保持统一克制的工艺品气质。
 enum MossOttoStyle {
     static func dynamic(_ day: UIColor, _ night: UIColor) -> Color {
         Color(UIColor { $0.userInterfaceStyle == .dark ? night : day })
@@ -20,40 +20,41 @@ enum MossOttoStyle {
         )
     }
 
-    /// Warm milk-ceramic paper in Day (#FAF7F1, matching 摸索台灯); warm desk-lamp obsidian in Night (#17151C).
-    static let canvas = dynamic(hex(0xFAF7F1), hex(0x17151C))
-    /// Elevated warm-porcelain matte card surface.
-    static let surface = dynamic(hex(0xFFFDF9), hex(0x221E29))
-    /// Recessed warm-linen tray / instrument socket surface.
-    static let surfaceMuted = dynamic(hex(0xF2ECE1), hex(0x2B2635))
-    /// Delicate physical 0.5pt contour line.
-    static let hairline = dynamic(hex(0xE6DFD2), UIColor.white.withAlphaComponent(0.11))
+    /// Gallery alabaster stone in Day (#F4F6F7); deep architectural obsidian in Night (#0F1115).
+    static let canvas = dynamic(hex(0xF4F6F7), hex(0x0F1115))
+    /// Elevated pure-porcelain card surface (#FFFFFF / #191C22).
+    static let surface = dynamic(hex(0xFFFFFF), hex(0x191C22))
+    /// Recessed matte instrument tray surface (#EBF0F2 / #232832).
+    static let surfaceMuted = dynamic(hex(0xEBF0F2), hex(0x232832))
+    /// Precision 0.5pt architectural contour line.
+    static let hairline = dynamic(hex(0xDDE3E7), UIColor.white.withAlphaComponent(0.10))
 
-    /// Shared IP studio family accents: Mosto violet, lamp-bead amber, Moss sprout green, Otto indigo.
-    static let violet = dynamic(hex(0x633EBF), hex(0xA78BFA))
-    /// WCAG AA+ ink on `MossOttoStyle.violet` (Day: #FFFFFF on #633EBF = 7.56:1; Night: #1A1429 on #A78BFA = 6.59:1).
-    static let onViolet = dynamic(hex(0xFFFFFF), hex(0x1A1429))
-    static let lampAmber = dynamic(hex(0xD99B30), hex(0xFFC861))
-    static let correctionAccent = dynamic(hex(0x633EBF), hex(0xFFC861))
-    static let moss = dynamic(hex(0x56754B), hex(0x84B074))
-    static let ottoIndigo = dynamic(hex(0x203872), hex(0x7FA6E8))
+    /// Studio accents: Mosto violet, Mint Celadon jade, warm brass amber, slate indigo.
+    static let violet = dynamic(hex(0x5E3BB8), hex(0xA78BFA))
+    /// WCAG AA+ ink on `MossOttoStyle.violet`.
+    static let onViolet = dynamic(hex(0xFFFFFF), hex(0x161224))
+    static let lampAmber = dynamic(hex(0xC98E24), hex(0xF6C45B))
+    static let correctionAccent = dynamic(hex(0x5E3BB8), hex(0xF6C45B))
+    /// Thin-glaze Song Celadon Jade matching the upgraded 薄荷青瓷 keyboard skin.
+    static let moss = dynamic(hex(0x22725F), hex(0x6AD0B5))
+    static let ottoIndigo = dynamic(hex(0x2B4C7E), hex(0x7DA8E8))
 
-    static let inkPrimary = dynamic(hex(0x241E1A), hex(0xF5F1EA))
-    static let inkSecondary = dynamic(hex(0x6E665E), hex(0xAEA79D))
+    static let inkPrimary = dynamic(hex(0x14181F), hex(0xF2F5F7))
+    static let inkSecondary = dynamic(hex(0x5B6470), hex(0x9AA3B0))
 
-    /// R50 single-layer ceramic/obsidian keycap colors mirrored from `KeyboardLayout.swift`.
+    /// Ceramic/Celadon keycap tones mirrored from `KeyboardLayout.swift`.
     static func keyFace(plain: Bool, night: Bool) -> Color {
-        if plain { return night ? Color(uiColor: hex(0x2B2B30)) : Color.white }
-        return night ? Color(uiColor: hex(0x262138)) : Color(uiColor: hex(0xFAF8F4))
+        if plain { return night ? Color(uiColor: hex(0x1D302D)) : Color(uiColor: hex(0xEFF7F4)) }
+        return night ? Color(uiColor: hex(0x2A253C)) : Color(uiColor: hex(0xF7F4EE))
     }
 
     static func keyBorder(plain: Bool, night: Bool) -> Color {
-        if plain { return Color.white.opacity(night ? 0.08 : 0.45) }
-        return night ? Color.white.opacity(0.08) : Color(uiColor: hex(0xDDD5C8))
+        if plain { return night ? Color(uiColor: hex(0x9BE0CC, 0.18)) : Color(uiColor: hex(0x12382F, 0.10)) }
+        return night ? Color.white.opacity(0.09) : Color(uiColor: hex(0xD8D1C4))
     }
 
     static func keyShadow(night: Bool) -> Color {
-        night ? Color.black.opacity(0.55) : Color(uiColor: hex(0xCFC7B8)).opacity(0.52)
+        night ? Color.black.opacity(0.55) : Color(uiColor: hex(0x12382F)).opacity(0.14)
     }
 }
 

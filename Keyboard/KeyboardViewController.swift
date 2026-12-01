@@ -2669,6 +2669,14 @@ final class KeyboardViewController: UIInputViewController {
             }
         }
         g.onLongPress = { [weak self] i in self?.offerForget(i) }
+        g.onSelectExtractedChar = { [weak self] ch in
+            guard let self else { return }
+            self.feel(.candidate)
+            self.insertCommitted(ch)
+            self.lastCommittedWord = ch
+            self.clearComposition()
+            self.requestPredictions(after: self.lastCommittedContext)
+        }
         g.onClose = { [weak self] in self?.showGrid(false) }
         g.onUndoSegment = { [weak self] in self?.feel(.candidate); self?.undoLastCommittedSegment() }
         g.onFilterToggle = { [weak self] in self?.feel(.candidate) }
