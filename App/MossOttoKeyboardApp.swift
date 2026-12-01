@@ -98,24 +98,25 @@ struct ContentView: View {
 private struct CompanionHomeScreen: View {
     @ObservedObject var family: FamilyStageModel
     @Environment(\.scenePhase) private var phase
-    @State private var added = KeyboardStatus.isAdded()
+    @ObservedObject private var status = KeyboardStatusMonitor.shared
     @State private var verifyText = ""
-    @FocusState private var typing: Bool
+    @State private var typing = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                CompanionKeyboardStudioHero(added: added)
+                CompanionKeyboardStudioHero(added: status.isAdded, active: status.isActive)
 
                 CompanionSpecStrip()
 
                 CompanionEnableCard(
-                    added: added,
+                    added: status.isAdded,
+                    active: status.isActive,
+                    persistedVerified: status.isVerified,
                     verifyText: $verifyText,
                     typing: $typing,
                     onVerified: {
                         KeyboardStatus.markVerified()
-                        added = true
                         family.celebrateVerification()
                     }
                 )
@@ -131,16 +132,10 @@ private struct CompanionHomeScreen: View {
                 .ignoresSafeArea()
                 .onTapGesture { typing = false }
         )
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("收起") { typing = false }
-                    .fontWeight(.semibold)
-            }
-        }
+        .onAppear { status.refresh() }
         .onChange(of: phase) { nextPhase in
             if nextPhase == .active {
-                added = KeyboardStatus.isAdded()
+                status.refresh()
             }
         }
     }
@@ -228,13 +223,15 @@ struct CompanionKeyboardStudioHero: View {
     }
 
     let added: Bool
+    let active: Bool
     private let syncsWithColorScheme: Bool
     @State private var preset: SkinPreset
     @State private var pressedKey: String? = nil
     @Environment(\.colorScheme) private var colorScheme
 
-    init(added: Bool, initialPreset: SkinPreset = .plainDay, syncsWithColorScheme: Bool = true) {
+    init(added: Bool, active: Bool = false, initialPreset: SkinPreset = .plainDay, syncsWithColorScheme: Bool = true) {
         self.added = added
+        self.active = active
         self.syncsWithColorScheme = syncsWithColorScheme
         _preset = State(initialValue: initialPreset)
     }
@@ -282,11 +279,11 @@ struct CompanionKeyboardStudioHero: View {
 
                 HStack(spacing: 4) {
                     Circle()
-                        .fill(added ? MossOttoStyle.moss : MossOttoStyle.lampAmber)
+                        .fill((active || added) ? MossOttoStyle.moss : MossOttoStyle.lampAmber)
                         .frame(width: 6, height: 6)
-                    Text(added ? "已就绪" : "待添加")
+                    Text(active ? "使用中" : (added ? "已就绪" : "待添加"))
                         .font(.caption2.weight(.semibold))
-                        .foregroundStyle(added ? MossOttoStyle.inkPrimary : MossOttoStyle.lampAmber)
+                        .foregroundStyle((active || added) ? MossOttoStyle.inkPrimary : MossOttoStyle.lampAmber)
                 }
                 .padding(.horizontal, 9)
                 .padding(.vertical, 4.5)
@@ -499,16 +496,22 @@ private enum TypingChallenge: Int, CaseIterable, Identifiable {
     }
 }
 
-/// Real system-keyboard enablement guidance and interactive native `TextField` verification (no fake typing sandbox).
+/// Real system-keyboard enablement guidance and interactive native `UITextField` verification (no fake typing sandbox).
 struct CompanionEnableCard: View {
     let added: Bool
+    var active: Bool = false
+    var persistedVerified: Bool = false
     @Binding var verifyText: String
-    var typing: FocusState<Bool>.Binding
+    @Binding var typing: Bool
     var onVerified: () -> Void = {}
     @State private var challenge: TypingChallenge = .greeting
 
-    private var verified: Bool {
+    private var challengePassed: Bool {
         challenge.isPassed(verifyText)
+    }
+
+    private var verified: Bool {
+        persistedVerified || challengePassed
     }
 
     var body: some View {
@@ -516,18 +519,18 @@ struct CompanionEnableCard: View {
             HStack(spacing: 12) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill((verified ? MossOttoStyle.moss : (added ? MossOttoStyle.moss : MossOttoStyle.lampAmber)).opacity(0.14))
+                        .fill(((verified || active || added) ? MossOttoStyle.moss : MossOttoStyle.lampAmber).opacity(0.14))
                         .frame(width: 40, height: 40)
-                    Image(systemName: verified || added ? "checkmark.circle.fill" : "keyboard.badge.ellipsis")
+                    Image(systemName: (verified || active || added) ? "checkmark.circle.fill" : "keyboard.badge.ellipsis")
                         .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(verified || added ? MossOttoStyle.moss : MossOttoStyle.lampAmber)
+                        .foregroundStyle((verified || active || added) ? MossOttoStyle.moss : MossOttoStyle.lampAmber)
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verified ? "系统键盘已验通" : (added ? "已添加到系统键盘" : "三步启用 Mosto键盘"))
+                    Text(verified ? "系统键盘已验通" : (active ? "已切换至 Mosto键盘" : (added ? "已添加到系统键盘" : "三步启用 Mosto键盘")))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(MossOttoStyle.inkPrimary)
-                    Text(added ? "在任意输入框长按地球键即可切换" : "全拼与九宫格开箱即用 · 设置 › 通用 › 键盘")
+                    Text(active ? "当前正使用 Mosto键盘，在下方随意试打即可验通" : (added ? "在任意输入框长按地球键即可切换" : "全拼与九宫格开箱即用 · 设置 › 通用 › 键盘"))
                         .font(.caption)
                         .foregroundStyle(MossOttoStyle.inkSecondary)
                 }
@@ -552,7 +555,7 @@ struct CompanionEnableCard: View {
                 }
             }
 
-            if !added {
+            if !added && !active && !verified {
                 Divider()
                 VStack(alignment: .leading, spacing: 6) {
                     stepRow(index: "1", text: "打开 系统设置 › 通用 › 键盘 › 键盘")
@@ -569,12 +572,16 @@ struct CompanionEnableCard: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(MossOttoStyle.inkSecondary)
                     Spacer()
-                    if verified {
-                        Label("已验通", systemImage: "checkmark.circle.fill")
+                    if challengePassed {
+                        Label("本项通过", systemImage: "checkmark.circle.fill")
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(MossOttoStyle.moss)
-                    } else if typing.wrappedValue {
-                        Button("收起键盘") { typing.wrappedValue = false }
+                    } else if active {
+                        Label("Mosto 使用中", systemImage: "checkmark.circle.fill")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(MossOttoStyle.moss)
+                    } else if typing {
+                        Button("收起键盘") { typing = false }
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(MossOttoStyle.violet)
                     } else {
@@ -626,10 +633,18 @@ struct CompanionEnableCard: View {
                             .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
                     } else {
                         HStack(spacing: 8) {
-                            TextField(challenge.prompt, text: $verifyText)
-                                .focused(typing)
-                                .font(.subheadline)
-                                .frame(minHeight: 34)
+                            KeyboardProbeTextField(
+                                placeholder: challenge.prompt,
+                                text: $verifyText,
+                                isFocused: $typing,
+                                onActiveTypingVerified: {
+                                    if !persistedVerified {
+                                        UINotificationFeedbackGenerator().notificationOccurred(.success)
+                                    }
+                                    onVerified()
+                                }
+                            )
+                            .frame(minHeight: 34)
                             if !verifyText.isEmpty {
                                 Button("清空") {
                                     verifyText = ""
@@ -650,11 +665,11 @@ struct CompanionEnableCard: View {
                 .overlay(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .strokeBorder(
-                            verified ? MossOttoStyle.moss.opacity(0.65) : (typing.wrappedValue ? MossOttoStyle.violet.opacity(0.55) : MossOttoStyle.hairline),
-                            lineWidth: (typing.wrappedValue || verified) ? 1.2 : 0.8
+                            (verified || active) ? MossOttoStyle.moss.opacity(0.65) : (typing ? MossOttoStyle.violet.opacity(0.55) : MossOttoStyle.hairline),
+                            lineWidth: (typing || verified || active) ? 1.2 : 0.8
                         )
                 )
-                .onChange(of: verified) { passed in
+                .onChange(of: challengePassed) { passed in
                     if passed {
                         UINotificationFeedbackGenerator().notificationOccurred(.success)
                         onVerified()
@@ -1121,18 +1136,19 @@ struct GestureAtlasContent: View {
 private struct AboutScreen: View {
     @ObservedObject var nav: AppNavigation
     @Environment(\.scenePhase) private var phase
-    @State private var added = KeyboardStatus.isAdded()
+    @ObservedObject private var status = KeyboardStatusMonitor.shared
 
     var body: some View {
         ScrollView {
-            AboutCompanionContent(added: added, nav: nav)
+            AboutCompanionContent(added: status.isAdded, nav: nav)
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
                 .padding(.bottom, 24)
         }
         .background(MossOttoStyle.canvas.ignoresSafeArea())
+        .onAppear { status.refresh() }
         .onChange(of: phase) { nextPhase in
-            if nextPhase == .active { added = KeyboardStatus.isAdded() }
+            if nextPhase == .active { status.refresh() }
         }
     }
 }

@@ -191,6 +191,7 @@ enum KeyboardTests {
         r121CandidateLookupAndCompositionRefactor(window)
         r123PrefixLabelsAndIndustrialCompanionGate(window)
         r124FoundationLexiconAndFlatPlainGate(window)
+        r125CompanionKeyboardStatusDetectionGate(window)
         fuzz(window)
         KeyboardSettings.shared.scheme = saved.0; KeyboardSettings.shared.pinyinGrid = saved.1; KeyboardSettings.shared.english = saved.2
         report.insert(failures == 0 ? "ALL PASS (\(report.count) checks)" : "FAILURES \(failures)", at: 0)
@@ -5817,6 +5818,83 @@ enum KeyboardTests {
         log(flatOk && flatTilesOk,
             "r124.Plain skin renders ultra-flat zero-shadow iOS-native caps and flat settings tiles",
             "flatCaps=\(flatOk) flatTiles=\(flatTilesOk)")
+    }
+
+    // MARK: - R125: Companion App Real-Time Keyboard Added & Active Input-Mode Detection
+
+    static func r125CompanionKeyboardStatusDetectionGate(_ window: UIWindow) {
+        _ = window
+        let extIds = KeyboardStatus.extensionBundleIdentifiers
+        let hasExtId = extIds.contains("app.mossling.keyboard.ext")
+
+        let exactMatch = KeyboardStatus.evaluateEnabled(
+            appleKeyboards: ["en_US@sw=QWERTY", "app.mossling.keyboard.ext"],
+            inActiveModes: false,
+            isSwitchedNow: false,
+            persistedSwitched: false,
+            persistedVerified: false,
+            extIds: ["app.mossling.keyboard.ext"]
+        )
+        let suffixedMatch = KeyboardStatus.evaluateEnabled(
+            appleKeyboards: ["zh_Hans-Pinyin@sw=Pinyin-Simplified", "app.mossling.keyboard.ext@sw=Mosto"],
+            inActiveModes: false,
+            isSwitchedNow: false,
+            persistedSwitched: false,
+            persistedVerified: false,
+            extIds: ["app.mossling.keyboard.ext"]
+        )
+        let removedClearsStale = !KeyboardStatus.evaluateEnabled(
+            appleKeyboards: ["en_US@sw=QWERTY", "emoji@sw=Emoji"],
+            inActiveModes: false,
+            isSwitchedNow: false,
+            persistedSwitched: true,
+            persistedVerified: true,
+            extIds: ["app.mossling.keyboard.ext"]
+        )
+        let sandboxActiveModeFallback = KeyboardStatus.evaluateEnabled(
+            appleKeyboards: nil,
+            inActiveModes: true,
+            isSwitchedNow: false,
+            persistedSwitched: false,
+            persistedVerified: false,
+            extIds: ["app.mossling.keyboard.ext"]
+        )
+        let sandboxSwitchedFallback = KeyboardStatus.evaluateEnabled(
+            appleKeyboards: nil,
+            inActiveModes: false,
+            isSwitchedNow: true,
+            persistedSwitched: false,
+            persistedVerified: false,
+            extIds: ["app.mossling.keyboard.ext"]
+        )
+        let sandboxPersistedFallback = KeyboardStatus.evaluateEnabled(
+            appleKeyboards: nil,
+            inActiveModes: false,
+            isSwitchedNow: false,
+            persistedSwitched: false,
+            persistedVerified: true,
+            extIds: ["app.mossling.keyboard.ext"]
+        )
+
+        // Probe real UIKit UITextInputMode.activeInputModes via public NSKeyedArchiver without throwing or crashing.
+        let activeModes = UITextInputMode.activeInputModes
+        for mode in activeModes {
+            _ = KeyboardStatus.matchesExtension(mode, extIds: extIds)
+        }
+
+        let prevVerified = UserDefaults.standard.bool(forKey: KeyboardStatus.verifiedKey)
+        let prevSwitched = UserDefaults.standard.bool(forKey: KeyboardStatus.switchedKey)
+        defer {
+            UserDefaults.standard.set(prevVerified, forKey: KeyboardStatus.verifiedKey)
+            UserDefaults.standard.set(prevSwitched, forKey: KeyboardStatus.switchedKey)
+            KeyboardStatusMonitor.shared.refresh()
+        }
+        KeyboardStatusMonitor.shared.markVerified()
+        let monitorMarked = KeyboardStatusMonitor.shared.isVerified && KeyboardStatusMonitor.shared.isAdded
+
+        log(hasExtId && exactMatch && suffixedMatch && removedClearsStale && sandboxActiveModeFallback && sandboxSwitchedFallback && sandboxPersistedFallback && monitorMarked,
+            "r125.Companion keyboard status detects Settings enablement, active switch, removal reset, and NSKeyedArchiver probe cleanly",
+            "ext=\(extIds) exact=\(exactMatch) suffix=\(suffixedMatch) removed=\(removedClearsStale) fallbacks=(\(sandboxActiveModeFallback),\(sandboxSwitchedFallback),\(sandboxPersistedFallback)) monitor=\(monitorMarked)")
     }
 }
 

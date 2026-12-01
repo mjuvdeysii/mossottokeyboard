@@ -308,7 +308,7 @@ enum SnapshotRenderer {
         struct CompanionHomeSnapshotHost: View {
             let night: Bool
             @State private var verifyText = ""
-            @FocusState private var typing: Bool
+            @State private var typing = false
             var body: some View {
                 VStack(spacing: 16) {
                     CompanionKeyboardStudioHero(
@@ -348,7 +348,7 @@ enum SnapshotRenderer {
             // EnableScreen visual verification snapshot
             struct EnableSnapshotHost: View {
                 @State private var text = ""
-                @FocusState private var typing: Bool
+                @State private var typing = false
                 var body: some View { EnableContent(added: true, text: $text, typing: $typing) }
             }
             let enView = page(EnableSnapshotHost())
