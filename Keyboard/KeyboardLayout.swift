@@ -342,7 +342,7 @@ enum Theme {
     static let violet = hex(0x633EBF), deepViolet = hex(0x2B1961), cream = hex(0xFFE4A8), gold = hex(0xD69A34)
     static let goldGlow = hex(0xFFC45A)
 
-    /// 磨石工坊 · Mosto Works 主题（宋代龙泉青瓷日光 / 铁青墨玉夜灯）：无吉祥物、系统字体、青瓷与苔绿主调。
+    /// 简洁模式（接近 iOS 原生键盘日光 / 深色）：无吉祥物、系统字体、纯净中性灰白与系统蓝点缀。
     static var plain = false
 
     /// Bounded Dynamic Type helper so keys and candidates adapt subtly without breaking compact strips.
@@ -378,11 +378,11 @@ enum Theme {
     /// Opaque panels over the keys (candidate grid, settings).
     static var panel: UIColor { plain ? plain_panel : mosto_panel }
     private static let mosto_panel: UIColor = dyn(hex(0xF0EDF6), hex(0x191625))
-    private static let plain_panel: UIColor = dyn(hex(0xE6F1ED), hex(0x101C1A))
+    private static let plain_panel: UIColor = dyn(hex(0xD1D4D9), hex(0x1C1C1E))
     /// Settings: grouped background, rounded groups, hairline separators.
     static var settingsGroup: UIColor { plain ? plain_settingsGroup : mosto_settingsGroup }
     private static let mosto_settingsGroup: UIColor = dyn(UIColor(white: 1, alpha: 0.88), hex(0x2E2942, 0.72))
-    private static let plain_settingsGroup: UIColor = dyn(hex(0xF7FCFA, 0.92), hex(0x182926, 0.88))
+    private static let plain_settingsGroup: UIColor = dyn(UIColor(white: 1, alpha: 0.92), hex(0x2C2C2E, 0.90))
     static var separator: UIColor {
         if UIAccessibility.isDarkerSystemColorsEnabled {
             return dyn(UIColor(white: 0, alpha: 0.24), UIColor(white: 1, alpha: 0.26))
@@ -390,52 +390,50 @@ enum Theme {
         return plain ? plain_separator : mosto_separator
     }
 
-    // Sculpted ceramic caps:
+    // Sculpted caps:
     // - Mosto: warm milk-ceramic ivory + lavender + matte gold.
-    // - 薄荷青瓷 (Mint Celadon Porcelain): Song Ru/Longquan translucent celadon glaze (day) & deep jade-celadon kiln (night).
+    // - 简洁模式: crisp native iOS-inspired neutral white/charcoal caps + system blue action key.
     private static let mosto_separator: UIColor = dyn(hex(0x22193D, 0.12), UIColor(white: 1, alpha: 0.12))
-    private static let plain_separator: UIColor = dyn(hex(0x11362D, 0.11), hex(0xC8ECE1, 0.12))
+    private static let plain_separator: UIColor = dyn(UIColor(white: 0, alpha: 0.12), UIColor(white: 1, alpha: 0.14))
     static var key: UIColor { plain ? plain_key : mosto_key }
     private static let mosto_key: UIColor = dyn(hex(0xF6F3ED), hex(0x2A253C))
-    private static let plain_key: UIColor = dyn(hex(0xE8F4EF), hex(0x192B28))
+    private static let plain_key: UIColor = dyn(hex(0xFFFFFF), hex(0x464649))
     static var keyTop: UIColor { plain ? plain_keyTop : mosto_keyTop }
     private static let mosto_keyTop: UIColor = dyn(hex(0xFFFEFC), hex(0x37314B))
-    private static let plain_keyTop: UIColor = dyn(hex(0xFBFDFC), hex(0x253D38))
-    /// Ultra-fine porcelain glaze specular rim along the top bevel of 薄荷青瓷 keycaps.
-    static let celadonGlazeRim: UIColor = dyn(UIColor(white: 1.0, alpha: 0.88), hex(0x9BE0CC, 0.20))
+    private static let plain_keyTop: UIColor = dyn(hex(0xFFFFFF), hex(0x4B4B4E))
     static var keyLip: UIColor { plain ? plain_keyLip : mosto_keyLip }
     private static let mosto_keyLip: UIColor = dyn(hex(0x2B1961, 0.16), UIColor(white: 0, alpha: 0.36))
-    private static let plain_keyLip: UIColor = dyn(hex(0x12382F, 0.20), UIColor(white: 0, alpha: 0.48))
+    private static let plain_keyLip: UIColor = dyn(UIColor(white: 0, alpha: 0.24), UIColor(white: 0, alpha: 0.45))
     static var keyPressed: UIColor { plain ? plain_keyPressed : mosto_keyPressed }
     private static let mosto_keyPressed: UIColor = dyn(hex(0xE8E2F4), hex(0x403958))
-    private static let plain_keyPressed: UIColor = dyn(hex(0xD2E8DF), hex(0x2C4742))
+    private static let plain_keyPressed: UIColor = dyn(hex(0xD5D9DF), hex(0x636366))
     static var functionKey: UIColor { plain ? plain_functionKey : mosto_functionKey }
     private static let mosto_functionKey: UIColor = dyn(hex(0xDFD9EC), hex(0x1E1B2B))
-    private static let plain_functionKey: UIColor = dyn(hex(0xC3DDD4), hex(0x12211F))
+    private static let plain_functionKey: UIColor = dyn(hex(0xACB2BC), hex(0x2E2E30))
     static var functionTop: UIColor { plain ? plain_functionTop : mosto_functionTop }
     private static let mosto_functionTop: UIColor = dyn(hex(0xECE8F6), hex(0x282438))
-    private static let plain_functionTop: UIColor = dyn(hex(0xD8EAE3), hex(0x1B2F2B))
+    private static let plain_functionTop: UIColor = dyn(hex(0xB3B9C2), hex(0x323234))
     static var functionLip: UIColor { plain ? plain_functionLip : mosto_functionLip }
     private static let mosto_functionLip: UIColor = dyn(hex(0x2B1961, 0.19), UIColor(white: 0, alpha: 0.40))
-    private static let plain_functionLip: UIColor = dyn(hex(0x10332B, 0.23), UIColor(white: 0, alpha: 0.50))
+    private static let plain_functionLip: UIColor = dyn(UIColor(white: 0, alpha: 0.26), UIColor(white: 0, alpha: 0.48))
     static var functionPressed: UIColor { plain ? plain_functionPressed : mosto_functionPressed }
     private static let mosto_functionPressed: UIColor = dyn(hex(0xD5CCE8), hex(0x342F49))
-    private static let plain_functionPressed: UIColor = dyn(hex(0xE3F2EC), hex(0x243B37))
+    private static let plain_functionPressed: UIColor = dyn(hex(0xFFFFFF), hex(0x48484A))
     static var accentKey: UIColor { plain ? plain_accentKey : mosto_accentKey }
     private static let mosto_accentKey: UIColor = dyn(hex(0xD49C31), hex(0xCA932C))
-    private static let plain_accentKey: UIColor = dyn(hex(0x226E5D), hex(0x2B826E))
+    private static let plain_accentKey: UIColor = dyn(hex(0x007AFF), hex(0x0A84FF))
     static var accentTop: UIColor { plain ? plain_accentTop : mosto_accentTop }
     private static let mosto_accentTop: UIColor = dyn(hex(0xE7B54D), hex(0xE0AB45))
-    private static let plain_accentTop: UIColor = dyn(hex(0x328A76), hex(0x3D9E87))
+    private static let plain_accentTop: UIColor = dyn(hex(0x1686FF), hex(0x1F8FFF))
     static var accentPressed: UIColor { plain ? plain_accentPressed : mosto_accentPressed }
     private static let mosto_accentPressed: UIColor = dyn(hex(0xC9922C), hex(0xBE8828))
-    private static let plain_accentPressed: UIColor = dyn(hex(0x1A594B), hex(0x226B5A))
+    private static let plain_accentPressed: UIColor = dyn(hex(0x0066D6), hex(0x0071E3))
     static var accentLip: UIColor { plain ? plain_accentLip : mosto_accentLip }
     private static let mosto_accentLip: UIColor = dyn(hex(0x6E4808, 0.28), UIColor(white: 0, alpha: 0.40))
-    private static let plain_accentLip: UIColor = dyn(hex(0x0D382E, 0.34), UIColor(white: 0, alpha: 0.48))
+    private static let plain_accentLip: UIColor = dyn(hex(0x00408F, 0.30), UIColor(white: 0, alpha: 0.48))
     static var accentText: UIColor { plain ? plain_accentText : mosto_accentText }
     private static let mosto_accentText: UIColor = hex(0x241748)
-    private static let plain_accentText: UIColor = hex(0xF8FDFA)
+    private static let plain_accentText: UIColor = .white
     static var keyBorder: UIColor {
         if UIAccessibility.isDarkerSystemColorsEnabled {
             return dyn(hex(0x22193D, 0.22), UIColor(white: 1, alpha: 0.24))
@@ -443,51 +441,51 @@ enum Theme {
         return plain ? plain_keyBorder : mosto_keyBorder
     }
     private static let mosto_keyBorder: UIColor = dyn(hex(0x22193D, 0.08), UIColor(white: 1, alpha: 0.09))
-    private static let plain_keyBorder: UIColor = dyn(hex(0x12382F, 0.09), hex(0xB8E6D6, 0.12))
+    private static let plain_keyBorder: UIColor = dyn(UIColor(white: 0, alpha: 0.08), UIColor(white: 1, alpha: 0.10))
     static var statusLedActive: UIColor { plain ? plain_statusLedActive : mosto_statusLedActive }
     private static let mosto_statusLedActive: UIColor = dyn(hex(0x6B47C8), hex(0xE8B752))
-    private static let plain_statusLedActive: UIColor = dyn(hex(0x227864), hex(0x6AD0B5))
+    private static let plain_statusLedActive: UIColor = dyn(hex(0x007AFF), hex(0x0A84FF))
     static var statusLedMuted: UIColor { dyn(UIColor(white: 0, alpha: 0.16), UIColor(white: 1, alpha: 0.22)) }
     static var spaceNotch: UIColor { plain ? plain_spaceNotch : mosto_spaceNotch }
     private static let mosto_spaceNotch: UIColor = dyn(hex(0x22193D, 0.22), hex(0xF3EDE2, 0.26))
-    private static let plain_spaceNotch: UIColor = dyn(hex(0x14382F, 0.20), hex(0xC5E8DC, 0.26))
-    /// Softened ceramic key tones when 日光 keys sit over Dark system Liquid Glass (Spotlight / dark apps).
-    static var forcedDayKeyTop: UIColor { plain ? hex(0xEEF6F3) : hex(0xF7F4FA) }
-    static var forcedDayKey: UIColor { plain ? hex(0xDCECE6) : hex(0xECE7F3) }
-    static var forcedDayKeyPressed: UIColor { plain ? hex(0xC9E0D7) : hex(0xE1DAE9) }
+    private static let plain_spaceNotch: UIColor = dyn(UIColor(white: 0, alpha: 0.18), UIColor(white: 1, alpha: 0.24))
+    /// Softened key tones when 日光 keys sit over Dark system Liquid Glass (Spotlight / dark apps).
+    static var forcedDayKeyTop: UIColor { plain ? hex(0xF5F6F8) : hex(0xF7F4FA) }
+    static var forcedDayKey: UIColor { plain ? hex(0xECEDF0) : hex(0xECE7F3) }
+    static var forcedDayKeyPressed: UIColor { plain ? hex(0xD5D8DE) : hex(0xE1DAE9) }
     static var forcedDayKeyLip: UIColor { UIColor(white: 0, alpha: 0.32) }
-    static var forcedDayFunctionTop: UIColor { plain ? hex(0xC7DDD5) : hex(0xE4DFF0) }
-    static var forcedDayFunctionKey: UIColor { plain ? hex(0xB4CFC6) : hex(0xD7D0E6) }
-    static var forcedDayFunctionPressed: UIColor { plain ? hex(0xD5E6DF) : hex(0xCCC4E0) }
+    static var forcedDayFunctionTop: UIColor { plain ? hex(0xB8BDC6) : hex(0xE4DFF0) }
+    static var forcedDayFunctionKey: UIColor { plain ? hex(0xAEB4BD) : hex(0xD7D0E6) }
+    static var forcedDayFunctionPressed: UIColor { plain ? hex(0xE6E8EC) : hex(0xCCC4E0) }
     static var forcedDayFunctionLip: UIColor { UIColor(white: 0, alpha: 0.35) }
     /// Softened translucent night key tones when 夜灯 keys sit over Light system Liquid Glass (WeChat Light Mode / Notes).
-    static var forcedNightKeyTop: UIColor { plain ? hex(0x253D38, 0.95) : hex(0x38324C, 0.94) }
-    static var forcedNightKey: UIColor { plain ? hex(0x192B28, 0.95) : hex(0x2A253C, 0.94) }
-    static var forcedNightKeyPressed: UIColor { plain ? hex(0x2C4742, 0.97) : hex(0x443D5D, 0.96) }
+    static var forcedNightKeyTop: UIColor { plain ? hex(0x4B4B4E, 0.94) : hex(0x38324C, 0.94) }
+    static var forcedNightKey: UIColor { plain ? hex(0x464649, 0.94) : hex(0x2A253C, 0.94) }
+    static var forcedNightKeyPressed: UIColor { plain ? hex(0x636366, 0.96) : hex(0x443D5D, 0.96) }
     static var forcedNightKeyLip: UIColor { UIColor(white: 0, alpha: 0.24) }
-    static var forcedNightFunctionTop: UIColor { plain ? hex(0x1B2F2B, 0.94) : hex(0x29253A, 0.93) }
-    static var forcedNightFunctionKey: UIColor { plain ? hex(0x12211F, 0.94) : hex(0x1F1C2D, 0.93) }
-    static var forcedNightFunctionPressed: UIColor { plain ? hex(0x243B37, 0.96) : hex(0x36314C, 0.95) }
+    static var forcedNightFunctionTop: UIColor { plain ? hex(0x323234, 0.93) : hex(0x29253A, 0.93) }
+    static var forcedNightFunctionKey: UIColor { plain ? hex(0x2E2E30, 0.93) : hex(0x1F1C2D, 0.93) }
+    static var forcedNightFunctionPressed: UIColor { plain ? hex(0x48484A, 0.95) : hex(0x36314C, 0.95) }
     static var forcedNightFunctionLip: UIColor { UIColor(white: 0, alpha: 0.26) }
     static var bubble: UIColor { plain ? plain_bubble : mosto_bubble }
     private static let mosto_bubble: UIColor = dyn(hex(0xFFFFFF), hex(0x3A3450))
-    private static let plain_bubble: UIColor = dyn(hex(0xF9FDFB), hex(0x27403B))
+    private static let plain_bubble: UIColor = dyn(hex(0xFFFFFF), hex(0x525255))
     static var bubbleLip: UIColor { plain ? plain_bubbleLip : mosto_bubbleLip }
     private static let mosto_bubbleLip: UIColor = dyn(hex(0x2B1961, 0.14), UIColor(white: 1, alpha: 0.12))
-    private static let plain_bubbleLip: UIColor = dyn(hex(0x12382F, 0.14), hex(0xB8E6D6, 0.16))
+    private static let plain_bubbleLip: UIColor = dyn(UIColor(white: 0, alpha: 0.15), UIColor(white: 1, alpha: 0.14))
     static var wing: UIColor { plain ? plain_wing : mosto_wing }
     private static let mosto_wing: UIColor = dyn(hex(0xAE99E8), hex(0x6E59C9))
     private static let plain_wing: UIColor = UIColor.clear
     static var keyText: UIColor { plain ? plain_keyText : mosto_keyText }
     private static let mosto_keyText: UIColor = dyn(hex(0x22193D), hex(0xF3EDE2))
-    private static let plain_keyText: UIColor = dyn(hex(0x102822), hex(0xE8F5F0))
+    private static let plain_keyText: UIColor = dyn(hex(0x000000), hex(0xFFFFFF))
     static var functionText: UIColor { plain ? plain_functionText : mosto_functionText }
     private static let mosto_functionText: UIColor = dyn(hex(0x372B5C), hex(0xD4CCE8))
-    private static let plain_functionText: UIColor = dyn(hex(0x1B3D34), hex(0xC6E3D9))
+    private static let plain_functionText: UIColor = dyn(hex(0x1C1C1E), hex(0xF2F2F7))
     static var keyShadow: UIColor { plain ? plain_keyShadow : mosto_keyShadow }
     /// `a` moved `k` of the way towards `b` (opaque colours).
     private static let mosto_keyShadow = dyn(hex(0x2B1961, 0.09), UIColor(white: 0, alpha: 0.22))
-    private static let plain_keyShadow: UIColor = dyn(hex(0x0E2E26, 0.10), UIColor(white: 0, alpha: 0.30))
+    private static let plain_keyShadow: UIColor = dyn(UIColor(white: 0, alpha: 0.12), UIColor(white: 0, alpha: 0.30))
     static func mix(_ a: UIColor, _ b: UIColor, _ k: CGFloat) -> UIColor {
         var r1: CGFloat = 0, g1: CGFloat = 0, b1: CGFloat = 0, a1: CGFloat = 0, r2: CGFloat = 0, g2: CGFloat = 0, b2: CGFloat = 0, a2: CGFloat = 0
         a.getRed(&r1, green: &g1, blue: &b1, alpha: &a1); b.getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
@@ -496,38 +494,38 @@ enum Theme {
     static var candidateText: UIColor { keyText }
     static var secondaryText: UIColor {
         if UIAccessibility.isDarkerSystemColorsEnabled {
-            return plain ? dyn(hex(0x23473E), hex(0xC4E3D9)) : dyn(hex(0x43366E), hex(0xD8CFF2))
+            return plain ? dyn(hex(0x3A3A3C), hex(0xE5E5EA)) : dyn(hex(0x43366E), hex(0xD8CFF2))
         }
         return plain ? plain_secondaryText : mosto_secondaryText
     }
-    /// 键位提示 finals on the letter caps: ≥ 4.5:1 on the cream/celadon face by day and the violet/obsidian face at night
+    /// 键位提示 finals on the letter caps: ≥ 4.5:1 on the face by day and at night
     private static let mosto_secondaryText: UIColor = dyn(hex(0x6A5C96), hex(0xB4A8DC))
-    private static let plain_secondaryText: UIColor = dyn(hex(0x3F6459), hex(0x8EB8AB))
-    static var preeditPillBg: UIColor { plain ? dyn(hex(0x1B594B, 0.09), hex(0x9EDBC8, 0.14)) : dyn(hex(0x633EBF, 0.10), UIColor(white: 1, alpha: 0.14)) }
+    private static let plain_secondaryText: UIColor = dyn(hex(0x636366), hex(0xAEAEB2))
+    static var preeditPillBg: UIColor { plain ? dyn(UIColor(white: 0, alpha: 0.07), UIColor(white: 1, alpha: 0.13)) : dyn(hex(0x633EBF, 0.10), UIColor(white: 1, alpha: 0.14)) }
     static var preeditPillBorder: UIColor { dyn(UIColor(white: 0, alpha: 0.06), UIColor(white: 1, alpha: 0.12)) }
     static var candidateDivider: UIColor { dyn(UIColor(white: 0, alpha: 0.11), UIColor(white: 1, alpha: 0.16)) }
-    static var firstCandidateTint: UIColor { plain ? dyn(hex(0x227864, 0.10), hex(0x6AD0B5, 0.15)) : dyn(hex(0x633EBF, 0.09), hex(0xFFE4A8, 0.13)) }
+    static var firstCandidateTint: UIColor { plain ? dyn(hex(0x007AFF, 0.10), hex(0x0A84FF, 0.18)) : dyn(hex(0x633EBF, 0.09), hex(0xFFE4A8, 0.13)) }
     static var guideText: UIColor { plain ? plain_guideText : mosto_guideText }
-    /// The correction mark, selected alternates: Mosto's violet/gold or 薄荷青瓷 Celadon Jade.
+    /// The correction mark, selected alternates: Mosto's violet/gold or native iOS systemBlue.
     private static let mosto_guideText: UIColor = dyn(hex(0x5B4D8C), hex(0xDCD5F7))
-    private static let plain_guideText: UIColor = dyn(hex(0x32574D), hex(0xB5D9CE))
+    private static let plain_guideText: UIColor = dyn(hex(0x48484A), hex(0xD1D1D6))
     static var correctedMark: UIColor { plain ? plain_correctedMark : mosto_correctedMark }
     /// The correction caption under the first candidate (typed → meant), small type on the tinted pill: both halves
     /// at least 4.5 : 1 against the pill in every style and light.
-    static var captionTyped: UIColor { plain ? dyn(hex(0x416359), hex(0x9BBDB2)) : dyn(hex(0x55488A), hex(0xC8BEEA)) }
-    static var captionMeant: UIColor { plain ? dyn(hex(0x1A5E4E), hex(0x7CE0C6)) : correctedMark }
+    static var captionTyped: UIColor { plain ? dyn(hex(0x48484A), hex(0xC7C7CC)) : dyn(hex(0x55488A), hex(0xC8BEEA)) }
+    static var captionMeant: UIColor { plain ? dyn(hex(0x0066D6), hex(0x409CFF)) : correctedMark }
     /// Behind the corrected first choice and the undo chip: a soft tint of the correction colour.
     private static let mosto_correctedMark: UIColor = dyn(hex(0x633EBF), hex(0xFFC45A))
-    private static let plain_correctedMark: UIColor = dyn(hex(0x1E6B59), hex(0x6AD0B5))
+    private static let plain_correctedMark: UIColor = dyn(hex(0x007AFF), hex(0x0A84FF))
     static var correctedTint: UIColor { plain ? plain_correctedTint : mosto_correctedTint }
     private static let mosto_correctedTint: UIColor = dyn(hex(0x633EBF, 0.14), hex(0xFFC45A, 0.20))
-    private static let plain_correctedTint: UIColor = dyn(hex(0x227864, 0.14), hex(0x6AD0B5, 0.20))
+    private static let plain_correctedTint: UIColor = dyn(hex(0x007AFF, 0.14), hex(0x0A84FF, 0.22))
     static var selection: UIColor { plain ? plain_selection : mosto_selection }
     private static let mosto_selection: UIColor = dyn(hex(0x633EBF), hex(0xE3B04F))
-    private static let plain_selection: UIColor = dyn(hex(0x22725F), hex(0x6AD0B5))
+    private static let plain_selection: UIColor = dyn(hex(0x007AFF), hex(0x0A84FF))
     static var selectionText: UIColor { plain ? plain_selectionText : mosto_selectionText }
     private static let mosto_selectionText: UIColor = dyn(.white, hex(0x2B1961))
-    private static let plain_selectionText: UIColor = dyn(.white, hex(0x0D1F1B))
+    private static let plain_selectionText: UIColor = .white
 }
 
 extension UIScrollView {

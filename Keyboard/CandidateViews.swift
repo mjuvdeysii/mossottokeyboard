@@ -720,7 +720,7 @@ final class CandidateBarView: UIView, UIScrollViewDelegate {
             let useAmberHighlight = showClearOrClutch || cursorScrubEndStop != 0
             if Theme.plain {
                 clearArmedPill.backgroundColor = useAmberHighlight
-                    ? Theme.dyn(Theme.hex(0xDFEFE5), Theme.hex(0x1D2E27))
+                    ? Theme.dyn(Theme.hex(0xE3F0FF), Theme.hex(0x162942))
                     : Theme.preeditPillBg
                 clearArmedPill.textColor = useAmberHighlight ? Theme.correctedMark : Theme.keyText
             } else if useAmberHighlight {
@@ -2834,7 +2834,7 @@ final class SettingsPanelView: UIView {
     private let doubleSpacePeriodSwitch = UISwitch()
     private let soundSwitch = UISwitch()
     private let appearance = UISegmentedControl(items: ["自动", "日光", "夜灯"])
-    private let styleControl = UISegmentedControl(items: ["Mosto", "青瓷"])
+    private let styleControl = UISegmentedControl(items: ["Mosto", "简洁"])
     private let lexiconChip = TelemetryChipView()
     private let learnedChip = TelemetryChipView()
     private let learnedLabel = UILabel()
@@ -3349,7 +3349,7 @@ final class SettingsPanelView: UIView {
     private func updateStatus(night: Bool? = nil) {
         let s = KeyboardSettings.shared
         let light = night.map { $0 ? "夜灯" : "日光" } ?? (["自动", "日光", "夜灯"][s.appearance])
-        statusLabel.text = "\(s.style == 1 ? "薄荷青瓷 · \(light)" : light) · \(s.scheme == 0 ? "双拼" : "全拼") · \(s.pinyinGrid ? "九宫格" : "全键盘")"
+        statusLabel.text = "\(s.style == 1 ? "简洁 · \(light)" : light) · \(s.scheme == 0 ? "双拼" : "全拼") · \(s.pinyinGrid ? "九宫格" : "全键盘")"
     }
 
     func load() {
@@ -3416,8 +3416,8 @@ final class SettingsPanelView: UIView {
         let lightIcon: String
         let lightTitle: String
         if s.style == 1 {
-            lightIcon = "sparkles"
-            lightTitle = "薄荷青瓷"
+            lightIcon = "keyboard"
+            lightTitle = "简洁"
         } else {
             lightIcon = ["circle.lefthalf.filled", "sun.max.fill", "moon.stars.fill"][s.appearance]
             lightTitle = ["自动", "日光", "夜灯"][s.appearance]
@@ -3427,7 +3427,7 @@ final class SettingsPanelView: UIView {
             eyebrow: "皮肤",
             value: lightTitle,
             active: true,
-            spoken: "键盘皮肤：\(s.style == 1 ? "薄荷青瓷" : "Mosto \(lightTitle)")"
+            spoken: "键盘皮肤：\(s.style == 1 ? "简洁模式" : "Mosto \(lightTitle)")"
         )
 
         numberControl.selectedSegmentIndex = s.numberPad ? 1 : 0

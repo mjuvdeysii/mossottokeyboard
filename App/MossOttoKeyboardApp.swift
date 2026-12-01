@@ -140,91 +140,88 @@ private struct CompanionHomeScreen: View {
     }
 }
 
-/// Mature, tactile keyboard craft hero showcasing the live Mint Celadon Porcelain & Mosto dual-skin materials.
+/// Mature, tactile keyboard craft hero showcasing the live 简洁 (iOS native) & Mosto dual-skin materials.
 private struct CompanionKeyboardStudioHero: View {
     enum SkinPreset: Int, CaseIterable, Identifiable {
-        case celadonDay, celadonNight, mostoDay, mostoNight
+        case plainDay, plainNight, mostoDay, mostoNight
         var id: Int { rawValue }
         var title: String {
             switch self {
-            case .celadonDay: return "薄荷青瓷 · 日"
-            case .celadonNight: return "薄荷青瓷 · 夜"
+            case .plainDay: return "简洁 · 日间"
+            case .plainNight: return "简洁 · 深色"
             case .mostoDay: return "Mosto · 日光"
             case .mostoNight: return "Mosto · 夜灯"
             }
         }
-        var isCeladon: Bool { self == .celadonDay || self == .celadonNight }
-        var isNight: Bool { self == .celadonNight || self == .mostoNight }
+        var isPlain: Bool { self == .plainDay || self == .plainNight }
+        var isNight: Bool { self == .plainNight || self == .mostoNight }
         var trayBg: Color {
             switch self {
-            case .celadonDay: return Color(uiColor: MossOttoStyle.hex(0xE6F1ED))
-            case .celadonNight: return Color(uiColor: MossOttoStyle.hex(0x101C1A))
+            case .plainDay: return Color(uiColor: MossOttoStyle.hex(0xD1D4D9))
+            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x1C1C1E))
             case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0xEFEBF6))
             case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0x191625))
             }
         }
         var capTop: Color {
             switch self {
-            case .celadonDay: return Color(uiColor: MossOttoStyle.hex(0xFBFDFC))
-            case .celadonNight: return Color(uiColor: MossOttoStyle.hex(0x253D38))
+            case .plainDay: return Color(uiColor: MossOttoStyle.hex(0xFFFFFF))
+            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x4B4B4E))
             case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0xFFFEFC))
             case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0x37314B))
             }
         }
         var capBottom: Color {
             switch self {
-            case .celadonDay: return Color(uiColor: MossOttoStyle.hex(0xE8F4EF))
-            case .celadonNight: return Color(uiColor: MossOttoStyle.hex(0x192B28))
+            case .plainDay: return Color(uiColor: MossOttoStyle.hex(0xFFFFFF))
+            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x464649))
             case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0xF6F3ED))
             case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0x2A253C))
             }
         }
         var fnBg: Color {
             switch self {
-            case .celadonDay: return Color(uiColor: MossOttoStyle.hex(0xC8DFD7))
-            case .celadonNight: return Color(uiColor: MossOttoStyle.hex(0x132220))
+            case .plainDay: return Color(uiColor: MossOttoStyle.hex(0xACB2BC))
+            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x2E2E30))
             case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0xDFD9EC))
             case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0x1E1B2B))
             }
         }
         var accentTop: Color {
             switch self {
-            case .celadonDay: return Color(uiColor: MossOttoStyle.hex(0x328A76))
-            case .celadonNight: return Color(uiColor: MossOttoStyle.hex(0x3D9E87))
+            case .plainDay: return Color(uiColor: MossOttoStyle.hex(0x1686FF))
+            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x1F8FFF))
             case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0xE7B54D))
             case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0xE0AB45))
             }
         }
         var accentBottom: Color {
             switch self {
-            case .celadonDay: return Color(uiColor: MossOttoStyle.hex(0x226E5D))
-            case .celadonNight: return Color(uiColor: MossOttoStyle.hex(0x2B826E))
+            case .plainDay: return Color(uiColor: MossOttoStyle.hex(0x007AFF))
+            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x0A84FF))
             case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0xD49C31))
             case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0xCA932C))
             }
         }
         var ink: Color {
             switch self {
-            case .celadonDay: return Color(uiColor: MossOttoStyle.hex(0x102822))
-            case .celadonNight: return Color(uiColor: MossOttoStyle.hex(0xE8F5F0))
+            case .plainDay: return Color.black
+            case .plainNight: return Color.white
             case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0x22193D))
             case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0xF3EDE2))
             }
         }
         var accentInk: Color {
-            isCeladon ? Color(uiColor: MossOttoStyle.hex(0xF8FDFA)) : Color(uiColor: MossOttoStyle.hex(0x241748))
-        }
-        var glazeRim: Color {
-            isNight ? Color(uiColor: MossOttoStyle.hex(0x9BE0CC, 0.22)) : Color.white.opacity(0.90)
+            isPlain ? Color.white : Color(uiColor: MossOttoStyle.hex(0x241748))
         }
         var lipShadow: Color {
             if isNight { return Color.black.opacity(0.45) }
-            return isCeladon ? Color(uiColor: MossOttoStyle.hex(0x12382F, 0.20)) : Color(uiColor: MossOttoStyle.hex(0x2B1961, 0.16))
+            return isPlain ? Color.black.opacity(0.24) : Color(uiColor: MossOttoStyle.hex(0x2B1961, 0.16))
         }
     }
 
     let added: Bool
-    @State private var preset: SkinPreset = .celadonDay
+    @State private var preset: SkinPreset = .plainDay
     @State private var pressedKey: String? = nil
     @Environment(\.colorScheme) private var colorScheme
 
@@ -268,18 +265,18 @@ private struct CompanionKeyboardStudioHero: View {
                 .background(Capsule().fill((added ? MossOttoStyle.moss : MossOttoStyle.lampAmber).opacity(0.12)))
             }
 
-            // Miniature live keyboard deck previewing real Mint Celadon Porcelain & Mosto keycap materials
+            // Miniature live keyboard deck previewing 简洁 (iOS native) & Mosto keycap materials
             VStack(spacing: 7) {
                 HStack(spacing: 6) {
                     Text("keainie")
-                        .font(.system(size: 11, weight: .semibold, design: preset.isCeladon ? .default : .rounded))
+                        .font(.system(size: 11, weight: .semibold, design: preset.isPlain ? .default : .rounded))
                         .foregroundStyle(preset.ink.opacity(0.72))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
                         .background(Capsule().fill(preset.fnBg.opacity(0.75)))
                     ForEach(Array(demoCandidates.enumerated()), id: \.offset) { idx, word in
                         Text(word)
-                            .font(.system(size: 13.5, weight: idx == 0 ? .semibold : .regular, design: preset.isCeladon ? .default : .rounded))
+                            .font(.system(size: 13.5, weight: idx == 0 ? .semibold : .regular, design: preset.isPlain ? .default : .rounded))
                             .foregroundStyle(preset.ink)
                             .padding(.horizontal, idx == 0 ? 8 : 5)
                             .padding(.vertical, 3)
@@ -304,7 +301,7 @@ private struct CompanionKeyboardStudioHero: View {
 
                 HStack(spacing: 5) {
                     previewKey(label: "123", isFunction: true, isAccent: false, width: 46)
-                    previewKey(label: preset.isCeladon ? "薄荷青瓷 · 空格" : "Mosto · 空格", isFunction: false, isAccent: false)
+                    previewKey(label: preset.isPlain ? "空格" : "Mosto · 空格", isFunction: false, isAccent: false)
                     previewKey(label: "中", isFunction: true, isAccent: false, width: 36)
                     previewKey(label: "发送", isFunction: false, isAccent: true, width: 58)
                 }
@@ -328,18 +325,18 @@ private struct CompanionKeyboardStudioHero: View {
                     } label: {
                         Text(item.title)
                             .font(.system(size: 11, weight: active ? .semibold : .medium))
-                            .foregroundStyle(active ? (item.isCeladon ? MossOttoStyle.moss : MossOttoStyle.violet) : MossOttoStyle.inkSecondary)
+                            .foregroundStyle(active ? MossOttoStyle.moss : MossOttoStyle.inkSecondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 6.5)
                             .background(
                                 RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                    .fill(active ? (item.isCeladon ? MossOttoStyle.moss : MossOttoStyle.violet).opacity(0.12) : MossOttoStyle.canvas)
+                                    .fill(active ? MossOttoStyle.moss.opacity(0.14) : MossOttoStyle.canvas)
                             )
                             .overlay(
                                 RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                    .strokeBorder(active ? (item.isCeladon ? MossOttoStyle.moss : MossOttoStyle.violet).opacity(0.32) : MossOttoStyle.hairline, lineWidth: 0.65)
+                                    .strokeBorder(active ? MossOttoStyle.moss.opacity(0.35) : MossOttoStyle.hairline, lineWidth: 0.65)
                             )
                     }
                     .buttonStyle(.plain)
@@ -356,7 +353,7 @@ private struct CompanionKeyboardStudioHero: View {
                 .strokeBorder(MossOttoStyle.hairline, lineWidth: 0.6)
         )
         .onAppear {
-            preset = colorScheme == .dark ? .celadonNight : .celadonDay
+            preset = colorScheme == .dark ? .plainNight : .plainDay
         }
     }
 
@@ -370,7 +367,7 @@ private struct CompanionKeyboardStudioHero: View {
                 if pressedKey == label { pressedKey = nil }
             }
         } label: {
-            ZStack(alignment: .top) {
+            ZStack {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(
                         LinearGradient(
@@ -381,16 +378,8 @@ private struct CompanionKeyboardStudioHero: View {
                     )
                     .shadow(color: isDown ? .clear : preset.lipShadow, radius: 0.8, x: 0, y: 1.1)
 
-                if preset.isCeladon && !isDown {
-                    Capsule()
-                        .fill(preset.glazeRim)
-                        .frame(height: 0.8)
-                        .padding(.horizontal, 6)
-                        .padding(.top, 0.8)
-                }
-
                 Text(label)
-                    .font(.system(size: label.count > 2 ? 11.5 : 14.5, weight: isAccent ? .semibold : .medium, design: preset.isCeladon ? .default : .rounded))
+                    .font(.system(size: label.count > 2 ? 11.5 : 14.5, weight: isAccent ? .semibold : .medium, design: preset.isPlain ? .default : .rounded))
                     .foregroundStyle(isAccent ? preset.accentInk : preset.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.72)
@@ -691,9 +680,9 @@ struct CompanionCapabilitiesSection: View {
         Item(
             id: "xiaohe",
             icon: "paintpalette",
-            tint: MossOttoStyle.violet,
-            title: "薄荷青瓷与双拼",
-            detail: "青瓷釉面与 Mosto 双皮肤，内置小鹤练习。",
+            tint: MossOttoStyle.moss,
+            title: "双皮肤与双拼",
+            detail: "原生简洁与 Mosto 双皮肤，内置小鹤练习。",
             linkLabel: "探双拼"
         ),
         Item(

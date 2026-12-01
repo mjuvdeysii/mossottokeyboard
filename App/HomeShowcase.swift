@@ -4,8 +4,7 @@ import UIKit
 /// Full-resolution 3D studio vinyl sprites from the app asset catalog (Moss, Otto, Mosto).
 func mostoImage(_ name: String) -> UIImage { UIImage(named: name) ?? UIImage() }
 
-/// 磨石工坊（Mosto Works）成熟工具美学色阶：冷润画廊白瓷（日光）/ 深邃曜石炭灰（夜灯），
-/// 与「薄荷青瓷」及「Mosto」键盘双皮肤材质保持统一克制的工艺品气质。
+/// 磨石工坊（Mosto Works）薄荷青瓷伴侣美学：日间温润汝窑薄荷青瓷底色与白青瓷卡片，夜间深潭青瓷暗玉。
 enum MossOttoStyle {
     static func dynamic(_ day: UIColor, _ night: UIColor) -> Color {
         Color(UIColor { $0.userInterfaceStyle == .dark ? night : day })
@@ -20,46 +19,45 @@ enum MossOttoStyle {
         )
     }
 
-    /// Gallery alabaster stone in Day (#F4F6F7); deep architectural obsidian in Night (#0F1115).
-    static let canvas = dynamic(hex(0xF4F6F7), hex(0x0F1115))
-    /// Elevated pure-porcelain card surface (#FFFFFF / #191C22).
-    static let surface = dynamic(hex(0xFFFFFF), hex(0x191C22))
-    /// Recessed matte instrument tray surface (#EBF0F2 / #232832).
-    static let surfaceMuted = dynamic(hex(0xEBF0F2), hex(0x232832))
-    /// Precision 0.5pt architectural contour line.
-    static let hairline = dynamic(hex(0xDDE3E7), UIColor.white.withAlphaComponent(0.10))
+    /// Mint Celadon Porcelain canvas in Day (#E6F2EE); deep celadon kiln jade in Night (#0E1A18).
+    static let canvas = dynamic(hex(0xE6F2EE), hex(0x0E1A18))
+    /// Elevated thin-glaze porcelain card surface (#F6FCFA / #162623).
+    static let surface = dynamic(hex(0xF6FCFA), hex(0x162623))
+    /// Recessed celadon instrument tray surface (#D7EAE3 / #1E322E).
+    static let surfaceMuted = dynamic(hex(0xD7EAE3), hex(0x1E322E))
+    /// Precision 0.5pt celadon contour line.
+    static let hairline = dynamic(hex(0xBDD8CF), hex(0x9BE0CC, 0.14))
 
-    /// Studio accents: Mosto violet, Mint Celadon jade, warm brass amber, slate indigo.
-    static let violet = dynamic(hex(0x5E3BB8), hex(0xA78BFA))
-    /// WCAG AA+ ink on `MossOttoStyle.violet`.
-    static let onViolet = dynamic(hex(0xFFFFFF), hex(0x161224))
+    /// Primary Mint Celadon Jade accent + studio Mosto violet / brass amber / slate indigo.
+    static let moss = dynamic(hex(0x1F7562), hex(0x6CD4B9))
+    static let violet = dynamic(hex(0x1F7562), hex(0x6CD4B9))
+    /// WCAG AA+ ink on primary accent pills.
+    static let onViolet = dynamic(hex(0xFFFFFF), hex(0x0B1F1B))
     static let lampAmber = dynamic(hex(0xC98E24), hex(0xF6C45B))
-    static let correctionAccent = dynamic(hex(0x5E3BB8), hex(0xF6C45B))
-    /// Thin-glaze Song Celadon Jade matching the upgraded 薄荷青瓷 keyboard skin.
-    static let moss = dynamic(hex(0x22725F), hex(0x6AD0B5))
+    static let correctionAccent = dynamic(hex(0x1F7562), hex(0x6CD4B9))
     static let ottoIndigo = dynamic(hex(0x2B4C7E), hex(0x7DA8E8))
 
-    static let inkPrimary = dynamic(hex(0x14181F), hex(0xF2F5F7))
-    static let inkSecondary = dynamic(hex(0x5B6470), hex(0x9AA3B0))
+    static let inkPrimary = dynamic(hex(0x102822), hex(0xEBF7F3))
+    static let inkSecondary = dynamic(hex(0x45665D), hex(0x91B8AC))
 
-    /// Ceramic/Celadon keycap tones mirrored from `KeyboardLayout.swift`.
+    /// Native 简洁 & Mosto keycap tones mirrored from `KeyboardLayout.swift`.
     static func keyFace(plain: Bool, night: Bool) -> Color {
-        if plain { return night ? Color(uiColor: hex(0x1D302D)) : Color(uiColor: hex(0xEFF7F4)) }
+        if plain { return night ? Color(uiColor: hex(0x464649)) : Color(uiColor: hex(0xFFFFFF)) }
         return night ? Color(uiColor: hex(0x2A253C)) : Color(uiColor: hex(0xF7F4EE))
     }
 
     static func keyBorder(plain: Bool, night: Bool) -> Color {
-        if plain { return night ? Color(uiColor: hex(0x9BE0CC, 0.18)) : Color(uiColor: hex(0x12382F, 0.10)) }
+        if plain { return night ? Color.white.opacity(0.10) : Color.black.opacity(0.08) }
         return night ? Color.white.opacity(0.09) : Color(uiColor: hex(0xD8D1C4))
     }
 
     static func keyShadow(night: Bool) -> Color {
-        night ? Color.black.opacity(0.55) : Color(uiColor: hex(0x12382F)).opacity(0.14)
+        night ? Color.black.opacity(0.55) : Color(uiColor: hex(0x10332B)).opacity(0.14)
     }
 }
 
 /// Primary tint used across Navigation, Controls, and CI SnapshotRenderer.
-let mostoTint = MossOttoStyle.violet
+let mostoTint = MossOttoStyle.moss
 
 /// The desk lamp's overhead beam cone in the OTTOSSOM stage.
 struct LampCone: Shape {
