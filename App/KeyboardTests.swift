@@ -3290,6 +3290,9 @@ enum KeyboardTests {
     // MARK: - R77: KeyView optical bevel catchlight & Emoji/Bench tactile parity
 
     static func r77KeycapBevelAndFeedbackParity(_ window: UIWindow) {
+        let prevPlain = Theme.plain
+        Theme.plain = false
+        defer { Theme.plain = prevPlain }
         let kv = KeyboardView(spatial: SpatialModel.standard(width: 402))
         kv.frame = CGRect(x: 0, y: 0, width: 402, height: 212)
         kv.configure(LayoutContext(page: .letters, chinese: true, showGlobe: false, returnLabel: nil,
@@ -3788,7 +3791,7 @@ enum KeyboardTests {
         }.joined(separator: " ") ?? ""
         let noBetaTerms = !termsText.contains("TestFlight 公开测试版")
         let hasFamilyIP = termsText.contains("Moss") && termsText.contains("Otto") && termsText.contains("Mosto")
-        log(LegalText.effective == "2026 年 11 月 29 日" && noBetaTerms && hasFamilyIP,
+        log(LegalText.effective == "2026 年 12 月 1 日" && noBetaTerms && hasFamilyIP,
             "r86.LegalText reflects App Store 1.0 release wording and OTTOSSOM IP ownership",
             "effective=\(LegalText.effective) noBeta=\(noBetaTerms) familyIP=\(hasFamilyIP)")
     }
@@ -4046,8 +4049,10 @@ enum KeyboardTests {
                 sp.overrideUserInterfaceStyle = uiStyle
                 sp.themeChanged()
                 sp.layoutIfNeeded()
-                if !sp.allTilesSculptedBorderlessForTests
-                    || sp.activeLedHaloCountForTests < 1
+                let tilesOk = plain
+                    ? (sp.hardwareTileShadowsZeroForTests && sp.activeLedHaloCountForTests == 0)
+                    : (sp.allTilesSculptedBorderlessForTests && sp.activeLedHaloCountForTests >= 1)
+                if !tilesOk
                     || !sp.chromePillsBorderlessForTests
                     || sp.constraintCountForTests != 0 {
                     consoleOk = false
@@ -4566,11 +4571,17 @@ enum KeyboardTests {
             && !LegalText.site.contains("github.io")
             && LegalText.supportURL == "https://mostoworks.com/keyboard/#support"
             && LegalText.docs.allSatisfy { doc in
-                !doc.actions.isEmpty && doc.sections.allSatisfy { sec in
+                let forbidURLsInBody = (doc.id != "notices")
+                return !doc.actions.isEmpty && doc.sections.allSatisfy { sec in
                     sec.1.allSatisfy { item in
+                        let check: (String) -> Bool = { s in
+                            if s.contains(handleNeedle) || s.contains("github.io") { return false }
+                            if forbidURLsInBody && (s.contains("github.com") || s.contains("https://")) { return false }
+                            return true
+                        }
                         switch item {
-                        case .text(let s): return !s.contains(handleNeedle) && !s.contains("github.com") && !s.contains("https://")
-                        case .bullets(let bs): return bs.allSatisfy { !$0.contains(handleNeedle) && !$0.contains("github.com") && !$0.contains("https://") }
+                        case .text(let s): return check(s)
+                        case .bullets(let bs): return bs.allSatisfy(check)
                         }
                     }
                 }
