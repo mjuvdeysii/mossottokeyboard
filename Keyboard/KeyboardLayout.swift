@@ -421,16 +421,16 @@ enum Theme {
     private static let plain_functionPressed: UIColor = dyn(hex(0xFFFFFF), hex(0x48484A))
     static var accentKey: UIColor { plain ? plain_accentKey : mosto_accentKey }
     private static let mosto_accentKey: UIColor = dyn(hex(0xD49C31), hex(0xCA932C))
-    private static let plain_accentKey: UIColor = dyn(hex(0x007AFF), hex(0x0A84FF))
+    private static let plain_accentKey: UIColor = dyn(hex(0x0066CC), hex(0x006AE0))
     static var accentTop: UIColor { plain ? plain_accentTop : mosto_accentTop }
     private static let mosto_accentTop: UIColor = dyn(hex(0xE7B54D), hex(0xE0AB45))
-    private static let plain_accentTop: UIColor = dyn(hex(0x1686FF), hex(0x1F8FFF))
+    private static let plain_accentTop: UIColor = dyn(hex(0x0E74DA), hex(0x1478EC))
     static var accentPressed: UIColor { plain ? plain_accentPressed : mosto_accentPressed }
     private static let mosto_accentPressed: UIColor = dyn(hex(0xC9922C), hex(0xBE8828))
-    private static let plain_accentPressed: UIColor = dyn(hex(0x0066D6), hex(0x0071E3))
+    private static let plain_accentPressed: UIColor = dyn(hex(0x0052A8), hex(0x0058BF))
     static var accentLip: UIColor { plain ? plain_accentLip : mosto_accentLip }
     private static let mosto_accentLip: UIColor = dyn(hex(0x6E4808, 0.28), UIColor(white: 0, alpha: 0.40))
-    private static let plain_accentLip: UIColor = dyn(hex(0x00408F, 0.30), UIColor(white: 0, alpha: 0.48))
+    private static let plain_accentLip: UIColor = dyn(hex(0x003B82, 0.30), UIColor(white: 0, alpha: 0.48))
     static var accentText: UIColor { plain ? plain_accentText : mosto_accentText }
     private static let mosto_accentText: UIColor = hex(0x241748)
     private static let plain_accentText: UIColor = .white
@@ -444,7 +444,7 @@ enum Theme {
     private static let plain_keyBorder: UIColor = dyn(UIColor(white: 0, alpha: 0.08), UIColor(white: 1, alpha: 0.10))
     static var statusLedActive: UIColor { plain ? plain_statusLedActive : mosto_statusLedActive }
     private static let mosto_statusLedActive: UIColor = dyn(hex(0x6B47C8), hex(0xE8B752))
-    private static let plain_statusLedActive: UIColor = dyn(hex(0x007AFF), hex(0x0A84FF))
+    private static let plain_statusLedActive: UIColor = dyn(hex(0x0066CC), hex(0x006AE0))
     static var statusLedMuted: UIColor { dyn(UIColor(white: 0, alpha: 0.16), UIColor(white: 1, alpha: 0.22)) }
     static var spaceNotch: UIColor { plain ? plain_spaceNotch : mosto_spaceNotch }
     private static let mosto_spaceNotch: UIColor = dyn(hex(0x22193D, 0.22), hex(0xF3EDE2, 0.26))
@@ -500,29 +500,29 @@ enum Theme {
     }
     /// 键位提示 finals on the letter caps: ≥ 4.5:1 on the face by day and at night
     private static let mosto_secondaryText: UIColor = dyn(hex(0x6A5C96), hex(0xB4A8DC))
-    private static let plain_secondaryText: UIColor = dyn(hex(0x636366), hex(0xAEAEB2))
+    private static let plain_secondaryText: UIColor = dyn(hex(0x636366), hex(0xC7C7CC))
     static var preeditPillBg: UIColor { plain ? dyn(UIColor(white: 0, alpha: 0.07), UIColor(white: 1, alpha: 0.13)) : dyn(hex(0x633EBF, 0.10), UIColor(white: 1, alpha: 0.14)) }
     static var preeditPillBorder: UIColor { dyn(UIColor(white: 0, alpha: 0.06), UIColor(white: 1, alpha: 0.12)) }
     static var candidateDivider: UIColor { dyn(UIColor(white: 0, alpha: 0.11), UIColor(white: 1, alpha: 0.16)) }
-    static var firstCandidateTint: UIColor { plain ? dyn(hex(0x007AFF, 0.10), hex(0x0A84FF, 0.18)) : dyn(hex(0x633EBF, 0.09), hex(0xFFE4A8, 0.13)) }
+    static var firstCandidateTint: UIColor { plain ? dyn(hex(0x0066CC, 0.10), hex(0x006AE0, 0.20)) : dyn(hex(0x633EBF, 0.09), hex(0xFFE4A8, 0.13)) }
     static var guideText: UIColor { plain ? plain_guideText : mosto_guideText }
-    /// The correction mark, selected alternates: Mosto's violet/gold or native iOS systemBlue.
+    /// The correction mark, selected alternates: Mosto's violet/gold or accessible iOS systemBlue.
     private static let mosto_guideText: UIColor = dyn(hex(0x5B4D8C), hex(0xDCD5F7))
     private static let plain_guideText: UIColor = dyn(hex(0x48484A), hex(0xD1D1D6))
     static var correctedMark: UIColor { plain ? plain_correctedMark : mosto_correctedMark }
     /// The correction caption under the first candidate (typed → meant), small type on the tinted pill: both halves
     /// at least 4.5 : 1 against the pill in every style and light.
     static var captionTyped: UIColor { plain ? dyn(hex(0x48484A), hex(0xC7C7CC)) : dyn(hex(0x55488A), hex(0xC8BEEA)) }
-    static var captionMeant: UIColor { plain ? dyn(hex(0x0066D6), hex(0x409CFF)) : correctedMark }
+    static var captionMeant: UIColor { plain ? dyn(hex(0x0055B3), hex(0x58A6FF)) : correctedMark }
     /// Behind the corrected first choice and the undo chip: a soft tint of the correction colour.
     private static let mosto_correctedMark: UIColor = dyn(hex(0x633EBF), hex(0xFFC45A))
-    private static let plain_correctedMark: UIColor = dyn(hex(0x007AFF), hex(0x0A84FF))
+    private static let plain_correctedMark: UIColor = dyn(hex(0x0066CC), hex(0x006AE0))
     static var correctedTint: UIColor { plain ? plain_correctedTint : mosto_correctedTint }
     private static let mosto_correctedTint: UIColor = dyn(hex(0x633EBF, 0.14), hex(0xFFC45A, 0.20))
-    private static let plain_correctedTint: UIColor = dyn(hex(0x007AFF, 0.14), hex(0x0A84FF, 0.22))
+    private static let plain_correctedTint: UIColor = dyn(hex(0x0066CC, 0.14), hex(0x006AE0, 0.22))
     static var selection: UIColor { plain ? plain_selection : mosto_selection }
     private static let mosto_selection: UIColor = dyn(hex(0x633EBF), hex(0xE3B04F))
-    private static let plain_selection: UIColor = dyn(hex(0x007AFF), hex(0x0A84FF))
+    private static let plain_selection: UIColor = dyn(hex(0x0066CC), hex(0x006AE0))
     static var selectionText: UIColor { plain ? plain_selectionText : mosto_selectionText }
     private static let mosto_selectionText: UIColor = dyn(.white, hex(0x2B1961))
     private static let plain_selectionText: UIColor = .white

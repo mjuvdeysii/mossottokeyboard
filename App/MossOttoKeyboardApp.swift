@@ -189,16 +189,16 @@ private struct CompanionKeyboardStudioHero: View {
         }
         var accentTop: Color {
             switch self {
-            case .plainDay: return Color(uiColor: MossOttoStyle.hex(0x1686FF))
-            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x1F8FFF))
+            case .plainDay: return Color(uiColor: MossOttoStyle.hex(0x0E74DA))
+            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x1478EC))
             case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0xE7B54D))
             case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0xE0AB45))
             }
         }
         var accentBottom: Color {
             switch self {
-            case .plainDay: return Color(uiColor: MossOttoStyle.hex(0x007AFF))
-            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x0A84FF))
+            case .plainDay: return Color(uiColor: MossOttoStyle.hex(0x0066CC))
+            case .plainNight: return Color(uiColor: MossOttoStyle.hex(0x006AE0))
             case .mostoDay: return Color(uiColor: MossOttoStyle.hex(0xD49C31))
             case .mostoNight: return Color(uiColor: MossOttoStyle.hex(0xCA932C))
             }
