@@ -224,7 +224,21 @@ enum SnapshotRenderer {
                     root.addSubview(grid)
                     kb.isHidden = true
                     bar.gridExpanded = true
-                    grid.show(composing + candidates(["倪", "霓", "匿", "妮", "昵", "溺", "睨", "鲵", "旎", "怩"]))
+                    let gridCands: [Candidate] = ["你好", "尼好", "泥好", "拟好", "你", "尼", "泥", "拟", "逆", "腻", "nihao", "倪", "霓", "匿", "妮", "昵", "溺", "睨", "鲵", "旎", "怩"].enumerated().map { idx, txt in
+                        let isWord = idx < 4
+                        let isFallback = txt == "nihao"
+                        var c = Candidate(
+                            text: txt,
+                            tapCount: isWord || isFallback ? 5 : 2,
+                            syllables: isFallback ? [] : (isWord ? [1, 2] : [1]),
+                            corrected: idx == 0,
+                            score: 0
+                        )
+                        if idx == 0 { c.fixes = [Fix(typed: "hap", meant: "hao")] }
+                        return c
+                    }
+                    grid.setCompositionContext(committed: "", remaining: "nihao")
+                    grid.show(gridCands)
                 } else if shot.panel == "longpress" {
                     // the row a long press on ， opens (slot 7.5–8.5 of the bottom row), "？" highlighted
                     let sideInset: CGFloat = shot.land ? Metrics.sideInsetLandscape : Metrics.sideInset
@@ -289,14 +303,19 @@ enum SnapshotRenderer {
                 root.removeFromSuperview()
             }
         }
-        // the companion app's live OTTOSSOM screens (rendered off-screen for CI verification)
+        // the companion app's live screens (rendered off-screen for CI verification)
         struct CompanionHomeSnapshotHost: View {
-            @ObservedObject var family: FamilyStageModel
+            let night: Bool
             @State private var verifyText = ""
             @FocusState private var typing: Bool
             var body: some View {
-                VStack(spacing: 18) {
-                    FamilyLampStageView(model: family)
+                VStack(spacing: 16) {
+                    CompanionKeyboardStudioHero(
+                        added: true,
+                        initialPreset: night ? .plainNight : .plainDay,
+                        syncsWithColorScheme: false
+                    )
+                    CompanionSpecStrip()
                     CompanionEnableCard(added: true, verifyText: $verifyText, typing: $typing)
                 }
             }
@@ -310,11 +329,8 @@ enum SnapshotRenderer {
                     .tint(mostoTint)
                     .environment(\.colorScheme, night ? .dark : .light)
             }
-            let family = FamilyStageModel()
-            family.atmosphere = night ? .night : .day
-            if night { family.activeMember = .otto }
             let parts: [(String, AnyView)] = [
-                ("0", AnyView(page(CompanionHomeSnapshotHost(family: family)))),
+                ("0", AnyView(page(CompanionHomeSnapshotHost(night: night)))),
                 ("1", AnyView(page(CompanionCapabilitiesSection()))),
                 ("3", AnyView(page(AboutCompanionContent(added: true)))),
                 ("privacy", AnyView(page(PrivacyCommitmentContent()))),

@@ -28,15 +28,15 @@ struct EnableScreen: View {
 
 enum EnablePalette {
     static func violet(dark: Bool) -> UIColor {
-        dark ? MossOttoStyle.hex(0xA78BFA) : MossOttoStyle.hex(0x633EBF)
+        dark ? MossOttoStyle.hex(0xE6E8EC) : MossOttoStyle.hex(0x1C2026)
     }
 
     static func moss(dark: Bool) -> UIColor {
-        dark ? MossOttoStyle.hex(0x7EA86E) : MossOttoStyle.hex(0x55704A)
+        dark ? MossOttoStyle.hex(0xDCE0E6) : MossOttoStyle.hex(0x232830)
     }
 
     static func amber(dark: Bool) -> UIColor {
-        dark ? MossOttoStyle.hex(0xFFC45A) : MossOttoStyle.hex(0xD69A34)
+        dark ? MossOttoStyle.hex(0xC4AE88) : MossOttoStyle.hex(0x6C5A3C)
     }
 }
 

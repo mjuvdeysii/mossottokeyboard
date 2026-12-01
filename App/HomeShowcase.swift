@@ -4,7 +4,7 @@ import UIKit
 /// Full-resolution 3D studio vinyl sprites from the app asset catalog (Moss, Otto, Mosto).
 func mostoImage(_ name: String) -> UIImage { UIImage(named: name) ?? UIImage() }
 
-/// 磨石工坊（Mosto Works）薄荷青瓷伴侣美学：日间温润汝窑薄荷青瓷底色与白青瓷卡片，夜间深潭青瓷暗玉。
+/// 磨石工坊（Mosto Works）工业精工商务伴侣美学：日间阳极氧化铝灰与纯白精密卡片，夜间深空石墨黑与拉丝钛银。
 enum MossOttoStyle {
     static func dynamic(_ day: UIColor, _ night: UIColor) -> Color {
         Color(UIColor { $0.userInterfaceStyle == .dark ? night : day })
@@ -19,40 +19,61 @@ enum MossOttoStyle {
         )
     }
 
-    /// Mint Celadon Porcelain canvas in Day (#E6F2EE); deep celadon kiln jade in Night (#0E1A18).
-    static let canvas = dynamic(hex(0xE6F2EE), hex(0x0E1A18))
-    /// Elevated thin-glaze porcelain card surface (#F6FCFA / #162623).
-    static let surface = dynamic(hex(0xF6FCFA), hex(0x162623))
-    /// Recessed celadon instrument tray surface (#D7EAE3 / #1E322E).
-    static let surfaceMuted = dynamic(hex(0xD7EAE3), hex(0x1E322E))
-    /// Precision 0.5pt celadon contour line.
-    static let hairline = dynamic(hex(0xBDD8CF), hex(0x9BE0CC, 0.14))
+    /// Anodized light aluminum canvas in Day (#EFEFF2); machined space-black obsidian in Night (#0D0E11).
+    static let canvas = dynamic(hex(0xEFEFF2), hex(0x0D0E11))
+    /// Elevated matte precision card surface (#FFFFFF / #16181D).
+    static let surface = dynamic(hex(0xFFFFFF), hex(0x16181D))
+    /// Recessed CNC aluminum / carbon chassis tray (#E4E5E9 / #21242B).
+    static let surfaceMuted = dynamic(hex(0xE4E5E9), hex(0x21242B))
+    /// Precision 0.5pt machined contour seam.
+    static let hairline = dynamic(hex(0xD1D4DA), hex(0xFFFFFF, 0.11))
 
-    /// Primary Mint Celadon Jade accent + studio Mosto violet / brass amber / slate indigo.
-    static let moss = dynamic(hex(0x1F7562), hex(0x6CD4B9))
-    static let violet = dynamic(hex(0x1F7562), hex(0x6CD4B9))
-    /// WCAG AA+ ink on primary accent pills.
-    static let onViolet = dynamic(hex(0xFFFFFF), hex(0x0B1F1B))
-    static let lampAmber = dynamic(hex(0xC98E24), hex(0xF6C45B))
-    static let correctionAccent = dynamic(hex(0x1F7562), hex(0x6CD4B9))
-    static let ottoIndigo = dynamic(hex(0x2B4C7E), hex(0x7DA8E8))
+    /// Industrial hardware accents: carbon graphite / brushed titanium + cold gunmetal steel + brushed bronze-titanium.
+    static let moss = dynamic(hex(0x232830), hex(0xDCE0E6))
+    static let violet = dynamic(hex(0x1C2026), hex(0xE6E8EC))
+    /// WCAG AAA ink on primary graphite / titanium CTA surfaces.
+    static let onViolet = dynamic(hex(0xFFFFFF), hex(0x0E1014))
+    static let lampAmber = dynamic(hex(0x6C5A3C), hex(0xC4AE88))
+    static let correctionAccent = dynamic(hex(0x1C2026), hex(0xE6E8EC))
+    static let ottoIndigo = dynamic(hex(0x3A4656), hex(0x98A6B8))
 
-    static let inkPrimary = dynamic(hex(0x102822), hex(0xEBF7F3))
-    static let inkSecondary = dynamic(hex(0x45665D), hex(0x91B8AC))
+    static let inkPrimary = dynamic(hex(0x111317), hex(0xF2F3F5))
+    static let inkSecondary = dynamic(hex(0x525760), hex(0x9298A3))
 
-    /// Native 简洁 & Mosto keycap tones mirrored from `KeyboardLayout.swift`.
+    /// Top-lit machined bezel gradient for cards (subtle anodized chamfer in Dark, crisp technical edge in Light).
+    static func cardBorder(_ scheme: ColorScheme) -> LinearGradient {
+        if scheme == .dark {
+            return LinearGradient(
+                colors: [Color.white.opacity(0.16), Color.white.opacity(0.05)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        }
+        return LinearGradient(
+            colors: [Color(uiColor: hex(0xCDD1D8)), Color(uiColor: hex(0xDCE0E6))],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+    }
+
+    /// Subtle ground contact shadow for elevated cards in Day mode.
+    static func cardShadow(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color.black.opacity(0.32) : Color.black.opacity(0.035)
+    }
+
+    /// Industrial matte keycap tones for Companion App specimen charts & gesture atlas.
     static func keyFace(plain: Bool, night: Bool) -> Color {
         if plain { return night ? Color(uiColor: hex(0x464649)) : Color(uiColor: hex(0xFFFFFF)) }
-        return night ? Color(uiColor: hex(0x2A253C)) : Color(uiColor: hex(0xF7F4EE))
+        return night ? Color(uiColor: hex(0x24272F)) : Color(uiColor: hex(0xF7F8FA))
     }
 
     static func keyBorder(plain: Bool, night: Bool) -> Color {
         if plain { return night ? Color.white.opacity(0.10) : Color.black.opacity(0.08) }
-        return night ? Color.white.opacity(0.09) : Color(uiColor: hex(0xD8D1C4))
+        return night ? Color.white.opacity(0.12) : Color(uiColor: hex(0xD3D6DD))
     }
 
     static func keyShadow(night: Bool) -> Color {
-        night ? Color.black.opacity(0.55) : Color(uiColor: hex(0x10332B)).opacity(0.14)
+        night ? Color.black.opacity(0.55) : Color.black.opacity(0.12)
     }
 }
 
@@ -399,11 +420,13 @@ struct WrapLayout: Layout {
 struct Card<Content: View>: View {
     let title: String
     @ViewBuilder var content: Content
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.footnote.weight(.semibold))
+                .font(.caption.weight(.semibold))
+                .tracking(0.5)
                 .foregroundStyle(MossOttoStyle.inkSecondary)
                 .padding(.leading, 4)
                 .accessibilityAddTraits(.isHeader)
@@ -411,12 +434,13 @@ struct Card<Content: View>: View {
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .fill(MossOttoStyle.surface)
+                        .shadow(color: MossOttoStyle.cardShadow(colorScheme), radius: 5, x: 0, y: 2)
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .strokeBorder(MossOttoStyle.hairline, lineWidth: 0.5)
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(MossOttoStyle.cardBorder(colorScheme), lineWidth: 0.65)
                 )
         }
     }

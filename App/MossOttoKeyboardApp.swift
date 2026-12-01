@@ -140,8 +140,8 @@ private struct CompanionHomeScreen: View {
     }
 }
 
-/// Mature, tactile keyboard craft hero showcasing the live 简洁 (iOS native) & Mosto dual-skin materials.
-private struct CompanionKeyboardStudioHero: View {
+/// Mature, industrial hardware keyboard craft hero showcasing the live 简洁 (iOS native) & Mosto dual-skin materials.
+struct CompanionKeyboardStudioHero: View {
     enum SkinPreset: Int, CaseIterable, Identifiable {
         case plainDay, plainNight, mostoDay, mostoNight
         var id: Int { rawValue }
@@ -221,11 +221,32 @@ private struct CompanionKeyboardStudioHero: View {
     }
 
     let added: Bool
-    @State private var preset: SkinPreset = .plainDay
+    private let syncsWithColorScheme: Bool
+    @State private var preset: SkinPreset
     @State private var pressedKey: String? = nil
     @Environment(\.colorScheme) private var colorScheme
 
-    private let demoCandidates = ["可爱捏", "青瓷釉", "下午好", "在路上了"]
+    init(added: Bool, initialPreset: SkinPreset = .plainDay, syncsWithColorScheme: Bool = true) {
+        self.added = added
+        self.syncsWithColorScheme = syncsWithColorScheme
+        _preset = State(initialValue: initialPreset)
+    }
+
+    @MainActor
+    static func renderSnapshotSizeForTests(width: CGFloat, night: Bool = false) -> CGSize {
+        let view = CompanionKeyboardStudioHero(
+            added: true,
+            initialPreset: night ? .plainNight : .plainDay,
+            syncsWithColorScheme: false
+        )
+        .frame(width: width)
+        .environment(\.colorScheme, night ? .dark : .light)
+        let r = ImageRenderer(content: view)
+        r.scale = 2.0
+        return r.uiImage?.size ?? .zero
+    }
+
+    private let demoCandidates = ["今天天气", "在路上了", "下午好", "会议纪要"]
     private let rowKeys = ["Q", "W", "E", "R", "T", "Y", "U"]
 
     var body: some View {
@@ -245,7 +266,7 @@ private struct CompanionKeyboardStudioHero: View {
                     Text("离线中文输入法")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(MossOttoStyle.inkPrimary)
-                    Text("全拼 · 小鹤双拼 · 九宫格 · 触点纠错")
+                    Text("全拼 · 九宫格 · 可选双拼 · 触点纠错")
                         .font(.caption2)
                         .foregroundStyle(MossOttoStyle.inkSecondary)
                 }
@@ -258,17 +279,18 @@ private struct CompanionKeyboardStudioHero: View {
                         .frame(width: 6, height: 6)
                     Text(added ? "已就绪" : "待添加")
                         .font(.caption2.weight(.semibold))
-                        .foregroundStyle(added ? MossOttoStyle.moss : MossOttoStyle.lampAmber)
+                        .foregroundStyle(added ? MossOttoStyle.inkPrimary : MossOttoStyle.lampAmber)
                 }
                 .padding(.horizontal, 9)
                 .padding(.vertical, 4.5)
-                .background(Capsule().fill((added ? MossOttoStyle.moss : MossOttoStyle.lampAmber).opacity(0.12)))
+                .background(Capsule().fill(MossOttoStyle.surfaceMuted))
+                .overlay(Capsule().strokeBorder(MossOttoStyle.hairline, lineWidth: 0.6))
             }
 
             // Miniature live keyboard deck previewing 简洁 (iOS native) & Mosto keycap materials
             VStack(spacing: 7) {
                 HStack(spacing: 6) {
-                    Text("keainie")
+                    Text("jintian")
                         .font(.system(size: 11, weight: .semibold, design: preset.isPlain ? .default : .rounded))
                         .foregroundStyle(preset.ink.opacity(0.72))
                         .padding(.horizontal, 8)
@@ -308,12 +330,12 @@ private struct CompanionKeyboardStudioHero: View {
             }
             .padding(10)
             .background(
-                RoundedRectangle(cornerRadius: 15, style: .continuous)
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
                     .fill(preset.trayBg)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 15, style: .continuous)
-                    .strokeBorder(preset.isNight ? Color.white.opacity(0.08) : MossOttoStyle.hairline, lineWidth: 0.7)
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    .strokeBorder(preset.isNight ? Color.white.opacity(0.10) : MossOttoStyle.hairline, lineWidth: 0.7)
             )
 
             HStack(spacing: 6) {
@@ -325,18 +347,18 @@ private struct CompanionKeyboardStudioHero: View {
                     } label: {
                         Text(item.title)
                             .font(.system(size: 11, weight: active ? .semibold : .medium))
-                            .foregroundStyle(active ? MossOttoStyle.moss : MossOttoStyle.inkSecondary)
+                            .foregroundStyle(active ? MossOttoStyle.onViolet : MossOttoStyle.inkSecondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 6.5)
                             .background(
-                                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                    .fill(active ? MossOttoStyle.moss.opacity(0.14) : MossOttoStyle.canvas)
+                                RoundedRectangle(cornerRadius: 8.5, style: .continuous)
+                                    .fill(active ? MossOttoStyle.violet : MossOttoStyle.surfaceMuted)
                             )
                             .overlay(
-                                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                    .strokeBorder(active ? MossOttoStyle.moss.opacity(0.35) : MossOttoStyle.hairline, lineWidth: 0.65)
+                                RoundedRectangle(cornerRadius: 8.5, style: .continuous)
+                                    .strokeBorder(active ? Color.clear : MossOttoStyle.hairline, lineWidth: 0.6)
                             )
                     }
                     .buttonStyle(.plain)
@@ -345,15 +367,18 @@ private struct CompanionKeyboardStudioHero: View {
         }
         .padding(16)
         .background(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(MossOttoStyle.surface)
+                .shadow(color: MossOttoStyle.cardShadow(colorScheme), radius: 5, x: 0, y: 2)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(MossOttoStyle.hairline, lineWidth: 0.6)
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(MossOttoStyle.cardBorder(colorScheme), lineWidth: 0.65)
         )
         .onAppear {
-            preset = colorScheme == .dark ? .plainNight : .plainDay
+            if syncsWithColorScheme {
+                preset = colorScheme == .dark ? .plainNight : .plainDay
+            }
         }
     }
 
@@ -393,10 +418,12 @@ private struct CompanionKeyboardStudioHero: View {
 }
 
 /// Hardware-grade 3-metric offline authority strip beneath the Home keyboard studio.
-private struct CompanionSpecStrip: View {
+struct CompanionSpecStrip: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     private let metrics: [(value: String, label: String)] = [
         ("34.6 万+", "本机离线词库"),
-        ("48.3 MB", "端侧语言模型"),
+        ("48.2 MB", "端侧语言模型"),
         ("0 KB", "云端联网上传"),
     ]
 
@@ -411,7 +438,7 @@ private struct CompanionSpecStrip: View {
                 VStack(spacing: 2) {
                     Text(item.value)
                         .font(.subheadline.weight(.bold).monospacedDigit())
-                        .foregroundStyle(idx == 2 ? MossOttoStyle.moss : MossOttoStyle.inkPrimary)
+                        .foregroundStyle(MossOttoStyle.inkPrimary)
                     Text(item.label)
                         .font(.caption2)
                         .foregroundStyle(MossOttoStyle.inkSecondary)
@@ -422,12 +449,13 @@ private struct CompanionSpecStrip: View {
         }
         .padding(.vertical, 12)
         .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(MossOttoStyle.surface)
+                .shadow(color: MossOttoStyle.cardShadow(colorScheme), radius: 4, x: 0, y: 1.5)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(MossOttoStyle.hairline, lineWidth: 0.6)
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(MossOttoStyle.cardBorder(colorScheme), lineWidth: 0.65)
         )
     }
 }
@@ -500,16 +528,17 @@ struct CompanionEnableCard: View {
                     Link(destination: url) {
                         Text(added ? "系统设置" : "去添加")
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(added ? MossOttoStyle.violet : MossOttoStyle.onViolet)
+                            .foregroundStyle(added ? MossOttoStyle.inkPrimary : MossOttoStyle.onViolet)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 7)
                             .background(
-                                Capsule().fill(added ? MossOttoStyle.violet.opacity(0.16) : MossOttoStyle.violet)
+                                Capsule().fill(added ? MossOttoStyle.surfaceMuted : MossOttoStyle.violet)
                             )
                             .overlay(
-                                Capsule().strokeBorder(added ? MossOttoStyle.violet.opacity(0.32) : Color.clear, lineWidth: 0.75)
+                                Capsule().strokeBorder(added ? MossOttoStyle.hairline : Color.clear, lineWidth: 0.7)
                             )
                     }
+                    .fixedSize()
                 }
             }
 
@@ -563,16 +592,16 @@ struct CompanionEnableCard: View {
                         } label: {
                             Text(item.chip)
                                 .font(.caption2.weight(selected ? .semibold : .medium))
-                                .foregroundStyle(selected ? MossOttoStyle.violet : MossOttoStyle.inkSecondary)
+                                .foregroundStyle(selected ? MossOttoStyle.onViolet : MossOttoStyle.inkSecondary)
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 5)
+                                .padding(.vertical, 5.5)
                                 .background(
                                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                        .fill(selected ? MossOttoStyle.violet.opacity(0.12) : MossOttoStyle.canvas)
+                                        .fill(selected ? MossOttoStyle.violet : MossOttoStyle.surfaceMuted)
                                 )
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                        .strokeBorder(selected ? MossOttoStyle.violet.opacity(0.32) : MossOttoStyle.hairline, lineWidth: 0.6)
+                                        .strokeBorder(selected ? Color.clear : MossOttoStyle.hairline, lineWidth: 0.6)
                                 )
                         }
                         .buttonStyle(.plain)
@@ -682,7 +711,7 @@ struct CompanionCapabilitiesSection: View {
             icon: "paintpalette",
             tint: MossOttoStyle.moss,
             title: "双皮肤与双拼",
-            detail: "原生简洁与 Mosto 双皮肤，内置小鹤练习。",
+            detail: "原生简洁与 Mosto 双皮肤，内置双拼练习。",
             linkLabel: "探双拼"
         ),
         Item(
@@ -966,15 +995,15 @@ struct GestureAtlasContent: View {
                                 .font(.system(size: 14.5, weight: .regular))
                                 .foregroundStyle(
                                     previewNight
-                                        ? Color(uiColor: MossOttoStyle.hex(0xE0BE74))
-                                        : MossOttoStyle.inkSecondary
+                                        ? Color(uiColor: MossOttoStyle.hex(0xE6E8EC))
+                                        : MossOttoStyle.inkPrimary
                                 )
                                 .frame(width: 30, height: 28)
                                 .background(
                                     Capsule().fill(
                                         previewNight
                                             ? Color.white.opacity(0.12)
-                                            : Color(uiColor: MossOttoStyle.hex(0x633EBF, 0.08))
+                                            : Color.black.opacity(0.06)
                                     )
                                 )
                         }
@@ -989,11 +1018,11 @@ struct GestureAtlasContent: View {
                     .padding(.horizontal, 10)
                     .frame(height: 42)
                     .background(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(previewNight ? Color(uiColor: MossOttoStyle.hex(0x211E2D)) : Color(uiColor: MossOttoStyle.hex(0xECEAF3)))
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(previewNight ? Color(uiColor: MossOttoStyle.hex(0x1D2026)) : Color(uiColor: MossOttoStyle.hex(0xE6E8EC)))
                     )
                     .overlay(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .strokeBorder(previewNight ? Color.white.opacity(0.10) : MossOttoStyle.hairline, lineWidth: 0.7)
                     )
 
@@ -1089,10 +1118,11 @@ private struct AboutScreen: View {
     }
 }
 
-/// Commercial About page highlighting the OTTOSSOM IP family, plain-language privacy promise, and legal docs.
+/// Commercial About page highlighting the Mosto Works studio, plain-language privacy promise, and legal docs.
 struct AboutCompanionContent: View {
     let added: Bool
     var nav: AppNavigation? = nil
+    @Environment(\.colorScheme) private var colorScheme
     @State private var showMostoWebsite = false
     @State private var showMosslingWebsite = false
     @State private var showMosslingStore = false
@@ -1108,14 +1138,14 @@ struct AboutCompanionContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 14) {
+                HStack(spacing: 12) {
                     Image("BrandMark")
                         .resizable()
                         .scaledToFill()
-                        .frame(width: 60, height: 60)
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .frame(width: 54, height: 54)
+                        .clipShape(RoundedRectangle(cornerRadius: 12.5, style: .continuous))
                         .overlay(
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            RoundedRectangle(cornerRadius: 12.5, style: .continuous)
                                 .strokeBorder(MossOttoStyle.hairline, lineWidth: 0.6)
                         )
                         .shadow(color: Color.black.opacity(0.08), radius: 4, y: 2)
@@ -1124,17 +1154,22 @@ struct AboutCompanionContent: View {
                         Text("Mosto键盘")
                             .font(.title3.weight(.bold))
                             .foregroundStyle(MossOttoStyle.inkPrimary)
+                            .lineLimit(1)
                         HStack(spacing: 5) {
                             Image("MostoWorksMark")
                                 .resizable()
                                 .scaledToFit()
                                 .frame(width: 14, height: 14)
                                 .clipShape(RoundedRectangle(cornerRadius: 3.5, style: .continuous))
-                            Text("磨石工坊 · Mosto Works 出品")
+                            Text("磨石工坊 · Mosto Works")
                                 .font(.caption.weight(.medium))
                                 .foregroundStyle(MossOttoStyle.inkSecondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                         }
                     }
+                    .layoutPriority(1)
+
                     Spacer(minLength: 4)
 
                     Button {
@@ -1146,13 +1181,14 @@ struct AboutCompanionContent: View {
                                 .font(.system(size: 10, weight: .bold))
                         }
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(MossOttoStyle.violet)
-                        .padding(.horizontal, 11)
+                        .foregroundStyle(MossOttoStyle.inkPrimary)
+                        .padding(.horizontal, 10)
                         .padding(.vertical, 6)
-                        .background(Capsule().fill(MossOttoStyle.violet.opacity(0.12)))
-                        .overlay(Capsule().strokeBorder(MossOttoStyle.violet.opacity(0.28), lineWidth: 0.7))
+                        .background(Capsule().fill(MossOttoStyle.surfaceMuted))
+                        .overlay(Capsule().strokeBorder(MossOttoStyle.hairline, lineWidth: 0.7))
                     }
                     .buttonStyle(.plain)
+                    .fixedSize()
                     .accessibilityLabel("打开 Mosto键盘 官方网站")
                 }
 
@@ -1166,12 +1202,13 @@ struct AboutCompanionContent: View {
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .fill(MossOttoStyle.surface)
+                    .shadow(color: MossOttoStyle.cardShadow(colorScheme), radius: 5, x: 0, y: 2)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(MossOttoStyle.hairline, lineWidth: 0.6)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(MossOttoStyle.cardBorder(colorScheme), lineWidth: 0.65)
             )
             .sheet(isPresented: $showMostoWebsite) {
                 MosslingWebsiteSheet(url: URL(string: LegalText.site) ?? MosslingLink.websiteURL)
@@ -1322,7 +1359,7 @@ private struct MostoStoryCard: View {
                 Text("为什么从零重写一把纯离线键盘")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(MossOttoStyle.inkPrimary)
-                Text("手机上陪伴时间最长的界面，是每天升起数百次的键盘。我们从零打磨触点几何纠错与 48.3 MB 本机离线语言模型，只为把安静、准确与零联网边界还给每一次敲击。")
+                Text("手机上陪伴时间最长的界面，是每天升起数百次的键盘。我们从零打磨触点几何纠错与 48.2 MB 本机离线语言模型，只为把安静、准确与零联网边界还给每一次敲击。")
                     .font(.caption)
                     .foregroundStyle(MossOttoStyle.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1463,6 +1500,8 @@ private struct PrivacyCommitmentView: View {
 }
 
 struct PrivacyCommitmentContent: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     @MainActor
     static func renderSnapshotSizeForTests(width: CGFloat) -> CGSize {
         let r = ImageRenderer(content: PrivacyCommitmentContent().frame(width: width))
@@ -1529,8 +1568,15 @@ struct PrivacyCommitmentContent: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(MossOttoStyle.surface))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(MossOttoStyle.hairline, lineWidth: 0.5))
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(MossOttoStyle.surface)
+                    .shadow(color: MossOttoStyle.cardShadow(colorScheme), radius: 5, x: 0, y: 2)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(MossOttoStyle.cardBorder(colorScheme), lineWidth: 0.65)
+            )
 
             Card(title: "你的输入只属于你自己") {
                 ForEach(Array(Self.items.enumerated()), id: \.element.id) { idx, item in
@@ -1682,11 +1728,14 @@ struct MosslingSisterAppCard: View {
                     Text("摸索台灯")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(MossOttoStyle.inkPrimary)
-                    Text("磨石工坊 · 0–3 岁离线亲子夜灯")
+                        .lineLimit(1)
+                    Text("0–3 岁离线亲子夜灯")
                         .font(.caption)
                         .foregroundStyle(MossOttoStyle.inkSecondary)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .layoutPriority(1)
 
                 Spacer(minLength: 4)
 
@@ -1697,22 +1746,23 @@ struct MosslingSisterAppCard: View {
                             .foregroundStyle(MossOttoStyle.inkPrimary)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
-                            .background(Capsule().fill(MossOttoStyle.canvas))
+                            .background(Capsule().fill(MossOttoStyle.surfaceMuted))
                             .overlay(Capsule().strokeBorder(MossOttoStyle.hairline, lineWidth: 0.7))
                     }
                     .buttonStyle(.plain)
+                    .fixedSize()
                     .accessibilityLabel("打开摸索台灯官网")
 
                     Button(action: onOpenStore) {
                         Text("商店")
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(MossOttoStyle.moss)
+                            .foregroundStyle(MossOttoStyle.onViolet)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
-                            .background(Capsule().fill(MossOttoStyle.moss.opacity(0.12)))
-                            .overlay(Capsule().strokeBorder(MossOttoStyle.moss.opacity(0.28), lineWidth: 0.7))
+                            .background(Capsule().fill(MossOttoStyle.violet))
                     }
                     .buttonStyle(.plain)
+                    .fixedSize()
                     .accessibilityLabel("在 App Store 打开摸索台灯")
                 }
             }

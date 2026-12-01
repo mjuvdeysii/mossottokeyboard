@@ -1868,6 +1868,7 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
 
     /// Updates the top multi-step composition context strip when composing segmented phrases inside the grid.
     func setCompositionContext(committed: String, remaining: String) {
+        let remainingChanged = remainingSummary != remaining
         committedSummary = committed
         remainingSummary = remaining
         let showBar = !committed.isEmpty
@@ -1878,10 +1879,17 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
         } else {
             compositionLabel.text = nil
         }
-        if changed { setNeedsLayout() }
+        if remainingChanged && !allCandidates.isEmpty {
+            rebuildPrefixOptions()
+            updateFilterRailStyle()
+            setNeedsLayout()
+        } else if changed {
+            setNeedsLayout()
+        }
     }
 
-    /// Builds Gboard/SwiftKey-style syllable prefix filter chips from active candidates (e.g. `keai · 2字`, `ke · 单字`).
+    /// Builds Gboard/SwiftKey-style syllable prefix filter chips from active candidates (e.g. `nihao · 2字`, `ni · 单字`),
+    /// falling back cleanly to non-repeating length labels (`前2字`, `单字`) when raw ASCII prefixes are unavailable.
     private func rebuildPrefixOptions() {
         var seenTapCounts = Set<Int>()
         for c in allCandidates where c.tapCount > 0 && !c.syllables.isEmpty {
@@ -1895,11 +1903,35 @@ final class CandidateGridView: UIView, UICollectionViewDataSource, UICollectionV
             return
         }
         let raw = remainingSummary.replacingOccurrences(of: " ", with: "")
-        let isAscii = !raw.isEmpty && raw.allSatisfy { $0.isASCII && $0.isLetter }
+        let isAscii = !raw.isEmpty && raw.allSatisfy { $0.isASCII && ($0.isLetter || $0 == "'") }
+        var usedLabels = Set<String>()
         prefixOptions = sortedTapCounts.prefix(4).map { tc in
             let charLen = allCandidates.first(where: { $0.tapCount == tc })?.text.count ?? 0
-            let py = (isAscii && tc <= raw.count) ? String(raw.prefix(tc)) : "\(charLen)字"
-            let label = charLen == 1 ? "\(py) · 单字" : "\(py) · \(charLen)字"
+            let rawPrefix: String? = (isAscii && tc <= raw.count)
+                ? String(raw.prefix(tc)).trimmingCharacters(in: CharacterSet(charactersIn: "'"))
+                : nil
+            var label: String
+            if let py = rawPrefix, !py.isEmpty {
+                if charLen == 1 {
+                    label = "\(py) · 单字"
+                } else if charLen > 1 {
+                    label = "\(py) · \(charLen)字"
+                } else {
+                    label = py
+                }
+            } else {
+                if charLen == 1 {
+                    label = "单字"
+                } else if charLen > 1 {
+                    label = "前\(charLen)字"
+                } else {
+                    label = "前\(tc)键"
+                }
+            }
+            if !usedLabels.insert(label).inserted {
+                label = charLen == 1 ? "单字(\(tc)键)" : "前\(charLen)字(\(tc)键)"
+                usedLabels.insert(label)
+            }
             return (label: label, tapCount: tc)
         }
         if let sel = selectedPrefixTapCount, !prefixOptions.contains(where: { $0.tapCount == sel }) {

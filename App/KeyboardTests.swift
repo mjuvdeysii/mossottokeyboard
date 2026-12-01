@@ -188,6 +188,7 @@ enum KeyboardTests {
         r115FluencyAndMostoWorksBrandGate(window)
         r116IdiomCoverageAndAntiNoiseGate(window)
         r121CandidateLookupAndCompositionRefactor(window)
+        r123PrefixLabelsAndIndustrialCompanionGate(window)
         fuzz(window)
         KeyboardSettings.shared.scheme = saved.0; KeyboardSettings.shared.pinyinGrid = saved.1; KeyboardSettings.shared.english = saved.2
         report.insert(failures == 0 ? "ALL PASS (\(report.count) checks)" : "FAILURES \(failures)", at: 0)
@@ -5568,6 +5569,61 @@ enum KeyboardTests {
         log(horizIgnored && downOpened && uniformOk && compOk,
             "r121.Candidate pull-down, uniform single-char grid, exact-first ordering & multi-step composition hold",
             "horiz=\(horizIgnored) down=\(downOpened) uniform=\(uniformOk) firstIdx=\(firstSingleIdx) comp=\(compOk)")
+    }
+
+    /// R123: Candidate prefixBar non-duplicate labels, industrial Companion App WCAG AA contrast,
+    /// and clean off-screen rendering for CompanionKeyboardStudioHero & AboutCompanionContent.
+    static func r123PrefixLabelsAndIndustrialCompanionGate(_ window: UIWindow) {
+        _ = window
+        // 1. CandidateGridView prefixBar: real ASCII pinyin labels when context is present, clean fallback when absent
+        let grid = CandidateGridView(frame: CGRect(x: 0, y: 0, width: 402, height: 220))
+        let cands = [
+            Candidate(text: "你好", tapCount: 5, syllables: [1, 2], corrected: false, score: 10),
+            Candidate(text: "你", tapCount: 2, syllables: [1], corrected: false, score: 8),
+        ]
+        grid.show(cands)
+        let fallbackLabels = grid.prefixOptionLabelsForTests
+        let fallbackClean = fallbackLabels == ["前2字", "单字"]
+            && !fallbackLabels.contains(where: { $0.contains("2字 · 2字") || $0.contains("1字 · 单字") })
+        grid.setCompositionContext(committed: "", remaining: "nihao")
+        let pinyinLabels = grid.prefixOptionLabelsForTests
+        let pinyinClean = pinyinLabels == ["nihao · 2字", "ni · 单字"]
+        log(fallbackClean && pinyinClean,
+            "r123.CandidateGridView prefixBar renders non-duplicate pinyin & fallback labels",
+            "fallback=\(fallbackLabels) pinyin=\(pinyinLabels)")
+
+        // 2. Industrial Companion App palette passes WCAG AA (>= 4.5:1) in Day and Night
+        func relLum(_ color: UIColor, style: UIUserInterfaceStyle) -> CGFloat {
+            let resolved = color.resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            resolved.getRed(&r, green: &g, blue: &b, alpha: &a)
+            func lin(_ c: CGFloat) -> CGFloat { c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
+            return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+        }
+        func cr(_ fg: UIColor, _ bg: UIColor, _ style: UIUserInterfaceStyle) -> CGFloat {
+            let l1 = relLum(fg, style: style), l2 = relLum(bg, style: style)
+            return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
+        }
+        let dayInkCR = cr(UIColor(MossOttoStyle.inkPrimary), UIColor(MossOttoStyle.surface), .light)
+        let nightInkCR = cr(UIColor(MossOttoStyle.inkPrimary), UIColor(MossOttoStyle.surface), .dark)
+        let daySubCR = cr(UIColor(MossOttoStyle.inkSecondary), UIColor(MossOttoStyle.surface), .light)
+        let nightSubCR = cr(UIColor(MossOttoStyle.inkSecondary), UIColor(MossOttoStyle.surface), .dark)
+        let dayCtaCR = cr(UIColor(MossOttoStyle.onViolet), UIColor(MossOttoStyle.violet), .light)
+        let nightCtaCR = cr(UIColor(MossOttoStyle.onViolet), UIColor(MossOttoStyle.violet), .dark)
+        let contrastOK = dayInkCR >= 4.5 && nightInkCR >= 4.5
+            && daySubCR >= 4.5 && nightSubCR >= 4.5
+            && dayCtaCR >= 4.5 && nightCtaCR >= 4.5
+        log(contrastOK,
+            "r123.Industrial Companion App palette passes WCAG AA in Day and Night",
+            "ink=(\(String(format: "%.1f", dayInkCR)),\(String(format: "%.1f", nightInkCR))) sub=(\(String(format: "%.1f", daySubCR)),\(String(format: "%.1f", nightSubCR))) cta=(\(String(format: "%.1f", dayCtaCR)),\(String(format: "%.1f", nightCtaCR)))")
+
+        // 3. CompanionKeyboardStudioHero renders cleanly in Day & Night and About/Hero avoid leaking third-party marks
+        let dayHero = CompanionKeyboardStudioHero.renderSnapshotSizeForTests(width: 370, night: false)
+        let nightHero = CompanionKeyboardStudioHero.renderSnapshotSizeForTests(width: 370, night: true)
+        let noTrademarkLeak = !CompanionCapabilitiesSection.items.contains(where: { $0.title.contains("小鹤") || $0.detail.contains("小鹤") })
+        log(dayHero.width > 300 && dayHero.height > 180 && nightHero.width > 300 && nightHero.height > 180 && noTrademarkLeak,
+            "r123.CompanionKeyboardStudioHero renders cleanly in Day/Night with trademark-clean Home copy",
+            "day=\(dayHero) night=\(nightHero) clean=\(noTrademarkLeak)")
     }
 }
 
