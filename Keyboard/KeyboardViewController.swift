@@ -667,9 +667,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func preferredHeight(landscape: Bool? = nil) -> CGFloat {
-        let land = landscape ?? resolvedIsLandscape()
-        let t9Extra: CGFloat = reservesT9PinyinBar ? Metrics.t9PinyinBarHeight(landscape: land) : 0
-        return Metrics.totalHeight(landscape: land) + t9Extra
+        Metrics.totalHeight(landscape: landscape ?? resolvedIsLandscape())
     }
 
     private func maxAdaptiveHeight(landscape: Bool) -> CGFloat {
@@ -723,7 +721,9 @@ final class KeyboardViewController: UIInputViewController {
         let contentH = isExploded ? min(b.height, ceilingH) : b.height
         let originY = isExploded ? max(0, b.height - contentH) : 0
         let baseBarH = Metrics.toolbarHeight(landscape: actualLand)
-        let t9BarH: CGFloat = reservesT9PinyinBar ? Metrics.t9PinyinBarHeight(landscape: actualLand) : 0
+        let showT9Strip = !syllablePicker.isHidden && reservesT9PinyinBar && !symbolPanelShown && !emojiShown && (settingsPanelIfLoaded?.isHidden ?? true)
+        let t9BarH: CGFloat = showT9Strip ? Metrics.t9PinyinBarHeight(landscape: actualLand) : 0
+        let activeBarH: CGFloat = showT9Strip ? (actualLand ? 32 : 34) : baseBarH
         let topOffset = originY + t9BarH
         let contentRect = CGRect(x: 0, y: originY, width: b.width, height: contentH)
         lastContentFrame = contentRect
@@ -731,7 +731,7 @@ final class KeyboardViewController: UIInputViewController {
         // area (as on the system keyboard), the glass and tint still run edge to edge
         let insetL = view.safeAreaInsets.left, insetR = view.safeAreaInsets.right
         let w = max(0, b.width - insetL - insetR)
-        let reach: CGFloat = min(14, baseBarH * 0.3)
+        let reach: CGFloat = min(14, activeBarH * 0.3)
         let ohSpan = keyboard.activeContentSpan(forWidth: w)
         let barX = insetL + ohSpan.originX
         let barW = ohSpan.width
@@ -739,17 +739,17 @@ final class KeyboardViewController: UIInputViewController {
         CATransaction.setDisableActions(true)
         tintView.frame = b
         syllablePicker.frame = CGRect(x: barX, y: originY, width: barW, height: t9BarH)
-        candidateBar.frame = CGRect(x: barX, y: topOffset, width: barW, height: baseBarH)
+        candidateBar.frame = CGRect(x: barX, y: topOffset, width: barW, height: activeBarH)
         updatePlainLightButton()
         // the keys reach up into the strip — 8 pt always, a little more right after a key (see KeyboardView.hitTest) —
         // never so far that a quick candidate pick lands on a key (the strip is shorter in landscape)
-        keyboard.frame = CGRect(x: insetL, y: topOffset + baseBarH - reach, width: w, height: max(0, contentH - t9BarH - baseBarH + reach))
+        keyboard.frame = CGRect(x: insetL, y: topOffset + activeBarH - reach, width: w, height: max(0, contentH - t9BarH - activeBarH + reach))
         keyboard.topReach = reach
-        gridIfLoaded?.frame = CGRect(x: barX, y: topOffset + baseBarH, width: barW, height: max(0, contentH - t9BarH - baseBarH))
+        gridIfLoaded?.frame = CGRect(x: barX, y: topOffset + activeBarH, width: barW, height: max(0, contentH - t9BarH - activeBarH))
         let alignedPanelRect = CGRect(x: barX, y: originY, width: barW, height: contentH)
         settingsPanelIfLoaded?.frame = alignedPanelRect
         if emojiShown { emojiPanel.frame = alignedPanelRect }
-        if symbolPanelShown { symbolPanel.frame = CGRect(x: barX, y: topOffset + baseBarH, width: barW, height: max(0, contentH - t9BarH - baseBarH)) }
+        if symbolPanelShown { symbolPanel.frame = CGRect(x: barX, y: originY + baseBarH, width: barW, height: max(0, contentH - baseBarH)) }
         syncMostoAnchors()
         CATransaction.commit()
         if vb.width > 100 && vb.height > 100 && actualLand != lastResolvedLandscape {
@@ -1258,13 +1258,8 @@ final class KeyboardViewController: UIInputViewController {
                                          urlOrEmailField: cachedIsUrlOrEmailField)
         // most keystrokes change nothing on the keys: skip the work entirely (it ran twice per keystroke before)
         if ctx == lastContext { return }
-        let barReservationChanged = (lastContext?.pinyinGrid != ctx.pinyinGrid) || (lastContext?.chinese != ctx.chinese)
         lastContext = ctx
         keyboard.configure(ctx)
-        if barReservationChanged {
-            syncHeightConstraint(allowImmediateLayout: true)
-            view.setNeedsLayout()
-        }
     }
 
     // MARK: - Key handling
@@ -2214,21 +2209,30 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     /// 九宫格: show the horizontal syllable strip above the candidate bar while keypad keys are being composed
-    /// (iOS 26 native style — left punctuation column ， 。 ？ stays permanently visible and never overlaps).
+    /// (fits inside the locked 258pt / 198pt height; left punctuation column ， 。 ？ stays permanently visible).
     private func updateSyllablePicker(_ choices: (start: Int, choices: [(text: String, keys: [Character])])) {
         keyboard.setSideColumnHidden(false)
+        let wasHidden = syllablePicker.isHidden
         guard reservesT9PinyinBar, taps.contains(where: { $0.group }) else {
             syllablePicker.isHidden = true
+            if !wasHidden {
+                UIView.performWithoutAnimation { self.view.setNeedsLayout(); self.view.layoutIfNeeded() }
+            }
             return
         }
         syllableChoices = choices
         guard !syllableChoices.choices.isEmpty else {
             syllablePicker.isHidden = true
+            if !wasHidden {
+                UIView.performWithoutAnimation { self.view.setNeedsLayout(); self.view.layoutIfNeeded() }
+            }
             return
         }
         syllablePicker.show(syllableChoices.choices.map { $0.text })
         syllablePicker.isHidden = false
-        if syllablePicker.bounds.height < 1 { view.setNeedsLayout() }
+        if wasHidden || syllablePicker.bounds.height < 1 {
+            UIView.performWithoutAnimation { self.view.setNeedsLayout(); self.view.layoutIfNeeded() }
+        }
     }
 
     /// The keypad keys of the chosen syllable become its exact letters; the rest decodes around them.
@@ -2776,10 +2780,10 @@ final class KeyboardViewController: UIInputViewController {
             let g = grid
             let insetL = view.safeAreaInsets.left, insetR = view.safeAreaInsets.right
             let cb = currentContentBounds()
-            let topBarH = candidateBar.bounds.height > 0 ? candidateBar.bounds.height : barHeight
+            let gridTop = candidateBar.frame.maxY > cb.minY ? candidateBar.frame.maxY : (cb.minY + barHeight)
             let availW = max(0, cb.width - insetL - insetR)
             let ohSpan = keyboard.activeContentSpan(forWidth: availW)
-            g.frame = CGRect(x: insetL + ohSpan.originX, y: cb.minY + topBarH, width: ohSpan.width, height: max(0, cb.height - topBarH))
+            g.frame = CGRect(x: insetL + ohSpan.originX, y: gridTop, width: ohSpan.width, height: max(0, cb.maxY - gridTop))
             let isT9 = taps.contains(where: { $0.group })
             let remain = isT9 ? (result?.preedit.trimmingCharacters(in: .whitespaces) ?? "") : String(taps.map(\.key))
             g.setCompositionContext(committed: committedParts.map(\.text).joined(), remaining: remain, isT9: isT9)

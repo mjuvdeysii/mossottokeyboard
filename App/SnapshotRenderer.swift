@@ -124,8 +124,10 @@ enum SnapshotRenderer {
                 let width = fullWidth - 2 * inset
                 let isT9 = shot.name.hasPrefix("t9") || shot.name.hasSuffix("_t9")
                 let isEn = shot.name.hasPrefix("en_")
-                let t9BarH: CGFloat = (isT9 && !isEn) ? Metrics.t9PinyinBarHeight(landscape: shot.land) : 0
-                let height = shot.panel == "settings_full" ? 820 : t9BarH + barH + 4 * pitch
+                let showT9Bar = shot.name == "t9_composing"
+                let t9BarH: CGFloat = showT9Bar ? Metrics.t9PinyinBarHeight(landscape: shot.land) : 0
+                let activeBarH: CGFloat = showT9Bar ? (shot.land ? 32 : 34) : barH
+                let height = shot.panel == "settings_full" ? 820 : barH + 4 * pitch
                 let root = UIView(frame: CGRect(x: 0, y: 0, width: fullWidth, height: height))
                 // "forced": the light chosen in settings differs from the system glass underneath (日光 in a dark app,
                 // 夜灯 in a light one): the keys take the chosen light, everything on the glass follows the glass
@@ -143,7 +145,7 @@ enum SnapshotRenderer {
 
                 // Mosto is set up before the strip is on screen: he is simply there, as when the keyboard opens
                 // (on screen he would wait 0.6 s and fade in — after the picture is taken)
-                let bar = CandidateBarView(frame: CGRect(x: inset, y: t9BarH, width: width, height: barH))
+                let bar = CandidateBarView(frame: CGRect(x: inset, y: t9BarH, width: width, height: activeBarH))
                 bar.mosto.setNight(night)
                 bar.showsMosto = !Theme.plain
                 bar.setIdleControls(enabled: true, night: night, forcedDayOnDarkGlass: forced && !night)
@@ -153,7 +155,7 @@ enum SnapshotRenderer {
                 }
                 root.addSubview(bar)
                 let kb = KeyboardView(spatial: SpatialModel.standard(width: Double(width)))
-                kb.frame = CGRect(x: inset, y: t9BarH + barH, width: width, height: 4 * pitch)
+                kb.frame = CGRect(x: inset, y: t9BarH + activeBarH, width: width, height: max(0, height - t9BarH - activeBarH))
                 kb.overrideUserInterfaceStyle = night ? .dark : .light
                 kb.softenedForDarkGlass = forced && !night
                 kb.softenedForLightGlass = forced && night

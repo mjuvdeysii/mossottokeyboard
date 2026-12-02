@@ -1514,39 +1514,69 @@ public final class Decoder {
 
         // 中英混输: the letters as an English word (exact, then the likeliest completion), placed by score among
         // the readings that cover all the input — so "ok" leads with OK, while "de" still leads with 的.
+        // R129: also supports T9 keypad mixed-English lookup (65 → OK, 467 → iOS, 474663 → iPhone, 43556 → hello).
         if englishEnabled, let english, n >= 2 {
-            let typed = String(taps.map { $0.key }).lowercased()
             var extra: [Candidate] = []
             // short plain words (so, me, an…) mostly collide with pinyin being typed: they need more evidence
             let short = n == 2 ? 3.0 : n == 3 ? 1.5 : 0
             func score(_ w: EnglishLexicon.Word) -> Double {
                 w.display != w.key ? w.logp - englishPenalty + englishCasedBonus : w.logp - englishPenalty - short
             }
-            // rare plain words (nih, hon…) are more likely pinyin being typed: only common ones, or ones written cased
-            // two letters only for a word written with capitals (OK, PS): plain ones (sm, xx, hd) are 简拼 being typed
-            if let w = english.exact(typed), w.display != w.key || (w.zipf >= 3.6 && n >= 3) {
-                var c = Candidate(text: w.display, tapCount: n, syllables: [], corrected: false, score: score(w))
-                c.isEnglish = true
-                extra.append(c)
-            }
-            if englishCompletions, n >= 3, let w = english.completion(typed) {
-                var c = Candidate(text: w.display, tapCount: n, syllables: [], corrected: false,
-                                  score: score(w) - englishCompletionPenalty)
-                c.isEnglish = true
-                extra.append(c)
-            }
-            for c in extra.sorted(by: { $0.score > $1.score }) {
-                // the same word read inside the sentence lattice (scored as one word among Chinese ones) gives way to
-                // this placement, which is how a whole-input English word is ranked
-                if !seen.insert(c.text).inserted, let k = result.firstIndex(where: { $0.text == c.text }) {
-                    result.remove(at: k); resultEdges.remove(at: k)
+            if keypad {
+                let groups: [[UInt8]] = taps.map { t in
+                    if t.group {
+                        return t.alternatives.compactMap { $0.key.lowercased().utf8.first }
+                    }
+                    return t.key.lowercased().utf8.first.map { [$0] } ?? []
                 }
-                var pos = result.prefix(while: { $0.score >= c.score }).count
-                // a short plain word never displaces a Chinese reading of the same keys (么 before "me")
-                // nor does a plain word that pinyin spells whole (zhang, women, bang → 张, 我们, 帮 first)
-                if !result.isEmpty, c.text == typed, n <= 3 || pinyinSyllables(typed) >= 1 { pos = max(pos, 1) }
-                result.insert(c, at: pos)
-                resultEdges.insert([], at: pos)
+                for w in english.t9Exact(groups, limit: 8) {
+                    let isCased = w.display != w.key
+                    let allow = isCased
+                        ? (n == 2 ? w.zipf >= 4.0 : w.zipf >= 2.8)
+                        : (n == 3 ? w.zipf >= 4.8 : (n >= 4 && w.zipf >= 4.3))
+                    guard allow else { continue }
+                    var c = Candidate(text: w.display, tapCount: n, syllables: [], corrected: false, score: score(w))
+                    c.isEnglish = true
+                    extra.append(c)
+                }
+                for c in extra.sorted(by: { $0.score > $1.score }).prefix(2) {
+                    if !seen.insert(c.text).inserted, let k = result.firstIndex(where: { $0.text == c.text }) {
+                        result.remove(at: k); resultEdges.remove(at: k)
+                    }
+                    var pos = result.prefix(while: { $0.score >= c.score }).count
+                    // Plain lowercase T9 English words (e.g. "good", "yes") never displace a #1 Chinese candidate.
+                    if !result.isEmpty, c.text == c.text.lowercased() { pos = max(pos, 1) }
+                    result.insert(c, at: pos)
+                    resultEdges.insert([], at: pos)
+                }
+            } else {
+                let typed = String(taps.map { $0.key }).lowercased()
+                // rare plain words (nih, hon…) are more likely pinyin being typed: only common ones, or ones written cased
+                // two letters only for a word written with capitals (OK, PS): plain ones (sm, xx, hd) are 简拼 being typed
+                if let w = english.exact(typed), w.display != w.key || (w.zipf >= 3.6 && n >= 3) {
+                    var c = Candidate(text: w.display, tapCount: n, syllables: [], corrected: false, score: score(w))
+                    c.isEnglish = true
+                    extra.append(c)
+                }
+                if englishCompletions, n >= 3, let w = english.completion(typed) {
+                    var c = Candidate(text: w.display, tapCount: n, syllables: [], corrected: false,
+                                      score: score(w) - englishCompletionPenalty)
+                    c.isEnglish = true
+                    extra.append(c)
+                }
+                for c in extra.sorted(by: { $0.score > $1.score }) {
+                    // the same word read inside the sentence lattice (scored as one word among Chinese ones) gives way to
+                    // this placement, which is how a whole-input English word is ranked
+                    if !seen.insert(c.text).inserted, let k = result.firstIndex(where: { $0.text == c.text }) {
+                        result.remove(at: k); resultEdges.remove(at: k)
+                    }
+                    var pos = result.prefix(while: { $0.score >= c.score }).count
+                    // a short plain word never displaces a Chinese reading of the same keys (么 before "me")
+                    // nor does a plain word that pinyin spells whole (zhang, women, bang → 张, 我们, 帮 first)
+                    if !result.isEmpty, c.text == typed, n <= 3 || pinyinSyllables(typed) >= 1 { pos = max(pos, 1) }
+                    result.insert(c, at: pos)
+                    resultEdges.insert([], at: pos)
+                }
             }
         }
 

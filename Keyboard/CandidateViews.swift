@@ -4152,7 +4152,8 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
 
     private func styleButton(_ b: UIButton, active: Bool) {
         if isHorizontal {
-            b.titleLabel?.font = Theme.font(active ? 16 : 15.5, active ? .semibold : .regular)
+            let sz: CGFloat = bounds.height <= 24 ? (active ? 14.5 : 14.0) : (active ? 16 : 15.5)
+            b.titleLabel?.font = Theme.font(sz, active ? .semibold : .regular)
             b.backgroundColor = .clear
             b.layer.cornerRadius = 0
             let fg = active ? Theme.keyText : Theme.secondaryText

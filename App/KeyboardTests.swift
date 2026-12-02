@@ -6149,18 +6149,18 @@ enum KeyboardTests {
             "r129.SyllablePickerView renders iOS 26 horizontal top pinyin bar with bottom indicator and zero overlap",
             "horiz=\(hBar.isHorizontalForTests) shown=\(hBar.shownCountForTests) bar=\(hBar.activeBarVisibleForTests) divs=\(hBar.dividerCountForTests)")
 
-        // 2. T9 Chinese reserves dedicated 30pt top pinyin bar (288pt <= 308pt) with zero key shift
+        // 2. T9 Chinese stays strictly locked at 258pt (identical to QWERTY — zero height jump or empty forehead)
         if let t9 = makeKeyboard(scheme: 1, grid: true, in: window) {
             let (vc, _) = t9
-            let expectedT9H = Metrics.totalHeight(landscape: false) + Metrics.t9PinyinBarHeight(landscape: false)
-            log(abs(vc.preferredHeightForTests - expectedT9H) < 0.5 && expectedT9H <= Metrics.maxAdaptiveHeight(landscape: false),
-                "r129.T9 Chinese reserves stable 288pt height for top pinyin bar without key shift",
-                "h=\(vc.preferredHeightForTests) expected=\(expectedT9H)")
+            let expectedH = Metrics.totalHeight(landscape: false)
+            log(abs(vc.preferredHeightForTests - expectedH) < 0.5 && abs((vc.heightConstraintConstantForTests ?? -1) - expectedH) < 0.5,
+                "r129.T9 Chinese holds locked 258pt height identical to QWERTY with zero jump",
+                "h=\(vc.preferredHeightForTests) c=\(vc.heightConstraintConstantForTests ?? -1) expected=\(expectedH)")
         } else {
             log(false, "r129.T9 height setup", "engine did not load")
         }
 
-        // 3. T9 decoder disables initial-letter abbreviation & single-key trailing expansion while keeping full T9 accuracy
+        // 3. T9 decoder disables initial-letter guessing while supporting mixed-English (OK/iOS/iPhone) & full T9
         let kb = KeyboardViewController.resourceBundle
         if let lexURL = kb.url(forResource: "lexicon", withExtension: "bin"),
            let lex = try? Lexicon(path: lexURL.path) {
@@ -6168,6 +6168,10 @@ enum KeyboardTests {
             if let gURL = kb.url(forResource: "grammar", withExtension: "gram"),
                let g = try? Grammar(path: gURL.path) {
                 dec.grammar = g
+            }
+            if let enURL = kb.url(forResource: "english", withExtension: "bin"),
+               let en = try? EnglishLexicon(path: enURL.path) {
+                dec.english = en
             }
             dec.scheme = .quanpin
             func top1(_ digits: String) -> String {
@@ -6178,11 +6182,15 @@ enum KeyboardTests {
             let rBuha = top1("2842")
             let rNihao = top1("64426")
             let rJgg = top1("548466443")
+            let rOk = top1("65")
+            let rIos = top1("467")
+            let rIphone = top1("474663")
             let noNoise = rMing6 != "明年" && rMing6 != "明明" && rWom != "我们" && rBuha != "璀璨"
             let fullOk = rNihao == "你好" && rJgg == "九宫格"
-            log(noNoise && fullOk,
-                "r129.T9 decoder disables initial-letter guessing while preserving full-pinyin T9 accuracy",
-                "64646=\(rMing6) 966=\(rWom) 2842=\(rBuha) 64426=\(rNihao) 548466443=\(rJgg)")
+            let t9EnOk = rOk == "OK" && rIos == "iOS" && rIphone == "iPhone"
+            log(noNoise && fullOk && t9EnOk,
+                "r129.T9 decoder disables initial-letter guessing and supports mixed-English (OK/iOS/iPhone)",
+                "64646=\(rMing6) 966=\(rWom) 2842=\(rBuha) 64426=\(rNihao) 548466443=\(rJgg) 65=\(rOk) 467=\(rIos) 474663=\(rIphone)")
         } else {
             log(false, "r129.T9 decoder setup", "lexicon.bin missing")
         }
