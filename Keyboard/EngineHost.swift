@@ -125,8 +125,8 @@ final class EngineHost {
             emojiHints = cached
             return
         }
-        // Keep well below the 60 MB keyboard extension Jetsam ceiling.
-        guard let hp = emojiHintsPath, (!Self.isExtension || memoryFootprintMB() < 42) else { return }
+        // Keep well below Spotlight's tighter keyboard extension Jetsam ceiling (~38–44 MB).
+        guard let hp = emojiHintsPath, (!Self.isExtension || memoryFootprintMB() < 34) else { return }
         autoreleasepool {
             guard let text = try? String(contentsOfFile: hp, encoding: .utf8) else { return }
             var t: [String: [String]] = [:]; t.reserveCapacity(1200)
@@ -144,14 +144,15 @@ final class EngineHost {
         let needReadings = Self.cachedReadings == nil
         let needEmoji = Self.cachedEmojiHints == nil && emojiPath != nil
         guard needReadings || needEmoji else { return }
-        bgQueue.async { [weak self] in
+        let delay: TimeInterval = Self.isExtension ? 1.2 : 0.0
+        let work = { [weak self] in
             guard let self else { return }
             var builtReadings: [Character: [UInt16]]?
-            if needReadings && (!Self.isExtension || memoryFootprintMB() < 46) {
+            if needReadings && (!Self.isExtension || memoryFootprintMB() < 36) {
                 builtReadings = Self.compactReadings(for: lex)
             }
             var builtHints: [String: [String]]?
-            if needEmoji, let hp = emojiPath, (!Self.isExtension || memoryFootprintMB() < 42) {
+            if needEmoji, let hp = emojiPath, (!Self.isExtension || memoryFootprintMB() < 34) {
                 autoreleasepool {
                     if let text = try? String(contentsOfFile: hp, encoding: .utf8) {
                         var t: [String: [String]] = [:]; t.reserveCapacity(1200)
@@ -175,6 +176,11 @@ final class EngineHost {
                     self.emojiHintsLoaded = true
                 }
             }
+        }
+        if delay > 0 {
+            bgQueue.asyncAfter(deadline: .now() + delay, execute: work)
+        } else {
+            bgQueue.async(execute: work)
         }
     }
 
@@ -280,7 +286,7 @@ final class EngineHost {
                     self.preloadAuxTables(lex: lex, emojiPath: emojiHintsPath)
                 }
             }
-            if !safe {
+            if !safe && !Self.isExtension {
                 self.queue.async { [weak self = self] in
                     guard let self else { return }
                     self.lock.lock(); let idle = self.latest == 0; self.lock.unlock()

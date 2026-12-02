@@ -363,7 +363,6 @@ final class KeyboardViewController: UIInputViewController {
             self.applySettings()
             self.feel(.candidate)
         }
-        refreshSupplementaryLexiconIfNeeded(force: true)
         keyboard.onShiftChordEnded = { [weak self] in
             guard let self else { return }
             self.lastShiftTap = .distantPast
@@ -548,6 +547,10 @@ final class KeyboardViewController: UIInputViewController {
                 self.cachedFieldContext = self.host.documentContextBeforeInput ?? ""
             }
         }
+        // R131: Defer cross-process supplementary lexicon XPC past Spotlight's tight cold-start window.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+            self?.refreshSupplementaryLexiconIfNeeded()
+        }
     }
 
     /// Only adjust gesture recognizers owned by the keyboard's own view subtree — never mutate host/window recognizers.
@@ -572,6 +575,9 @@ final class KeyboardViewController: UIInputViewController {
             didConfigureSelfSizing = true
         }
         syncHeightConstraint(allowImmediateLayout: false)
+        // R131: Refresh host keyboardAppearance & field traits on every appearance (prevents stale .dark from Spotlight
+        // causing white-on-white when the extension process is reused in a Light-mode app).
+        refreshCachedFieldTraits()
         lastDocumentID = host.documentIdentifier
         cachedShowGlobe = needsInputModeSwitchKey
         hostEchoesMarked = 0
@@ -589,9 +595,8 @@ final class KeyboardViewController: UIInputViewController {
         if emojiShown { showEmoji(false) }
         if symbolPanelShown { showSymbolPanel(false) }
         if !safeMode, english == nil, let en = engine.englishLexicon { english = EnglishDecoder(lexicon: en) }
-        refreshSupplementaryLexiconIfNeeded()
         adaptToField()
-        applyAppearance()
+        applyAppearance(force: true)
     }
 
     private func refreshSupplementaryLexiconIfNeeded(force: Bool = false) {
@@ -721,10 +726,14 @@ final class KeyboardViewController: UIInputViewController {
         let contentH = isExploded ? min(b.height, ceilingH) : b.height
         let originY = isExploded ? max(0, b.height - contentH) : 0
         let baseBarH = Metrics.toolbarHeight(landscape: actualLand)
-        let showT9Strip = !syllablePicker.isHidden && reservesT9PinyinBar && !symbolPanelShown && !emojiShown && (settingsPanelIfLoaded?.isHidden ?? true)
-        let t9BarH: CGFloat = showT9Strip ? Metrics.t9PinyinBarHeight(landscape: actualLand) : 0
-        let activeBarH: CGFloat = showT9Strip ? (actualLand ? 32 : 34) : baseBarH
-        let topOffset = originY + t9BarH
+        let isT9LetterPad = reservesT9PinyinBar && page == .letters && !symbolPanelShown && !emojiShown && (settingsPanelIfLoaded?.isHidden ?? true)
+        let showT9Strip = isT9LetterPad && !syllablePicker.isHidden
+        // R131: In T9 Chinese mode, keep a constant 52pt (48pt landscape) top header across BOTH idle and composing
+        // inside the locked 258pt (198pt) total height so the 9-key buttons NEVER squish, shift, or stay stuck.
+        let headerH: CGFloat = isT9LetterPad ? (actualLand ? 48 : 52) : baseBarH
+        let t9StripH: CGFloat = showT9Strip ? (actualLand ? 18 : 22) : 0
+        let activeBarH: CGFloat = showT9Strip ? (headerH - t9StripH) : baseBarH
+        let barOriginY: CGFloat = showT9Strip ? (originY + t9StripH) : (originY + (headerH - baseBarH))
         let contentRect = CGRect(x: 0, y: originY, width: b.width, height: contentH)
         lastContentFrame = contentRect
         // landscape on a phone with rounded corners / the Dynamic Island: keys and candidates stay inside the safe
@@ -738,14 +747,15 @@ final class KeyboardViewController: UIInputViewController {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         tintView.frame = b
-        syllablePicker.frame = CGRect(x: barX, y: originY, width: barW, height: t9BarH)
-        candidateBar.frame = CGRect(x: barX, y: topOffset, width: barW, height: activeBarH)
+        syllablePicker.frame = showT9Strip ? CGRect(x: barX, y: originY, width: barW, height: t9StripH) : .zero
+        candidateBar.showsPreedit = !useInlineMarkedText && !showT9Strip
+        candidateBar.frame = CGRect(x: barX, y: barOriginY, width: barW, height: activeBarH)
         updatePlainLightButton()
         // the keys reach up into the strip — 8 pt always, a little more right after a key (see KeyboardView.hitTest) —
         // never so far that a quick candidate pick lands on a key (the strip is shorter in landscape)
-        keyboard.frame = CGRect(x: insetL, y: topOffset + activeBarH - reach, width: w, height: max(0, contentH - t9BarH - activeBarH + reach))
+        keyboard.frame = CGRect(x: insetL, y: originY + headerH - reach, width: w, height: max(0, contentH - headerH + reach))
         keyboard.topReach = reach
-        gridIfLoaded?.frame = CGRect(x: barX, y: topOffset + activeBarH, width: barW, height: max(0, contentH - t9BarH - activeBarH))
+        gridIfLoaded?.frame = CGRect(x: barX, y: originY + headerH, width: barW, height: max(0, contentH - headerH))
         let alignedPanelRect = CGRect(x: barX, y: originY, width: barW, height: contentH)
         settingsPanelIfLoaded?.frame = alignedPanelRect
         if emojiShown { emojiPanel.frame = alignedPanelRect }
@@ -908,10 +918,14 @@ final class KeyboardViewController: UIInputViewController {
         result = nil
         committedParts.removeAll()
         committedPartTaps.removeAll()
+        let wasSyllableShown = !syllablePicker.isHidden
         syllablePicker.isHidden = true
         keyboard.setSideColumnHidden(false)
         candidateBar.update(preedit: "", candidates: [])
         showGrid(false)
+        if wasSyllableShown {
+            UIView.performWithoutAnimation { self.view.setNeedsLayout(); self.view.layoutIfNeeded() }
+        }
         reconfigure()
         onCandidatesUpdated?()
     }
@@ -1055,6 +1069,8 @@ final class KeyboardViewController: UIInputViewController {
         root.backgroundColor = Theme.touchable
         settingsPanelIfLoaded?.setNight(night)
         keyboard.refreshAppearance()
+        candidateBar.themeChanged()
+        syllablePicker.themeChanged()
         candidateBar.setNeedsLayout()
         emojiPanelIfLoaded?.refreshAppearance()
         updatePlainLightButton()
@@ -2370,6 +2386,7 @@ final class KeyboardViewController: UIInputViewController {
         taps.removeAll()
         generation += 1          // a decode still under way for these keys is dropped when it comes back
         pendingSelect = nil
+        let wasSyllableShown = !syllablePicker.isHidden
         syllablePicker.isHidden = true
         keyboard.setSideColumnHidden(false)
         result = nil
@@ -2378,6 +2395,9 @@ final class KeyboardViewController: UIInputViewController {
         gridIfLoaded?.setCompositionContext(committed: "", remaining: "")
         candidateBar.update(preedit: "", candidates: [])
         showGrid(false)
+        if wasSyllableShown {
+            UIView.performWithoutAnimation { self.view.setNeedsLayout(); self.view.layoutIfNeeded() }
+        }
         reconfigure()
         onCandidatesUpdated?()
     }
