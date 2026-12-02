@@ -33,6 +33,76 @@ VERBATIM_THIRD_PARTY_TEXTS = [
     _read_third_party_license("unicode-cldr-LICENSE.txt"),
 ]
 
+# Structured metadata for executive card & collapsible verbatim drawer rendering in both LegalView and docs/notices.html.
+NOTICE_COMPONENTS = [
+    {
+        "id": "rime-wanxiang",
+        "name": "万象开放词库与语法模型",
+        "package_name": "rime-wanxiang-data",
+        "author": "amzxyz",
+        "license_tag": "CC-BY-4.0",
+        "summary": "提供基础中文单字词库、现代社会行业词表与整句联想统计语料，经本机离线筛选、去碎话净化与 8-bit 量化蒸馏后使用。依据 CC-BY-4.0 第 3(a) 条注明：数据已作裁剪与格式改编，按“现状”提供，不作任何担保。",
+        "source_url": "https://github.com/amzxyz/rime-wanxiang-data",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "verbatim_license": VERBATIM_THIRD_PARTY_TEXTS[0],
+    },
+    {
+        "id": "chinese-xinhua",
+        "name": "中华新华字典数据库",
+        "package_name": "chinese-xinhua",
+        "author": "PWXCOO",
+        "license_tag": "MIT",
+        "summary": "提供新华字典级单字全集、标准汉语双音节与多字词语，以及三万余条中华成语基础校核词目。",
+        "source_url": "https://github.com/pwxcoo/chinese-xinhua",
+        "license_url": "https://opensource.org/license/mit",
+        "verbatim_license": VERBATIM_THIRD_PARTY_TEXTS[1],
+    },
+    {
+        "id": "mozillazg-pinyin",
+        "name": "汉字与词语标准拼音数据",
+        "package_name": "pinyin-data · phrase-pinyin-data",
+        "author": "mozillazg",
+        "license_tag": "MIT",
+        "summary": "提供标准单字与多音词组普通话读音校核数据，用于全拼、九宫格与双拼多音字消歧。",
+        "source_url": "https://github.com/mozillazg/pinyin-data",
+        "license_url": "https://opensource.org/license/mit",
+        "verbatim_license": VERBATIM_THIRD_PARTY_TEXTS[2],
+    },
+    {
+        "id": "symspell",
+        "name": "SymSpell 英文词频表",
+        "package_name": "frequency_dictionary_en_82_765",
+        "author": "Wolf Garbe",
+        "license_tag": "MIT · CC-BY-3.0",
+        "summary": "提供英文基础词频统计（上游结合 Google Books Ngram CC-BY-3.0 与 SCOWL 宽松词表），用于英文拼写纠错与中英混输排序。",
+        "source_url": "https://github.com/wolfgarbe/SymSpell",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/",
+        "verbatim_license": VERBATIM_THIRD_PARTY_TEXTS[3],
+    },
+    {
+        "id": "emojibase",
+        "name": "Emojibase 表情标准数据",
+        "package_name": "emojibase",
+        "author": "Miles Johnson",
+        "license_tag": "MIT",
+        "summary": "提供标准 Unicode 表情列表、分类分组与系统版本兼容元数据。",
+        "source_url": "https://github.com/milesj/emojibase",
+        "license_url": "https://opensource.org/license/mit",
+        "verbatim_license": VERBATIM_THIRD_PARTY_TEXTS[4],
+    },
+    {
+        "id": "unicode-cldr",
+        "name": "Unicode CLDR 中文检索词",
+        "package_name": "unicode-org/cldr",
+        "author": "Unicode Consortium",
+        "license_tag": "Unicode-3.0",
+        "summary": "提供标准中文表情名称与语义检索关键词，用于本机离线表情候选联想。",
+        "source_url": "https://github.com/unicode-org/cldr",
+        "license_url": "https://www.unicode.org/license.txt",
+        "verbatim_license": VERBATIM_THIRD_PARTY_TEXTS[5],
+    },
+]
+
 # Each document: (id, title, [(heading, [paragraph | ["bullet", ...]])], [(action_title, action_subtitle, action_url)])
 DOCS = [
     (
@@ -491,7 +561,21 @@ LEGAL_PAGE = """<!doctype html>
 .doc-section p:last-child{{margin-bottom:0}}
 .doc-section ul{{margin:0 0 10px;padding-left:20px}}
 .doc-section li{{margin:8px 0;font-size:14.5px;word-break:break-word}}
-.license-pre{{margin:10px 0;padding:14px 16px;border-radius:10px;background:var(--surface-muted);border:1px solid var(--line);font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word;color:var(--ink);overflow-x:auto}}
+.license-pre{{margin:10px 0 0;padding:14px 16px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word;color:var(--ink);overflow-x:auto}}
+.oss-grid{{display:grid;gap:12px;margin:14px 0}}
+.oss-card{{padding:15px 16px;border-radius:13px;background:var(--bg);border:1px solid var(--line)}}
+.oss-top{{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}}
+.oss-name{{font-weight:700;font-size:15px;color:var(--ink)}}
+.oss-meta{{margin-top:3px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--sub)}}
+.oss-summary{{margin:9px 0 11px!important;font-size:13.5px!important;line-height:1.65;color:var(--sub)!important}}
+.oss-links{{display:flex;gap:8px;flex-wrap:wrap}}
+.oss-chip{{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:12px;font-weight:600;text-decoration:none}}
+.oss-chip:hover{{border-color:var(--ink);text-decoration:none}}
+.license-drawer{{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:11px 14px;margin:10px 0}}
+.license-drawer summary{{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13.5px;font-weight:600;color:var(--ink)}}
+.license-drawer summary::-webkit-details-marker{{display:none}}
+.license-drawer-title{{display:inline-flex;align-items:center;gap:8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}}
+.license-idx{{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:var(--surface-muted);border:1px solid var(--line);font-size:11px;font-weight:700;color:var(--ink)}}
 .actions{{display:grid;gap:10px;margin-top:20px}}
 .action-card{{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -520,18 +604,59 @@ LEGAL_PAGE = """<!doctype html>
 """
 
 
-def render_legal_body(sections):
+def render_notices_cards():
+    cards = []
+    for comp in NOTICE_COMPONENTS:
+        cards.append(
+            '<div class="oss-card">'
+            '<div class="oss-top">'
+            f'<div><div class="oss-name">{html.escape(comp["name"])}</div>'
+            f'<div class="oss-meta">{html.escape(comp["package_name"])} · 作者 {html.escape(comp["author"])}</div></div>'
+            f'<span class="pill">{html.escape(comp["license_tag"])}</span>'
+            '</div>'
+            f'<p class="oss-summary">{html.escape(comp["summary"])}</p>'
+            '<div class="oss-links">'
+            f'<a class="oss-chip" href="{html.escape(comp["source_url"], quote=True)}" rel="noopener noreferrer">源码仓库 ↗</a>'
+            f'<a class="oss-chip" href="{html.escape(comp["license_url"], quote=True)}" rel="noopener noreferrer">许可条款 ↗</a>'
+            '</div></div>'
+        )
+    return '<div class="oss-grid">' + "".join(cards) + "</div>"
+
+
+def render_notices_drawers():
+    drawers = []
+    for idx, comp in enumerate(NOTICE_COMPONENTS, start=1):
+        drawers.append(
+            '<details class="license-drawer">'
+            f'<summary><span class="license-drawer-title"><span class="license-idx">{idx}</span>'
+            f'{html.escape(comp["package_name"])}</span>'
+            f'<span class="pill">{html.escape(comp["license_tag"])} · 展开原文</span></summary>'
+            f'<pre class="license-pre">{html.escape(comp["verbatim_license"])}</pre>'
+            '</details>'
+        )
+    return "".join(drawers)
+
+
+def render_legal_body(doc_id, sections):
     chunks = []
-    for heading, items in sections:
+    for sec_idx, (heading, items) in enumerate(sections):
         inner = [f"<h2>{html.escape(heading)}</h2>"]
-        for it in items:
-            if isinstance(it, list):
-                lis = "".join(f"<li>{esc(x)}</li>" for x in it)
-                inner.append(f"<ul>{lis}</ul>")
-            elif "\n" in it:
-                inner.append(f'<pre class="license-pre">{html.escape(it)}</pre>')
-            else:
-                inner.append(f"<p>{esc(it)}</p>")
+        if doc_id == "notices" and sec_idx == 0:
+            inner.append(f"<p>{esc(items[0])}</p>")
+            inner.append(render_notices_cards())
+            inner.append(f"<p>{esc(items[-1])}</p>")
+        elif doc_id == "notices" and sec_idx == 1:
+            inner.append(f"<p>{esc(items[0])}</p>")
+            inner.append(render_notices_drawers())
+        else:
+            for it in items:
+                if isinstance(it, list):
+                    lis = "".join(f"<li>{esc(x)}</li>" for x in it)
+                    inner.append(f"<ul>{lis}</ul>")
+                elif "\n" in it:
+                    inner.append(f'<pre class="license-pre">{html.escape(it)}</pre>')
+                else:
+                    inner.append(f"<p>{esc(it)}</p>")
         chunks.append(f'<section class="card doc-section">{"".join(inner)}</section>')
     return "\n  ".join(chunks)
 
@@ -890,7 +1015,7 @@ def main():
                     favicons=FAVICON_TAGS,
                     css=SHARED_CSS,
                     nav=nav_html(did),
-                    body=render_legal_body(sections),
+                    body=render_legal_body(did, sections),
                     actions=render_legal_actions(did, actions),
                     footer=footer_html(),
                 )
@@ -921,7 +1046,36 @@ def main():
         f"    static let supportURL = {swift(SUPPORT_URL)}",
         "    enum Item { case text(String), bullets([String]) }",
         "    struct Action { let title: String; let subtitle: String; let url: String }",
+        "    struct NoticeComponent: Identifiable {",
+        "        let id: String",
+        "        let name: String",
+        "        let packageName: String",
+        "        let author: String",
+        "        let licenseTag: String",
+        "        let summary: String",
+        "        let sourceURL: String",
+        "        let licenseURL: String",
+        "        let verbatimLicense: String",
+        "    }",
         "    struct Doc { let id: String; let title: String; let sections: [(String, [Item])]; let actions: [Action] }",
+        "    static let noticeComponents: [NoticeComponent] = [",
+    ]
+    for comp in NOTICE_COMPONENTS:
+        lines.append(
+            "        NoticeComponent("
+            f"id: {swift(comp['id'])}, "
+            f"name: {swift(comp['name'])}, "
+            f"packageName: {swift(comp['package_name'])}, "
+            f"author: {swift(comp['author'])}, "
+            f"licenseTag: {swift(comp['license_tag'])}, "
+            f"summary: {swift(comp['summary'])}, "
+            f"sourceURL: {swift(comp['source_url'])}, "
+            f"licenseURL: {swift(comp['license_url'])}, "
+            f"verbatimLicense: {swift(comp['verbatim_license'])}"
+            "),"
+        )
+    lines += [
+        "    ]",
         "    static let docs: [Doc] = [",
     ]
     for did, title, sections, actions in DOCS:

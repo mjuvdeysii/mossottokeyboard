@@ -290,21 +290,23 @@ enum Layouts {
     private static func numpad(_ ctx: LayoutContext) -> [[KeySpec]] {
         let side: CGFloat = 2, digit: CGFloat = 2
         func d(_ s: String) -> KeySpec { KeySpec(action: .char(s), label: s, width: digit) }
-        func p(_ s: String, _ alt: String? = nil) -> KeySpec { KeySpec(action: .char(s), label: s, width: side, alt: alt, style: .function, hint: alt) }
-        let row1 = [p("+", "="), d("1"), d("2"), d("3"),
+        func p(_ s: String, _ alt: String? = nil, more: [String] = []) -> KeySpec {
+            KeySpec(action: .char(s), label: s, width: side, alt: alt, style: .function, hint: alt, moreAlts: more)
+        }
+        let row1 = [p("+", "=", more: ["=", "×", "÷", "±"]), d("1"), d("2"), d("3"),
                     KeySpec(action: .delete, label: "", symbol: "delete.left", width: side, style: .function)]
-        let row2 = [p("-", "_"), d("4"), d("5"), d("6"),
+        let row2 = [p("-", "_", more: ["_", "—", "~"]), d("4"), d("5"), d("6"),
                     KeySpec(action: .space, label: ctx.chinese ? "空格" : "space", width: side)]
-        let row3 = [p("/", "*"), d("7"), d("8"), d("9"),
-                    KeySpec(action: .symbolPanel, label: ctx.chinese ? "符号" : "#+=", width: side, style: .function)]
+        let row3 = [p("/", "*", more: ["*", "@", "#", "\\"]), d("7"), d("8"), d("9"),
+                    KeySpec(action: .symbolPanel, label: "符号", width: side, style: .function)]
         // the way back keeps its full width (and the same name as on every other page); with the globe key the two
         // punctuation keys give it the room while 0 stays aligned under 2 / 5 / 8 and Return stays bottom-right
         let back = KeySpec(action: .page(.letters), label: ctx.chinese ? "拼音" : "ABC", width: ctx.showGlobe ? 1.5 : side, style: .function)
         var row4: [KeySpec] = ctx.showGlobe ? [back, KeySpec(action: .globe, label: "", symbol: "globe", width: 1.2, style: .function)] : [back]
         let dotW: CGFloat = ctx.showGlobe ? 1.3 : side
         let colonW: CGFloat = side
-        row4 += [KeySpec(action: .char("."), label: ".", width: dotW, alt: ",", style: .function, hint: ","), d("0"),
-                 KeySpec(action: .char(":"), label: ":", width: colonW, alt: "%", style: .function, hint: "%"),
+        row4 += [KeySpec(action: .char("."), label: ".", width: dotW, alt: ",", style: .function, hint: ",", moreAlts: [",", "@", "/"]), d("0"),
+                 KeySpec(action: .char(":"), label: ":", width: colonW, alt: "%", style: .function, hint: "%", moreAlts: ["%", "¥", "$", "‰"]),
                  returnKey(ctx, width: side, wide: true)]
         return [row1, row2, row3, row4]
     }

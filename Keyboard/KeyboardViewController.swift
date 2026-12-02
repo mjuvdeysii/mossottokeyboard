@@ -2958,7 +2958,7 @@ final class KeyboardViewController: UIInputViewController {
             let availW = max(0, cb.width - insetL - insetR)
             let ohSpan = keyboard.activeContentSpan(forWidth: availW)
             symbolPanel.frame = CGRect(x: insetL + ohSpan.originX, y: cb.minY + topBarH, width: ohSpan.width, height: max(0, cb.height - topBarH))
-            symbolPanel.themeChanged()
+            symbolPanel.prepareForOpen(chinese: chinese)
             symbolPanel.isHidden = false
             root.bringSubviewToFront(symbolPanel)
         } else {

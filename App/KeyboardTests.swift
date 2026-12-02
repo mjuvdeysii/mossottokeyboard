@@ -192,6 +192,7 @@ enum KeyboardTests {
         r123PrefixLabelsAndIndustrialCompanionGate(window)
         r124FoundationLexiconAndFlatPlainGate(window)
         r125CompanionKeyboardStatusDetectionGate(window)
+        r126BrandLaunchT9NumpadIconsAndNoticesGate(window)
         fuzz(window)
         KeyboardSettings.shared.scheme = saved.0; KeyboardSettings.shared.pinyinGrid = saved.1; KeyboardSettings.shared.english = saved.2
         report.insert(failures == 0 ? "ALL PASS (\(report.count) checks)" : "FAILURES \(failures)", at: 0)
@@ -5895,6 +5896,109 @@ enum KeyboardTests {
         log(hasExtId && exactMatch && suffixedMatch && removedClearsStale && sandboxActiveModeFallback && sandboxSwitchedFallback && sandboxPersistedFallback && monitorMarked,
             "r125.Companion keyboard status detects Settings enablement, active switch, removal reset, and NSKeyedArchiver probe cleanly",
             "ext=\(extIds) exact=\(exactMatch) suffix=\(suffixedMatch) removed=\(removedClearsStale) fallbacks=(\(sandboxActiveModeFallback),\(sandboxSwitchedFallback),\(sandboxPersistedFallback)) monitor=\(monitorMarked)")
+    }
+
+    static func r126BrandLaunchT9NumpadIconsAndNoticesGate(_ window: UIWindow) {
+        let s = KeyboardSettings.shared
+        let savedGrid = s.pinyinGrid
+        let savedMode = s.numberPadMode
+        defer {
+            s.pinyinGrid = savedGrid
+            s.numberPadMode = savedMode
+        }
+
+        // 1. 3-mode numberPadMode (0=follow layout, 1=always numpad, 2=always full) + 9-key Chinese/English/Numpad/Symbol loop
+        s.numberPadMode = 0
+        s.pinyinGrid = false
+        let followOff = !s.numberPad
+        s.pinyinGrid = true
+        let followOn = s.numberPad
+        s.numberPadMode = 1
+        s.pinyinGrid = false
+        let forcedNumpadOnQwerty = s.numberPad
+        s.numberPadMode = 2
+        s.pinyinGrid = true
+        let forcedFullOnT9 = !s.numberPad
+        s.numberPadMode = 0
+
+        let sp = SettingsPanelView(frame: CGRect(x: 0, y: 0, width: 393, height: 260))
+        sp.load()
+        let control3Segs = sp.numberControlSegmentCountForTests == 3 && sp.numberControlSelectedIndexForTests == 0
+
+        var t9LoopOk = false
+        var loopDetail = "setup-failed"
+        if let pair = makeKeyboard(scheme: 1, grid: true, in: window) {
+            let (vc, _) = pair
+            vc.applySettings()
+            let kb = vc.keyboardViewForTests
+            kb.layoutIfNeeded()
+            let t9HasNumpad123 = kb.keyRectsForTests(.page(.numpad)) != nil
+            vc.handle(.page(.numpad), tap: nil)
+            let onNumpadZh = vc.testState.page == .numpad
+            vc.handle(.symbolPanel, tap: nil)
+            let zhSymCat = vc.symbolPanelIfLoadedForTests?.selectedCategoryForTests ?? -1
+            vc.symbolPanelIfLoadedForTests?.onClose?()
+            let returnedToNumpadZh = vc.testState.page == .numpad && !vc.symbolPanelShownForTests
+
+            // Switch back to letters and toggle to English (26-key full keyboard) -> 123 still opens 9-key numpad, symbols open on English category
+            vc.handle(.page(.letters), tap: nil)
+            vc.handle(.toggleLanguage, tap: nil)
+            kb.layoutIfNeeded()
+            let enOnQwertyKeepsNumpad123 = vc.testState.english && kb.keyRectsForTests(.page(.numpad)) != nil
+            vc.handle(.page(.numpad), tap: nil)
+            let numpadRowsEn = Layouts.rows(LayoutContext(page: .numpad, chinese: false, showGlobe: false, returnLabel: nil, returnIsAccent: false, shifted: false, capsLock: false, keyBorders: true, numberGrid: true, pinyinGrid: true))
+            let numpadSymConsistent = numpadRowsEn[2].last?.action == .symbolPanel && numpadRowsEn[2].last?.label == "符号"
+            vc.handle(.symbolPanel, tap: nil)
+            let enSymCat = vc.symbolPanelIfLoadedForTests?.selectedCategoryForTests ?? -1
+            vc.symbolPanelIfLoadedForTests?.onClose?()
+            let returnedToNumpadEn = vc.testState.page == .numpad && !vc.symbolPanelShownForTests
+
+            t9LoopOk = t9HasNumpad123 && onNumpadZh && zhSymCat == 0 && returnedToNumpadZh
+                && enOnQwertyKeepsNumpad123 && numpadSymConsistent && enSymCat == 2 && returnedToNumpadEn
+            loopDetail = "t9123=\(t9HasNumpad123) zhCat=\(zhSymCat) retZh=\(returnedToNumpadZh) en123=\(enOnQwertyKeepsNumpad123) symLbl=\(numpadSymConsistent) enCat=\(enSymCat) retEn=\(returnedToNumpadEn)"
+        }
+        log(followOff && followOn && forcedNumpadOnQwerty && forcedFullOnT9 && control3Segs && t9LoopOk,
+            "r126.3-mode numberPadMode follows 9-key layout across Chinese/English and SymbolPanelView auto-selects language category",
+            "modes=(\(followOff),\(followOn),\(forcedNumpadOnQwerty),\(forcedFullOnT9)) segs=\(control3Segs) \(loopDetail)")
+
+        // 2. BrandLaunchOverlay cold-launch guard & Day/Night industrial rendering
+        let guardSnapshotOff = !BrandLaunchOverlay.shouldShowOnColdLaunch(snapshotRequested: true, isTesting: false)
+        let guardColdOn = BrandLaunchOverlay.shouldShowOnColdLaunch(snapshotRequested: false, isTesting: false)
+        let launchDay = BrandLaunchOverlay.renderSnapshotSizeForTests(width: 390, night: false)
+        let launchNight = BrandLaunchOverlay.renderSnapshotSizeForTests(width: 390, night: true)
+        let launchOk = guardSnapshotOff && guardColdOn
+            && launchDay.width > 300 && launchDay.height > 400
+            && launchNight.width > 300 && launchNight.height > 400
+        log(launchOk,
+            "r126.BrandLaunchOverlay bypasses CI/tests and renders industrial brand reveal in Day/Night",
+            "guards=(\(guardSnapshotOff),\(guardColdOn)) day=\(launchDay) night=\(launchNight)")
+
+        // 3. Mature hardware icons across Companion App (zero playful wand/palette symbols)
+        let capIcons = CompanionCapabilitiesSection.items.map(\.icon)
+        let iconsMature = capIcons.contains("scope")
+            && capIcons.contains("square.stack.3d.up")
+            && !capIcons.contains("wand.and.stars")
+            && !capIcons.contains("paintpalette")
+        log(iconsMature,
+            "r126.Companion capabilities use mature industrial hardware SF Symbols",
+            "icons=\(capIcons)")
+
+        // 4. Structured open-source notices components & executive LegalView rendering
+        let comps = LegalText.noticeComponents
+        let compsValid = comps.count == 6
+            && comps.allSatisfy { c in
+                !c.name.isEmpty && !c.packageName.isEmpty && !c.licenseTag.isEmpty
+                    && c.sourceURL.hasPrefix("https://") && c.licenseURL.hasPrefix("https://")
+                    && !c.summary.contains("https://")
+                    && c.verbatimLicense.count >= 200
+            }
+        let noticesDay = LegalView.renderSnapshotSizeForTests(docId: "notices", width: 390, night: false)
+        let noticesNight = LegalView.renderSnapshotSizeForTests(docId: "notices", width: 390, night: true)
+        let noticesRenderOk = noticesDay.width > 300 && noticesDay.height > 600
+            && noticesNight.width > 300 && noticesNight.height > 600
+        log(compsValid && noticesRenderOk,
+            "r126.Open-source notices expose 6 structured components with verbatim licenses and render cleanly in Day/Night",
+            "count=\(comps.count) valid=\(compsValid) day=\(noticesDay) night=\(noticesNight)")
     }
 }
 

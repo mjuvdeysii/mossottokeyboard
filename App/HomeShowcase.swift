@@ -457,22 +457,81 @@ struct Card<Content: View>: View {
     }
 }
 
+/// Precision CNC-machined anodized hardware icon badge replacing bare/unframed SF Symbols across the Companion App.
+struct HardwareIconBadge: View {
+    let symbol: String
+    var size: CGFloat = 34
+    var prominent: Bool = false
+    @Environment(\.colorScheme) private var scheme
+
+    private var cornerRadius: CGFloat {
+        (size * 0.28).rounded()
+    }
+
+    private var fillColors: [Color] {
+        if prominent {
+            return scheme == .dark
+                ? [Color(uiColor: MossOttoStyle.hex(0xECEEF2)), Color(uiColor: MossOttoStyle.hex(0xD4D8E0))]
+                : [Color(uiColor: MossOttoStyle.hex(0x262B34)), Color(uiColor: MossOttoStyle.hex(0x171A20))]
+        }
+        return scheme == .dark
+            ? [Color(uiColor: MossOttoStyle.hex(0x252932)), Color(uiColor: MossOttoStyle.hex(0x181B22))]
+            : [Color(uiColor: MossOttoStyle.hex(0xF9FAFC)), Color(uiColor: MossOttoStyle.hex(0xE8EBF0))]
+    }
+
+    private var rimColors: [Color] {
+        if scheme == .dark {
+            return [Color.white.opacity(prominent ? 0.35 : 0.18), Color.white.opacity(0.05)]
+        }
+        return [Color.white.opacity(prominent ? 0.22 : 0.95), Color.black.opacity(0.11)]
+    }
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .fill(LinearGradient(colors: fillColors, startPoint: .top, endPoint: .bottom))
+                .overlay(
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .strokeBorder(LinearGradient(colors: rimColors, startPoint: .top, endPoint: .bottom), lineWidth: 0.75)
+                )
+                .shadow(color: Color.black.opacity(scheme == .dark ? 0.34 : 0.05), radius: 1.5, x: 0, y: 1)
+
+            Image(systemName: symbol)
+                .symbolRenderingMode(.monochrome)
+                .font(.system(size: (size * 0.43).rounded(), weight: .semibold))
+                .foregroundStyle(prominent ? MossOttoStyle.onViolet : MossOttoStyle.inkPrimary)
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Precision monospaced step/index badge for onboarding steps and collapsible license drawers.
+struct HardwareStepBadge: View {
+    let step: String
+    var size: CGFloat = 20
+
+    var body: some View {
+        Text(step)
+            .font(.caption2.weight(.bold).monospacedDigit())
+            .foregroundStyle(MossOttoStyle.inkPrimary)
+            .frame(width: size, height: size)
+            .background(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(MossOttoStyle.surfaceMuted)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .strokeBorder(MossOttoStyle.hairline, lineWidth: 0.65)
+            )
+            .accessibilityHidden(true)
+    }
+}
+
 struct IconTile: View {
     let symbol: String
     var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(MossOttoStyle.violet)
-            .frame(width: 32, height: 32)
-            .background(
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(MossOttoStyle.violet.opacity(0.12))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .strokeBorder(MossOttoStyle.violet.opacity(0.20), lineWidth: 0.6)
-            )
-            .accessibilityHidden(true)
+        HardwareIconBadge(symbol: symbol, size: 34)
     }
 }
 
@@ -502,7 +561,7 @@ struct Usage: View {
 
 func aboutIcon(_ id: String) -> String {
     switch id {
-    case "privacy": return "hand.raised"
+    case "privacy": return "lock.shield"
     case "terms": return "doc.text"
     case "notices": return "checkmark.seal"
     default: return "doc.plaintext"

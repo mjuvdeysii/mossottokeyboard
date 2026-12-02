@@ -200,7 +200,21 @@ footer{
 .doc-section p:last-child{margin-bottom:0}
 .doc-section ul{margin:0 0 10px;padding-left:20px}
 .doc-section li{margin:8px 0;font-size:14.5px;word-break:break-word}
-.license-pre{margin:10px 0;padding:14px 16px;border-radius:10px;background:var(--surface-muted);border:1px solid var(--line);font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word;color:var(--ink);overflow-x:auto}
+.license-pre{margin:10px 0 0;padding:14px 16px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word;color:var(--ink);overflow-x:auto}
+.oss-grid{display:grid;gap:12px;margin:14px 0}
+.oss-card{padding:15px 16px;border-radius:13px;background:var(--bg);border:1px solid var(--line)}
+.oss-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.oss-name{font-weight:700;font-size:15px;color:var(--ink)}
+.oss-meta{margin-top:3px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--sub)}
+.oss-summary{margin:9px 0 11px!important;font-size:13.5px!important;line-height:1.65;color:var(--sub)!important}
+.oss-links{display:flex;gap:8px;flex-wrap:wrap}
+.oss-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:12px;font-weight:600;text-decoration:none}
+.oss-chip:hover{border-color:var(--ink);text-decoration:none}
+.license-drawer{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:11px 14px;margin:10px 0}
+.license-drawer summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13.5px;font-weight:600;color:var(--ink)}
+.license-drawer summary::-webkit-details-marker{display:none}
+.license-drawer-title{display:inline-flex;align-items:center;gap:8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+.license-idx{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:var(--surface-muted);border:1px solid var(--line);font-size:11px;font-weight:700;color:var(--ink)}
 .actions{display:grid;gap:10px;margin-top:20px}
 .action-card{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -220,8 +234,8 @@ footer{
     <h1>第三方致谢与合规声明</h1>
     <div class="doc-meta">生效日期：2026 年 12 月 1 日</div>
   </div>
-  <section class="card doc-section"><h2>一、第三方开放数据与构建组件致谢</h2><p>Mosto键盘坚持完全本机计算、不依赖云端词库。本应用的核心解码器、触点纠错模型与交互视觉为开发者原创作品；离线词库、语言统计与表情元数据基于以下宽松许可的开放数据项目合规整理与署名致谢（不含任何传染性开源许可数据）：</p><ul><li>万象开放词库与语法模型（rime-wanxiang-data，作者 amzxyz，源码：<a href="https://github.com/amzxyz/rime-wanxiang-data" rel="noopener noreferrer">https://github.com/amzxyz/rime-wanxiang-data</a>）：提供基础中文单字词库、现代社会/行业词表与整句/联想语言统计语料，经本机离线筛选、去碎话净化与 8-bit 量化蒸馏后使用（CC-BY-4.0：<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">https://creativecommons.org/licenses/by/4.0/</a>）。依据 CC-BY-4.0 第 3(a) 条注明：数据已作裁剪与格式改编，按“现状”提供，不作任何担保。</li><li>中华新华字典数据库（chinese-xinhua，作者 PWXCOO，源码：<a href="https://github.com/pwxcoo/chinese-xinhua" rel="noopener noreferrer">https://github.com/pwxcoo/chinese-xinhua</a>）：提供新华字典级单字全集、标准汉语词语与三万余条中华成语基础校核词目（MIT）。</li><li>汉字与词语拼音数据（pinyin-data / phrase-pinyin-data，作者 mozillazg，源码：<a href="https://github.com/mozillazg/pinyin-data" rel="noopener noreferrer">https://github.com/mozillazg/pinyin-data</a>、<a href="https://github.com/mozillazg/phrase-pinyin-data" rel="noopener noreferrer">https://github.com/mozillazg/phrase-pinyin-data</a>）：提供标准单字与多音词组普通话拼音校核数据（MIT）。</li><li>SymSpell 英文词频表（frequency_dictionary_en_82_765，作者 Wolf Garbe，源码：<a href="https://github.com/wolfgarbe/SymSpell" rel="noopener noreferrer">https://github.com/wolfgarbe/SymSpell</a>）：提供英文基础词频统计（MIT），其上游结合 Google Books Ngram（CC-BY-3.0：<a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener noreferrer">https://creativecommons.org/licenses/by/3.0/</a>）与 SCOWL 词表（宽松许可），用于英文纠错与中英混输候选排序。</li><li>Emojibase（作者 Miles Johnson，源码：<a href="https://github.com/milesj/emojibase" rel="noopener noreferrer">https://github.com/milesj/emojibase</a>）：提供标准 Unicode Emoji 列表、分组与版本元数据（MIT）。</li><li>Unicode CLDR（源码：<a href="https://github.com/unicode-org/cldr" rel="noopener noreferrer">https://github.com/unicode-org/cldr</a>）：提供标准中文表情名称与检索词，用于本机表情联想（Unicode-3.0：<a href="https://www.unicode.org/license.txt" rel="noopener noreferrer">https://www.unicode.org/license.txt</a>）。</li></ul><p>上述公开数据、标准与开源项目的所有权及商标权归原机构或原作者所有，本应用仅作合规署名致谢，不代表原机构或原作者对本应用的背书或合作关系。</p></section>
-  <section class="card doc-section"><h2>二、第三方许可与版权声明原文</h2><p>依据各开源与开放数据许可条款，以下逐字完整保留全部内置开放数据的原始版权、许可与免责声明全文（与仓库 ThirdParty/*.txt 完全一致）：</p><pre class="license-pre">Project: rime-wanxiang-data (wanxiang-lts-zh-hans)
+  <section class="card doc-section"><h2>一、第三方开放数据与构建组件致谢</h2><p>Mosto键盘坚持完全本机计算、不依赖云端词库。本应用的核心解码器、触点纠错模型与交互视觉为开发者原创作品；离线词库、语言统计与表情元数据基于以下宽松许可的开放数据项目合规整理与署名致谢（不含任何传染性开源许可数据）：</p><div class="oss-grid"><div class="oss-card"><div class="oss-top"><div><div class="oss-name">万象开放词库与语法模型</div><div class="oss-meta">rime-wanxiang-data · 作者 amzxyz</div></div><span class="pill">CC-BY-4.0</span></div><p class="oss-summary">提供基础中文单字词库、现代社会行业词表与整句联想统计语料，经本机离线筛选、去碎话净化与 8-bit 量化蒸馏后使用。依据 CC-BY-4.0 第 3(a) 条注明：数据已作裁剪与格式改编，按“现状”提供，不作任何担保。</p><div class="oss-links"><a class="oss-chip" href="https://github.com/amzxyz/rime-wanxiang-data" rel="noopener noreferrer">源码仓库 ↗</a><a class="oss-chip" href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">许可条款 ↗</a></div></div><div class="oss-card"><div class="oss-top"><div><div class="oss-name">中华新华字典数据库</div><div class="oss-meta">chinese-xinhua · 作者 PWXCOO</div></div><span class="pill">MIT</span></div><p class="oss-summary">提供新华字典级单字全集、标准汉语双音节与多字词语，以及三万余条中华成语基础校核词目。</p><div class="oss-links"><a class="oss-chip" href="https://github.com/pwxcoo/chinese-xinhua" rel="noopener noreferrer">源码仓库 ↗</a><a class="oss-chip" href="https://opensource.org/license/mit" rel="noopener noreferrer">许可条款 ↗</a></div></div><div class="oss-card"><div class="oss-top"><div><div class="oss-name">汉字与词语标准拼音数据</div><div class="oss-meta">pinyin-data · phrase-pinyin-data · 作者 mozillazg</div></div><span class="pill">MIT</span></div><p class="oss-summary">提供标准单字与多音词组普通话读音校核数据，用于全拼、九宫格与双拼多音字消歧。</p><div class="oss-links"><a class="oss-chip" href="https://github.com/mozillazg/pinyin-data" rel="noopener noreferrer">源码仓库 ↗</a><a class="oss-chip" href="https://opensource.org/license/mit" rel="noopener noreferrer">许可条款 ↗</a></div></div><div class="oss-card"><div class="oss-top"><div><div class="oss-name">SymSpell 英文词频表</div><div class="oss-meta">frequency_dictionary_en_82_765 · 作者 Wolf Garbe</div></div><span class="pill">MIT · CC-BY-3.0</span></div><p class="oss-summary">提供英文基础词频统计（上游结合 Google Books Ngram CC-BY-3.0 与 SCOWL 宽松词表），用于英文拼写纠错与中英混输排序。</p><div class="oss-links"><a class="oss-chip" href="https://github.com/wolfgarbe/SymSpell" rel="noopener noreferrer">源码仓库 ↗</a><a class="oss-chip" href="https://creativecommons.org/licenses/by/3.0/" rel="noopener noreferrer">许可条款 ↗</a></div></div><div class="oss-card"><div class="oss-top"><div><div class="oss-name">Emojibase 表情标准数据</div><div class="oss-meta">emojibase · 作者 Miles Johnson</div></div><span class="pill">MIT</span></div><p class="oss-summary">提供标准 Unicode 表情列表、分类分组与系统版本兼容元数据。</p><div class="oss-links"><a class="oss-chip" href="https://github.com/milesj/emojibase" rel="noopener noreferrer">源码仓库 ↗</a><a class="oss-chip" href="https://opensource.org/license/mit" rel="noopener noreferrer">许可条款 ↗</a></div></div><div class="oss-card"><div class="oss-top"><div><div class="oss-name">Unicode CLDR 中文检索词</div><div class="oss-meta">unicode-org/cldr · 作者 Unicode Consortium</div></div><span class="pill">Unicode-3.0</span></div><p class="oss-summary">提供标准中文表情名称与语义检索关键词，用于本机离线表情候选联想。</p><div class="oss-links"><a class="oss-chip" href="https://github.com/unicode-org/cldr" rel="noopener noreferrer">源码仓库 ↗</a><a class="oss-chip" href="https://www.unicode.org/license.txt" rel="noopener noreferrer">许可条款 ↗</a></div></div></div><p>上述公开数据、标准与开源项目的所有权及商标权归原机构或原作者所有，本应用仅作合规署名致谢，不代表原机构或原作者对本应用的背书或合作关系。</p></section>
+  <section class="card doc-section"><h2>二、第三方许可与版权声明原文</h2><p>依据各开源与开放数据许可条款，以下逐字完整保留全部内置开放数据的原始版权、许可与免责声明全文（与仓库 ThirdParty/*.txt 完全一致）：</p><details class="license-drawer"><summary><span class="license-drawer-title"><span class="license-idx">1</span>rime-wanxiang-data</span><span class="pill">CC-BY-4.0 · 展开原文</span></summary><pre class="license-pre">Project: rime-wanxiang-data (wanxiang-lts-zh-hans)
 Author: amzxyz
 Source: https://github.com/amzxyz/rime-wanxiang-data
 License: Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -245,7 +259,7 @@ Usage and adaptations in Mosto键盘:
 - Modern English tech/brand display forms and supplemental English entries in
   `Keyboard/Resources/english.bin` are adapted from `en.dict.yaml`.
 
-Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode</pre><pre class="license-pre">Project: chinese-xinhua (中华新华字典数据库)
+Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode</pre></details><details class="license-drawer"><summary><span class="license-drawer-title"><span class="license-idx">2</span>chinese-xinhua</span><span class="pill">MIT · 展开原文</span></summary><pre class="license-pre">Project: chinese-xinhua (中华新华字典数据库)
 Author: PWXCOO
 Source: https://github.com/pwxcoo/chinese-xinhua
 License: MIT License
@@ -270,7 +284,7 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</pre><pre class="license-pre">Project: pinyin-data &amp; phrase-pinyin-data
+SOFTWARE.</pre></details><details class="license-drawer"><summary><span class="license-drawer-title"><span class="license-idx">3</span>pinyin-data · phrase-pinyin-data</span><span class="pill">MIT · 展开原文</span></summary><pre class="license-pre">Project: pinyin-data &amp; phrase-pinyin-data
 Author: mozillazg
 Source: https://github.com/mozillazg/pinyin-data
 Source: https://github.com/mozillazg/phrase-pinyin-data
@@ -296,7 +310,7 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</pre><pre class="license-pre">Project: SymSpell (frequency_dictionary_en_82_765.txt)
+SOFTWARE.</pre></details><details class="license-drawer"><summary><span class="license-drawer-title"><span class="license-idx">4</span>frequency_dictionary_en_82_765</span><span class="pill">MIT · CC-BY-3.0 · 展开原文</span></summary><pre class="license-pre">Project: SymSpell (frequency_dictionary_en_82_765.txt)
 Author: Wolf Garbe (SeekStorm)
 Source: https://github.com/wolfgarbe/SymSpell
 License: MIT License
@@ -582,7 +596,7 @@ and Australian word list.  It is under the following copyright:
   HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
   LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
   OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
-  SUCH DAMAGE.</pre><pre class="license-pre">Project: Emojibase
+  SUCH DAMAGE.</pre></details><details class="license-drawer"><summary><span class="license-drawer-title"><span class="license-idx">5</span>emojibase</span><span class="pill">MIT · 展开原文</span></summary><pre class="license-pre">Project: Emojibase
 Source: https://github.com/milesj/emojibase
 License: MIT License
 
@@ -606,7 +620,7 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</pre><pre class="license-pre">COPYRIGHT AND PERMISSION NOTICE
+SOFTWARE.</pre></details><details class="license-drawer"><summary><span class="license-drawer-title"><span class="license-idx">6</span>unicode-org/cldr</span><span class="pill">Unicode-3.0 · 展开原文</span></summary><pre class="license-pre">COPYRIGHT AND PERMISSION NOTICE
 
 Copyright © 2001–2026 Unicode, Inc.
 
@@ -664,7 +678,7 @@ not be used in advertising or otherwise to promote the sale, use or other
 dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 
-SPDX-License-Identifier: Unicode-3.0</pre></section>
+SPDX-License-Identifier: Unicode-3.0</pre></details></section>
   <section class="card doc-section"><h2>三、离线合规、无生成式 AI 与平台规范</h2><ul><li>纯本地单机工具：Mosto键盘扩展全程离线运行，伴侣应用亦不设后台服务器、账号系统或信息流发布服务；如未来版本新增任何联网服务，将在上线前依法完成对应地区的合规备案与公示。</li><li>中国个人信息保护合规：遵循《中华人民共和国个人信息保护法》（PIPL）及《常见类型移动互联网应用程序必要个人信息范围规定》，零采集、零上传、零画像。</li><li>App Store 隐私声明一致：隐私营养标签申报为“不收集数据（Data Not Collected）”，应用包内不含任何跨应用追踪接口或 IDFA 请求。</li><li>无生成式 AI 声明：本应用不接入任何大语言模型或生成式人工智能服务，亦不包含个性化广告或信息流推荐算法；所有候选均基于本机确定性词库与静态语言统计生成。</li></ul></section>
   <section class="card doc-section"><h2>四、同门产品与官方支持</h2><p>同门系列作品：《摸索台灯》（Mossling）与《Mosto键盘》均属独立厂牌「磨石工坊 · Mosto Works」，Moss、Otto 与 Mosto 均由同一独立开发者创作。</p><p>如需获取使用帮助、查阅最新说明或提交意见反馈，请发送邮件至 support@mostoworks.com 或通过下方官方支持中心联系我们。</p></section>
   <div class="actions"><a class="action-card" href="https://mostoworks.com/keyboard/#support" rel="noopener noreferrer"><div><div class="action-title">访问 Mosto键盘 官网与支持</div><div class="action-sub">support@mostoworks.com · 商务 hello@mostoworks.com</div></div><span aria-hidden="true">↗</span></a><a class="action-card" href="https://apps.apple.com/app/id6825856138" rel="noopener noreferrer"><div><div class="action-title">在 App Store 查看《摸索台灯》</div><div class="action-sub">磨石工坊 · Mosto Works 同门亲子陪伴应用</div></div><span aria-hidden="true">↗</span></a><a class="action-card" href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer"><div><div class="action-title">查看 CC-BY-4.0 许可协议</div><div class="action-sub">Creative Commons 官方条款</div></div><span aria-hidden="true">↗</span></a><a class="action-card" href="https://creativecommons.org/licenses/by/3.0/" rel="noopener noreferrer"><div><div class="action-title">查看 CC-BY-3.0 许可协议</div><div class="action-sub">Google Books Ngram 上游许可</div></div><span aria-hidden="true">↗</span></a><a class="action-card" href="https://opensource.org/license/mit" rel="noopener noreferrer"><div><div class="action-title">查看 MIT 许可协议</div><div class="action-sub">Open Source Initiative 官方条款</div></div><span aria-hidden="true">↗</span></a><a class="action-card" href="https://www.unicode.org/license.txt" rel="noopener noreferrer"><div><div class="action-title">查看 Unicode-3.0 许可协议</div><div class="action-sub">Unicode Consortium 官方条款</div></div><span aria-hidden="true">↗</span></a></div>

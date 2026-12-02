@@ -330,13 +330,21 @@ enum SnapshotRenderer {
                     .tint(mostoTint)
                     .environment(\.colorScheme, night ? .dark : .light)
             }
-            let parts: [(String, AnyView)] = [
+            var parts: [(String, AnyView)] = [
                 ("0", AnyView(page(CompanionHomeSnapshotHost(night: night)))),
                 ("1", AnyView(page(CompanionCapabilitiesSection()))),
                 ("3", AnyView(page(AboutCompanionContent(added: true)))),
                 ("privacy", AnyView(page(PrivacyCommitmentContent()))),
                 ("atlas", AnyView(page(GestureAtlasContent()))),
+                ("launch", AnyView(
+                    BrandLaunchOverlay(staticPreview: true)
+                        .frame(width: width, height: 460)
+                        .environment(\.colorScheme, night ? .dark : .light)
+                )),
             ]
+            if let noticesDoc = LegalText.docs.first(where: { $0.id == "notices" }) {
+                parts.append(("notices", AnyView(page(LegalDocumentContent(doc: noticesDoc)))))
+            }
             for (k, v) in parts {
                 let r = ImageRenderer(content: v)
                 r.scale = 2

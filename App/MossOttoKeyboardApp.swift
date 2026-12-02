@@ -52,35 +52,52 @@ final class AppNavigation: ObservableObject {
 
 struct ContentView: View {
     @StateObject private var nav = AppNavigation()
+    @State private var showLaunchOverlay: Bool = BrandLaunchOverlay.shouldShowOnColdLaunch()
+    @State private var launchDismissing: Bool = false
 
     var body: some View {
-        TabView(selection: $nav.tab) {
-            NavigationStack {
-                CompanionHomeScreen(family: nav.family)
-                    .navigationTitle("Mosto键盘")
-                    .navigationBarTitleDisplayMode(.large)
-            }
-            .tabItem { Label("键盘", systemImage: "keyboard.fill") }
-            .tag(AppTab.companion)
+        ZStack {
+            TabView(selection: $nav.tab) {
+                NavigationStack {
+                    CompanionHomeScreen(family: nav.family)
+                        .navigationTitle("Mosto键盘")
+                        .navigationBarTitleDisplayMode(.large)
+                }
+                .tabItem { Label("键盘", systemImage: "keyboard.fill") }
+                .tag(AppTab.companion)
 
-            NavigationStack {
-                GuideScreen(nav: nav)
-                    .navigationTitle("使用指南")
-                    .navigationBarTitleDisplayMode(.large)
-            }
-            .tabItem { Label("指南", systemImage: "book.pages.fill") }
-            .tag(AppTab.guide)
+                NavigationStack {
+                    GuideScreen(nav: nav)
+                        .navigationTitle("使用指南")
+                        .navigationBarTitleDisplayMode(.large)
+                }
+                .tabItem { Label("指南", systemImage: "book.pages.fill") }
+                .tag(AppTab.guide)
 
-            NavigationStack {
-                AboutScreen(nav: nav)
-                    .navigationTitle("关于")
-                    .navigationBarTitleDisplayMode(.large)
+                NavigationStack {
+                    AboutScreen(nav: nav)
+                        .navigationTitle("关于")
+                        .navigationBarTitleDisplayMode(.large)
+                }
+                .tabItem { Label("关于", systemImage: "info.circle.fill") }
+                .tag(AppTab.about)
             }
-            .tabItem { Label("关于", systemImage: "info.circle.fill") }
-            .tag(AppTab.about)
+            .environment(\.appNavigation, nav)
+            .tint(mostoTint)
+
+            if showLaunchOverlay {
+                BrandLaunchOverlay(onFinish: {
+                    guard !launchDismissing else { return }
+                    launchDismissing = true
+                    withAnimation(.easeInOut(duration: 0.24)) {
+                        showLaunchOverlay = false
+                    }
+                })
+                .transition(.opacity.combined(with: .scale(scale: 1.02)))
+                .allowsHitTesting(!launchDismissing)
+                .zIndex(10)
+            }
         }
-        .environment(\.appNavigation, nav)
-        .tint(mostoTint)
 
         #if DEBUG
         .task {
@@ -90,6 +107,149 @@ struct ContentView: View {
             }
         }
         #endif
+    }
+}
+
+/// Restrained industrial cold-launch reveal showcasing Mosto键盘 & 磨石工坊 · Mosto Works.
+struct BrandLaunchOverlay: View {
+    var staticPreview: Bool = false
+    var onFinish: () -> Void = {}
+
+    @State private var settled: Bool = false
+    @State private var finished: Bool = false
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    static func shouldShowOnColdLaunch(
+        snapshotRequested: Bool = SnapshotRenderer.requested,
+        isTesting: Bool = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    ) -> Bool {
+        !snapshotRequested && !isTesting
+    }
+
+    @MainActor
+    static func renderSnapshotSizeForTests(width: CGFloat, night: Bool = false) -> CGSize {
+        let view = BrandLaunchOverlay(staticPreview: true)
+            .frame(width: width, height: 460)
+            .environment(\.colorScheme, night ? .dark : .light)
+        let r = ImageRenderer(content: view)
+        r.scale = 2.0
+        return r.uiImage?.size ?? .zero
+    }
+
+    private var shown: Bool { staticPreview || settled }
+
+    var body: some View {
+        ZStack {
+            MossOttoStyle.canvas
+                .ignoresSafeArea()
+
+            RadialGradient(
+                colors: [
+                    MossOttoStyle.surface.opacity(colorScheme == .dark ? 0.55 : 0.85),
+                    Color.clear,
+                ],
+                center: .center,
+                startRadius: 12,
+                endRadius: 230
+            )
+            .ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                Spacer(minLength: 24)
+
+                VStack(spacing: 16) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 21, style: .continuous)
+                            .fill(MossOttoStyle.surface)
+                            .frame(width: 84, height: 84)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 21, style: .continuous)
+                                    .strokeBorder(MossOttoStyle.cardBorder(colorScheme), lineWidth: 0.85)
+                            )
+                            .shadow(
+                                color: Color.black.opacity(colorScheme == .dark ? 0.42 : 0.08),
+                                radius: 14,
+                                x: 0,
+                                y: 6
+                            )
+
+                        Image("BrandMark")
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 68, height: 68)
+                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    .strokeBorder(MossOttoStyle.hairline, lineWidth: 0.6)
+                            )
+                    }
+                    .scaleEffect(shown ? 1.0 : 0.94)
+                    .offset(y: shown ? 0 : 6)
+
+                    VStack(spacing: 5) {
+                        Text("Mosto键盘")
+                            .font(.system(size: 23, weight: .bold))
+                            .tracking(-0.3)
+                            .foregroundStyle(MossOttoStyle.inkPrimary)
+
+                        Text("纯离线精准中文输入引擎")
+                            .font(.caption.weight(.medium))
+                            .tracking(1.1)
+                            .foregroundStyle(MossOttoStyle.inkSecondary)
+                    }
+                    .opacity(shown ? 1.0 : 0.0)
+                    .offset(y: shown ? 0 : 4)
+                }
+
+                Spacer(minLength: 24)
+
+                VStack(spacing: 10) {
+                    Rectangle()
+                        .fill(MossOttoStyle.hairline)
+                        .frame(width: 28, height: 0.7)
+
+                    Image("MostoWorksLockup")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: 26)
+                        .accessibilityLabel("磨石工坊 · Mosto Works")
+                }
+                .opacity(shown ? 0.92 : 0.0)
+                .padding(.bottom, 30)
+            }
+            .padding(.horizontal, 24)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            completeLaunch()
+        }
+        .onAppear {
+            guard !staticPreview else { return }
+            if reduceMotion {
+                settled = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.42) {
+                    completeLaunch()
+                }
+                return
+            }
+            UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: 0.45)
+            withAnimation(.spring(response: 0.36, dampingFraction: 0.82)) {
+                settled = true
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.90) {
+                completeLaunch()
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Mosto键盘，磨石工坊出品")
+        .accessibilityHint("轻点立即进入应用")
+    }
+
+    private func completeLaunch() {
+        guard !staticPreview, !finished else { return }
+        finished = true
+        onFinish()
     }
 }
 
@@ -517,14 +677,11 @@ struct CompanionEnableCard: View {
     var body: some View {
         Card(title: "系统键盘") {
             HStack(spacing: 12) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(((verified || active || added) ? MossOttoStyle.moss : MossOttoStyle.lampAmber).opacity(0.14))
-                        .frame(width: 40, height: 40)
-                    Image(systemName: (verified || active || added) ? "checkmark.circle.fill" : "keyboard.badge.ellipsis")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle((verified || active || added) ? MossOttoStyle.moss : MossOttoStyle.lampAmber)
-                }
+                HardwareIconBadge(
+                    symbol: (verified || active || added) ? "checkmark.circle.fill" : "keyboard.badge.ellipsis",
+                    size: 40,
+                    prominent: verified || active || added
+                )
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verified ? "系统键盘已验通" : (active ? "已切换至 Mosto键盘" : (added ? "已添加到系统键盘" : "三步启用 Mosto键盘")))
@@ -681,11 +838,7 @@ struct CompanionEnableCard: View {
 
     private func stepRow(index: String, text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(index)
-                .font(.caption2.weight(.bold).monospacedDigit())
-                .foregroundStyle(MossOttoStyle.violet)
-                .frame(width: 16, height: 16)
-                .background(Circle().fill(MossOttoStyle.violet.opacity(0.12)))
+            HardwareStepBadge(step: index, size: 18)
             Text(text)
                 .font(.caption)
                 .foregroundStyle(MossOttoStyle.inkSecondary)
@@ -725,7 +878,7 @@ struct CompanionCapabilitiesSection: View {
         ),
         Item(
             id: "gestures",
-            icon: "wand.and.stars",
+            icon: "scope",
             tint: MossOttoStyle.ottoIndigo,
             title: "偏键纠错与手势",
             detail: "触点几何自动扶正，空格游标与左划清空。",
@@ -733,7 +886,7 @@ struct CompanionCapabilitiesSection: View {
         ),
         Item(
             id: "xiaohe",
-            icon: "paintpalette",
+            icon: "square.stack.3d.up",
             tint: MossOttoStyle.moss,
             title: "双皮肤与双拼",
             detail: "原生简洁与 Mosto 双皮肤，内置双拼练习。",
@@ -773,20 +926,20 @@ struct CompanionCapabilitiesSection: View {
 
         let tileContent = VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center) {
-                Image(systemName: item.icon)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(item.tint)
-                    .frame(width: 32, height: 32)
-                    .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(item.tint.opacity(0.14)))
+                HardwareIconBadge(symbol: item.icon, size: 34)
                 Spacer(minLength: 4)
                 if let linkLabel = item.linkLabel {
                     HStack(spacing: 2) {
                         Text(linkLabel)
                         Image(systemName: "chevron.right")
-                            .font(.system(size: 9, weight: .bold))
+                            .font(.system(size: 8.5, weight: .bold))
                     }
-                    .font(.caption2.weight(.medium))
+                    .font(.caption2.weight(.semibold))
                     .foregroundStyle(MossOttoStyle.inkSecondary)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(Capsule().fill(MossOttoStyle.surface))
+                    .overlay(Capsule().strokeBorder(MossOttoStyle.hairline, lineWidth: 0.6))
                 }
             }
 
@@ -911,7 +1064,7 @@ struct GestureAtlasContent: View {
                 atlasRow(
                     cap: "9键",
                     title: "九宫格全拼单手速打",
-                    chips: ["单手 9 键速打", "左侧拼音微调", "符号同位返回"]
+                    chips: ["9 键打字与数字", "分类符号同位返回", "切英文自动全键盘"]
                 )
             }
 
@@ -955,7 +1108,7 @@ struct GestureAtlasContent: View {
 
             Card(title: "纠错、英文、心算与短语") {
                 atlasRow(
-                    symbol: "wand.and.stars",
+                    symbol: "scope",
                     title: "整句触点纠错",
                     chips: ["偏键自动读准", "空格后 \u{21A9}\u{FE0E} 撤回"]
                 )
@@ -1254,7 +1407,7 @@ struct AboutCompanionContent: View {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                     trustTile(icon: "wifi.slash", tint: MossOttoStyle.moss, title: "全程不联网", subtitle: "零网络请求")
                     trustTile(icon: "doc.on.clipboard", tint: MossOttoStyle.moss, title: "不读剪贴板", subtitle: "也不读通讯录")
-                    trustTile(icon: "hand.raised.fill", tint: MossOttoStyle.violet, title: "无需完全访问", subtitle: "不授权照常打字")
+                    trustTile(icon: "hand.raised", tint: MossOttoStyle.violet, title: "无需完全访问", subtitle: "不授权照常打字")
                     trustTile(icon: "iphone", tint: MossOttoStyle.ottoIndigo, title: "只留在手机里", subtitle: "随删随清")
                 }
 
@@ -1326,16 +1479,17 @@ struct AboutCompanionContent: View {
     }
 
     private func trustTile(icon: String, tint: Color, title: String, subtitle: String) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Image(systemName: icon)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(tint)
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(MossOttoStyle.inkPrimary)
-            Text(subtitle)
-                .font(.caption2)
-                .foregroundStyle(MossOttoStyle.inkSecondary)
+        let _ = tint
+        return VStack(alignment: .leading, spacing: 7) {
+            HardwareIconBadge(symbol: icon, size: 30)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(MossOttoStyle.inkPrimary)
+                Text(subtitle)
+                    .font(.caption2)
+                    .foregroundStyle(MossOttoStyle.inkSecondary)
+            }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1358,12 +1512,9 @@ struct AboutCompanionContent: View {
     }
 
     private func aboutRow(icon: String, iconColor: Color, title: String, subtitle: String?) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: icon)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(iconColor)
-                .frame(width: 32, height: 32)
-                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(iconColor.opacity(0.12)))
+        let _ = iconColor
+        return HStack(spacing: 12) {
+            HardwareIconBadge(symbol: icon, size: 34)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.subheadline.weight(.semibold))
@@ -1586,11 +1737,7 @@ struct PrivacyCommitmentContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
-                Image(systemName: "checkmark.shield.fill")
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(MossOttoStyle.moss)
-                    .frame(width: 42, height: 42)
-                    .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(MossOttoStyle.moss.opacity(0.14)))
+                HardwareIconBadge(symbol: "checkmark.shield.fill", size: 42, prominent: true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("零数据收集 · 零联网请求")
                         .font(.subheadline.weight(.bold))
@@ -1617,11 +1764,7 @@ struct PrivacyCommitmentContent: View {
                 ForEach(Array(Self.items.enumerated()), id: \.element.id) { idx, item in
                     if idx > 0 { Divider() }
                     HStack(alignment: .top, spacing: 12) {
-                        Image(systemName: item.icon)
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(item.tint)
-                            .frame(width: 32, height: 32)
-                            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(item.tint.opacity(0.12)))
+                        HardwareIconBadge(symbol: item.icon, size: 34)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.title)
                                 .font(.subheadline.weight(.semibold))
@@ -1642,15 +1785,138 @@ struct PrivacyCommitmentContent: View {
 struct LegalView: View {
     let doc: LegalText.Doc
 
+    @MainActor
+    static func renderSnapshotSizeForTests(docId: String, width: CGFloat, night: Bool = false) -> CGSize {
+        guard let doc = LegalText.docs.first(where: { $0.id == docId }) else { return .zero }
+        let view = LegalDocumentContent(doc: doc)
+            .padding(16)
+            .frame(width: width)
+            .background(MossOttoStyle.canvas)
+            .environment(\.colorScheme, night ? .dark : .light)
+        let r = ImageRenderer(content: view)
+        r.scale = 2.0
+        return r.uiImage?.size ?? .zero
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("生效日期：\(LegalText.effective)")
-                    .font(.footnote.monospacedDigit())
-                    .foregroundStyle(MossOttoStyle.inkSecondary)
-                    .padding(.leading, 4)
+            LegalDocumentContent(doc: doc)
+                .padding(16)
+        }
+        .background(MossOttoStyle.canvas.ignoresSafeArea())
+        .navigationTitle(doc.title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
 
-                ForEach(Array(doc.sections.enumerated()), id: \.offset) { _, section in
+/// Executive structured document renderer for Privacy, Terms, and Open-Source Notices (shared with CI snapshots).
+struct LegalDocumentContent: View {
+    let doc: LegalText.Doc
+    @State private var expandedLicenses: Set<String> = []
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var allLicensesExpanded: Bool {
+        expandedLicenses.count == LegalText.noticeComponents.count
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 10) {
+                    HardwareIconBadge(symbol: aboutIcon(doc.id), size: 36, prominent: true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(doc.title)
+                            .font(.headline)
+                            .foregroundStyle(MossOttoStyle.inkPrimary)
+                        Text("生效日期：\(LegalText.effective)")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(MossOttoStyle.inkSecondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+
+                if doc.id == "notices" {
+                    HStack(spacing: 6) {
+                        metaChip("6 项宽松许可开放数据")
+                        metaChip("0 传染性开源协议")
+                    }
+                }
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(MossOttoStyle.surface)
+                    .shadow(color: MossOttoStyle.cardShadow(colorScheme), radius: 5, x: 0, y: 2)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(MossOttoStyle.cardBorder(colorScheme), lineWidth: 0.65)
+            )
+
+            ForEach(Array(doc.sections.enumerated()), id: \.offset) { secIdx, section in
+                if doc.id == "notices" && secIdx == 0 {
+                    Card(title: section.0) {
+                        if case .text(let intro) = section.1.first {
+                            Text(intro)
+                                .font(.caption)
+                                .lineSpacing(3)
+                                .foregroundStyle(MossOttoStyle.inkSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+
+                        VStack(spacing: 10) {
+                            ForEach(LegalText.noticeComponents) { comp in
+                                noticeComponentCard(comp)
+                            }
+                        }
+
+                        if case .text(let outro) = section.1.last {
+                            Text(outro)
+                                .font(.caption2)
+                                .lineSpacing(2.5)
+                                .foregroundStyle(MossOttoStyle.inkSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                } else if doc.id == "notices" && secIdx == 1 {
+                    Card(title: section.0) {
+                        HStack(alignment: .center, spacing: 8) {
+                            Text("完整保留全部 6 项内置开放数据的原始版权与许可全文，点击任意条目展开查阅。")
+                                .font(.caption)
+                                .lineSpacing(2.5)
+                                .foregroundStyle(MossOttoStyle.inkSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 4)
+                            Button {
+                                UISelectionFeedbackGenerator().selectionChanged()
+                                withAnimation(.easeInOut(duration: 0.2)) {
+                                    if allLicensesExpanded {
+                                        expandedLicenses.removeAll()
+                                    } else {
+                                        expandedLicenses = Set(LegalText.noticeComponents.map(\.id))
+                                    }
+                                }
+                            } label: {
+                                Text(allLicensesExpanded ? "收起全部" : "展开全部")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(MossOttoStyle.inkPrimary)
+                                    .padding(.horizontal, 9)
+                                    .padding(.vertical, 5)
+                                    .background(Capsule().fill(MossOttoStyle.surfaceMuted))
+                                    .overlay(Capsule().strokeBorder(MossOttoStyle.hairline, lineWidth: 0.6))
+                            }
+                            .buttonStyle(.plain)
+                            .fixedSize()
+                        }
+
+                        VStack(spacing: 8) {
+                            ForEach(Array(LegalText.noticeComponents.enumerated()), id: \.element.id) { idx, comp in
+                                verbatimLicenseDrawer(index: idx + 1, comp: comp)
+                            }
+                        }
+                    }
+                } else {
                     Card(title: section.0) {
                         ForEach(Array(section.1.enumerated()), id: \.offset) { _, item in
                             switch item {
@@ -1661,65 +1927,222 @@ struct LegalView: View {
                                     .foregroundStyle(MossOttoStyle.inkPrimary)
                                     .fixedSize(horizontal: false, vertical: true)
                             case .bullets(let list):
-                                VStack(alignment: .leading, spacing: 8) {
+                                VStack(alignment: .leading, spacing: 9) {
                                     ForEach(Array(list.enumerated()), id: \.offset) { _, b in
-                                        HStack(alignment: .firstTextBaseline, spacing: 7) {
-                                            Text("·")
-                                                .font(.subheadline.weight(.bold))
-                                                .foregroundStyle(MossOttoStyle.violet)
-                                            Text(b)
-                                                .font(.subheadline)
-                                                .lineSpacing(3)
-                                                .foregroundStyle(MossOttoStyle.inkPrimary)
-                                                .fixedSize(horizontal: false, vertical: true)
-                                        }
+                                        structuredBulletRow(b)
                                     }
                                 }
                             }
                         }
                     }
                 }
-
-                if !doc.actions.isEmpty {
-                    Card(title: "相关链接与支持") {
-                        ForEach(Array(doc.actions.enumerated()), id: \.offset) { idx, action in
-                            if idx > 0 { Divider() }
-                            if let url = URL(string: action.url) {
-                                Link(destination: url) {
-                                    HStack(spacing: 12) {
-                                        Image(systemName: action.url.contains("apps.apple.com") ? "arrow.up.right.square" : "safari")
-                                            .font(.system(size: 14, weight: .semibold))
-                                            .foregroundStyle(MossOttoStyle.violet)
-                                            .frame(width: 32, height: 32)
-                                            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(MossOttoStyle.violet.opacity(0.12)))
-                                        VStack(alignment: .leading, spacing: 2) {
-                                            Text(action.title)
-                                                .font(.subheadline.weight(.semibold))
-                                                .foregroundStyle(MossOttoStyle.inkPrimary)
-                                            Text(action.subtitle)
-                                                .font(.caption)
-                                                .foregroundStyle(MossOttoStyle.inkSecondary)
-                                        }
-                                        Spacer(minLength: 4)
-                                        Image(systemName: "arrow.up.right")
-                                            .font(.caption.weight(.bold))
-                                            .foregroundStyle(MossOttoStyle.violet)
-                                    }
-                                    .contentShape(Rectangle())
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                    }
-                }
-
-                StudioVersionFooter()
             }
-            .padding(16)
+
+            if !doc.actions.isEmpty {
+                Card(title: "相关链接与支持") {
+                    ForEach(Array(doc.actions.enumerated()), id: \.offset) { idx, action in
+                        if idx > 0 { Divider() }
+                        if let url = URL(string: action.url) {
+                            Link(destination: url) {
+                                HStack(spacing: 12) {
+                                    HardwareIconBadge(
+                                        symbol: action.url.contains("apps.apple.com") ? "arrow.up.right.square" : "safari",
+                                        size: 34
+                                    )
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(action.title)
+                                            .font(.subheadline.weight(.semibold))
+                                            .foregroundStyle(MossOttoStyle.inkPrimary)
+                                        Text(action.subtitle)
+                                            .font(.caption)
+                                            .foregroundStyle(MossOttoStyle.inkSecondary)
+                                    }
+                                    Spacer(minLength: 4)
+                                    Image(systemName: "arrow.up.right")
+                                        .font(.system(size: 11, weight: .bold))
+                                        .foregroundStyle(MossOttoStyle.inkPrimary)
+                                        .frame(width: 24, height: 24)
+                                        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(MossOttoStyle.surfaceMuted))
+                                        .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(MossOttoStyle.hairline, lineWidth: 0.6))
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+
+            StudioVersionFooter()
         }
-        .background(MossOttoStyle.canvas.ignoresSafeArea())
-        .navigationTitle(doc.title)
-        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func metaChip(_ text: String) -> some View {
+        Text(text)
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(MossOttoStyle.inkSecondary)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3.5)
+            .background(Capsule().fill(MossOttoStyle.surfaceMuted))
+            .overlay(Capsule().strokeBorder(MossOttoStyle.hairline, lineWidth: 0.6))
+    }
+
+    private func noticeComponentCard(_ comp: LegalText.NoticeComponent) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(comp.name)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(MossOttoStyle.inkPrimary)
+                    Text("\(comp.packageName) · 作者 \(comp.author)")
+                        .font(.system(size: 11, weight: .medium, design: .monospaced))
+                        .foregroundStyle(MossOttoStyle.inkSecondary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 4)
+                Text(comp.licenseTag)
+                    .font(.system(size: 10.5, weight: .bold, design: .monospaced))
+                    .foregroundStyle(MossOttoStyle.inkPrimary)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3.5)
+                    .background(Capsule().fill(MossOttoStyle.surface))
+                    .overlay(Capsule().strokeBorder(MossOttoStyle.hairline, lineWidth: 0.65))
+                    .fixedSize()
+            }
+
+            Text(comp.summary)
+                .font(.caption)
+                .lineSpacing(2.5)
+                .foregroundStyle(MossOttoStyle.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack(spacing: 8) {
+                if let srcURL = URL(string: comp.sourceURL) {
+                    Link(destination: srcURL) {
+                        HStack(spacing: 3) {
+                            Text("源码仓库")
+                            Image(systemName: "arrow.up.right")
+                                .font(.system(size: 9, weight: .bold))
+                        }
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(MossOttoStyle.inkPrimary)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4.5)
+                        .background(Capsule().fill(MossOttoStyle.surface))
+                        .overlay(Capsule().strokeBorder(MossOttoStyle.hairline, lineWidth: 0.6))
+                    }
+                    .buttonStyle(.plain)
+                }
+                if let licURL = URL(string: comp.licenseURL) {
+                    Link(destination: licURL) {
+                        HStack(spacing: 3) {
+                            Text("许可条款")
+                            Image(systemName: "arrow.up.right")
+                                .font(.system(size: 9, weight: .bold))
+                        }
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(MossOttoStyle.inkSecondary)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4.5)
+                        .background(Capsule().fill(MossOttoStyle.surface))
+                        .overlay(Capsule().strokeBorder(MossOttoStyle.hairline, lineWidth: 0.6))
+                    }
+                    .buttonStyle(.plain)
+                }
+                Spacer(minLength: 0)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(MossOttoStyle.canvas))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(MossOttoStyle.hairline, lineWidth: 0.65))
+    }
+
+    private func verbatimLicenseDrawer(index: Int, comp: LegalText.NoticeComponent) -> some View {
+        let isOpen = expandedLicenses.contains(comp.id)
+        return VStack(alignment: .leading, spacing: 0) {
+            Button {
+                UISelectionFeedbackGenerator().selectionChanged()
+                withAnimation(.easeInOut(duration: 0.18)) {
+                    if isOpen {
+                        expandedLicenses.remove(comp.id)
+                    } else {
+                        expandedLicenses.insert(comp.id)
+                    }
+                }
+            } label: {
+                HStack(spacing: 8) {
+                    HardwareStepBadge(step: "\(index)", size: 20)
+                    Text(comp.packageName)
+                        .font(.system(size: 12.5, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(MossOttoStyle.inkPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    Spacer(minLength: 4)
+                    Text(comp.licenseTag)
+                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(MossOttoStyle.inkSecondary)
+                        .fixedSize()
+                    Image(systemName: isOpen ? "chevron.up" : "chevron.down")
+                        .font(.system(size: 10.5, weight: .bold))
+                        .foregroundStyle(MossOttoStyle.inkSecondary)
+                }
+                .padding(.horizontal, 11)
+                .padding(.vertical, 10)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if isOpen {
+                Divider()
+                    .padding(.horizontal, 11)
+                Text(comp.verbatimLicense)
+                    .font(.system(size: 11, design: .monospaced))
+                    .lineSpacing(2)
+                    .foregroundStyle(MossOttoStyle.inkPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(11)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(MossOttoStyle.surface)
+            }
+        }
+        .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(MossOttoStyle.canvas))
+        .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(MossOttoStyle.hairline, lineWidth: 0.65))
+    }
+
+    @ViewBuilder
+    private func structuredBulletRow(_ raw: String) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            RoundedRectangle(cornerRadius: 2, style: .continuous)
+                .fill(MossOttoStyle.inkSecondary.opacity(0.65))
+                .frame(width: 5, height: 5)
+                .padding(.top, 7)
+
+            if let colon = raw.firstIndex(of: "：") {
+                let lead = String(raw[..<colon])
+                let rest = String(raw[raw.index(after: colon)...])
+                if !lead.isEmpty && lead.count <= 16 && !lead.contains("http") {
+                    (Text(lead + "：").font(.subheadline.weight(.semibold)).foregroundColor(MossOttoStyle.inkPrimary)
+                     + Text(rest).font(.subheadline).foregroundColor(MossOttoStyle.inkSecondary))
+                        .lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text(raw)
+                        .font(.subheadline)
+                        .lineSpacing(3)
+                        .foregroundStyle(MossOttoStyle.inkPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                Text(raw)
+                    .font(.subheadline)
+                    .lineSpacing(3)
+                    .foregroundStyle(MossOttoStyle.inkPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 }
 

@@ -1512,6 +1512,7 @@ final class SymbolPanelView: UIView, UICollectionViewDataSource, UICollectionVie
 
     var closeButtonFrameForTests: CGRect { closeButton.frame }
     var returnButtonFrameForTests: CGRect { returnButton.frame }
+    var selectedCategoryForTests: Int { selectedCategory }
 
     final class SymCell: UICollectionViewCell {
         let label = UILabel()
@@ -1606,6 +1607,12 @@ final class SymbolPanelView: UIView, UICollectionViewDataSource, UICollectionVie
     }
 
     required init?(coder: NSCoder) { fatalError() }
+
+    func prepareForOpen(chinese: Bool) {
+        selectedCategory = chinese ? 0 : 2
+        collection.setContentOffset(.zero, animated: false)
+        themeChanged()
+    }
 
     func setReturnLabel(_ title: String?, chinese: Bool) {
         let label = title ?? (chinese ? "换行" : "return")

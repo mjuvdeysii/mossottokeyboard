@@ -2917,7 +2917,7 @@ final class SettingsPanelView: UIView {
     private let backDeckButton = UIButton(type: .system)
     private var drawerSections: [DrawerSection] = []
 
-    private let numberControl = UISegmentedControl(items: ["完整页", "九宫格"])
+    private let numberControl = UISegmentedControl(items: ["跟随", "九宫格", "全宽"])
     private let englishSwitch = UISwitch()
     private let panguSwitch = UISwitch()
     private let enAutoCapSwitch = UISwitch()
@@ -2954,7 +2954,7 @@ final class SettingsPanelView: UIView {
         for sw in [englishSwitch, panguSwitch, enAutoCapSwitch, enPredictionSwitch, topRowDigitsSwitch, doubleSpacePeriodSwitch, soundSwitch] {
             sw.onTintColor = Theme.selection
         }
-        for i in 0..<numberControl.numberOfSegments { numberControl.setWidth(78, forSegmentAt: i) }
+        for i in 0..<numberControl.numberOfSegments { numberControl.setWidth(52, forSegmentAt: i) }
         for sc in [numberControl, appearance, styleControl] {
             sc.selectedSegmentTintColor = Theme.selection
             sc.setTitleTextAttributes([.foregroundColor: Theme.selectionText, .font: Theme.font(13, .semibold)], for: .selected)
@@ -3526,7 +3526,7 @@ final class SettingsPanelView: UIView {
             spoken: "键盘皮肤：\(s.style == 1 ? "简洁模式" : "Mosto \(lightTitle)")"
         )
 
-        numberControl.selectedSegmentIndex = s.numberPad ? 1 : 0
+        numberControl.selectedSegmentIndex = s.numberPadMode
         englishSwitch.isOn = s.english
         panguSwitch.isOn = s.panguSpacing
         enAutoCapSwitch.isOn = s.enAutoCap
@@ -3757,7 +3757,7 @@ final class SettingsPanelView: UIView {
 
     @objc private func numberChanged() {
         if canProvideHaptic { UISelectionFeedbackGenerator().selectionChanged() }
-        KeyboardSettings.shared.numberPad = numberControl.selectedSegmentIndex == 1
+        KeyboardSettings.shared.numberPadMode = max(0, min(2, numberControl.selectedSegmentIndex))
         onChange?()
     }
 
@@ -3787,6 +3787,8 @@ final class SettingsPanelView: UIView {
     }
 
     var hardwareTileCountForTests: Int { hardwareTiles.count }
+    var numberControlSegmentCountForTests: Int { numberControl.numberOfSegments }
+    var numberControlSelectedIndexForTests: Int { numberControl.selectedSegmentIndex }
     var showingMoreForTests: Bool { !moreScroll.isHidden }
     var allTilesSculptedBorderlessForTests: Bool {
         hardwareTiles.allSatisfy { $0.hasSculptedSurfaceForTests && $0.borderWidthForTests == 0 && $0.shadowRadiusForTests >= 1.2 }
@@ -3994,11 +3996,29 @@ final class KeyboardSettings {
         get { d.object(forKey: "pinyinGrid") as? Bool ?? false }
         set { d.set(newValue, forKey: "pinyinGrid"); notify() }
     }
-    /// 123 opens the 九宫格 number pad (on) or the full numbers-and-symbols page (off). Until chosen in settings it
-    /// follows the Chinese layout: typing on the 九宫格 means numbers on the keypad too.
+    /// 0 跟随布局 (default: 九宫格布局用九宫格数字盘，全键盘布局用全宽数字页), 1 始终九宫格, 2 始终全宽页.
+    var numberPadMode: Int {
+        get { max(0, min(2, d.object(forKey: "numberPadMode") as? Int ?? 0)) }
+        set { d.set(max(0, min(2, newValue)), forKey: "numberPadMode"); notify() }
+    }
+    /// 123 opens the 九宫格 number pad (on) or the full numbers-and-symbols page (off).
+    /// Mode 0 follows the active Chinese layout (`pinyinGrid`); explicit overrides use 1 (always numpad) or 2 (always full page).
     var numberPad: Bool {
-        get { d.object(forKey: "numberPad") as? Bool ?? pinyinGrid }
-        set { d.set(newValue, forKey: "numberPad"); notify() }
+        get {
+            switch numberPadMode {
+            case 1: return true
+            case 2: return false
+            default: return pinyinGrid
+            }
+        }
+        set {
+            if newValue == pinyinGrid {
+                d.removeObject(forKey: "numberPadMode")
+            } else {
+                d.set(newValue ? 1 : 2, forKey: "numberPadMode")
+            }
+            notify()
+        }
     }
     /// 0 自动 (follows the system's light / dark mode), 1 日光, 2 夜灯. (The old 3 "晚上" reads as 自动.)
     /// 0 Mosto, 1 简洁 (无主题).

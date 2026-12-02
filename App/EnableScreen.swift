@@ -545,26 +545,14 @@ private struct EnableStatusHero: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        let dark = colorScheme == .dark
-        let violet = Color(uiColor: EnablePalette.violet(dark: dark))
-        let green = Color(uiColor: EnablePalette.moss(dark: dark))
         let stage = verified ? 3 : (active ? 2 : (added ? 1 : 0))
 
         HStack(spacing: 12) {
-            ZStack {
-                let accent = (added || active || verified) ? green : violet
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(accent.opacity(dark ? 0.20 : 0.14))
-                    .frame(width: 44, height: 44)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .strokeBorder(accent.opacity(0.45), lineWidth: 1)
-                    )
-                Image(systemName: (added || active || verified) ? "checkmark.circle.fill" : "keyboard")
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(accent)
-            }
-            .accessibilityHidden(true)
+            HardwareIconBadge(
+                symbol: (added || active || verified) ? "checkmark.circle.fill" : "keyboard",
+                size: 44,
+                prominent: added || active || verified
+            )
 
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 8) {
@@ -627,10 +615,6 @@ private struct EnableStepRow: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        let dark = colorScheme == .dark
-        let violet = Color(uiColor: EnablePalette.violet(dark: dark))
-        let steel = MossOttoStyle.ottoIndigo
-        let tint: Color = art == .globe ? steel : violet
         let symbolName: String = {
             switch art {
             case .settings: return "gearshape.fill"
@@ -639,12 +623,7 @@ private struct EnableStepRow: View {
             }
         }()
         HStack(spacing: 12) {
-            Image(systemName: symbolName)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(tint)
-                .frame(width: 32, height: 32)
-                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(tint.opacity(dark ? 0.20 : 0.12)))
-                .accessibilityHidden(true)
+            HardwareIconBadge(symbol: symbolName, size: 34)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(step). \(title)")

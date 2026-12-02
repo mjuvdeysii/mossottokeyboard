@@ -96,10 +96,8 @@ struct XiaoheGuideContent: View {
                 }
                 .padding(.top, 10)
             } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "info.circle")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(MossOttoStyle.violet)
+                HStack(spacing: 10) {
+                    HardwareIconBadge(symbol: "info.circle", size: 28)
                     Text("学习成本与名称权利声明（可选双拼方案 · 开放语料）")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(MossOttoStyle.inkPrimary)
