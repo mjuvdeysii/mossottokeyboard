@@ -366,7 +366,7 @@ public final class Decoder {
         // syllables kept (R4) that reading — a slip and an unfinished syllable at once — would outbid one key read as
         // its neighbour (uzjg as 闪光 for 收成, 4 keys), so the dangling key is read only on an odd number of keys.
         let dangling = n % 2 == 1 || !classes
-        if dangling, let t = taps.last {
+        if dangling, let t = taps.last, !t.group {
             // a dangling first key: any syllable whose code starts with it (reached when the keys before it pair up)
             var best: [UInt16: Span] = [:]
             for (k, l) in alternatives(t) {
@@ -510,6 +510,7 @@ public final class Decoder {
 
     private func quanpinSpans(_ taps: [Tap]) -> [[Span]] {
         let n = taps.count
+        let keypad = taps.contains(where: { $0.group })
         var out = [[Span]](repeating: [], count: n)
         for i in 0..<n {
             var best: [Int: Span] = [:]                       // key: end * 1024 + id
@@ -612,10 +613,10 @@ public final class Decoder {
                     if pos == n {
                         // still typing the last syllable: anything it can grow into — but when the keys already spell
                         // a whole syllable (xian), that syllable comes first and the longer ones (xiang) after.
-                        // R129 (九宫格): never expand a lone trailing keypad key (pos - i == 1, e.g. `ming 6` → 明年/明明)
-                        // or an already-complete T9 syllable into unrelated longer syllables; only complete genuine
-                        // mid-syllable multi-key prefixes (e.g. `9466` zhon → zhong) so T9 matches iOS native behavior.
-                        let allowT9Prefix = !taps[i].group || (pos - i >= 2 && st.node.ids.isEmpty)
+                        // R129/R130 (九宫格): never expand 1-key (`m`/`n`) or 2-key (`zh`/`ch`/`sh`/`go`/`ho`)
+                        // trailing initials or already-complete T9 syllables into longer words; only complete
+                        // genuine 3+ key mid-syllable prefixes (e.g. `9466` zhon → zhong).
+                        let allowT9Prefix = !keypad || (pos - i >= 3 && st.node.ids.isEmpty)
                         if allowT9Prefix {
                             let extra = st.node.ids.isEmpty ? prefixPenalty + (taps[i].group ? t9PrefixExtra : 0)
                                 : prefixPenalty + (taps[i].group ? completionPenalty + t9PrefixExtra : fullCompletionPenalty)
@@ -630,10 +631,10 @@ public final class Decoder {
             }
             // 简拼: an initial standing for a whole syllable (zh / ch / sh count as one initial); typed keys only, and
             // only when no vowel follows — "nh" is 你好, while in "ni" the n simply starts a spelled-out syllable.
-            // R129 (九宫格): disabled on T9 keypad (`!t0.group`). Each T9 key holds 3–4 letters (only 64 two-key
-            // buckets), so initial-only abbreviation constantly collides with normal full-pinyin typing and hijacks #1.
+            // R129/R130 (九宫格): completely disabled whenever the composition uses T9 (`!keypad`), including after
+            // locking an earlier syllable via the top pinyin bar.
             let t0 = taps[i]
-            if !t0.group, Self.initials.contains(t0.key), i + 1 < n {
+            if !keypad, Self.initials.contains(t0.key), i + 1 < n {
                 let k0 = t0.key
                 func vowel(_ j: Int) -> Bool { j < n && !taps[j].group && Self.vowels.contains(taps[j].key) }
                 func hasH(_ j: Int) -> Bool { j < n && !taps[j].group && taps[j].key == "h" }
@@ -1532,10 +1533,10 @@ public final class Decoder {
                 for w in english.t9Exact(groups, limit: 8) {
                     let isCased = w.display != w.key
                     let allow = isCased
-                        ? (n == 2 ? w.zipf >= 4.0 : w.zipf >= 2.8)
-                        : (n == 3 ? w.zipf >= 4.8 : (n >= 4 && w.zipf >= 4.3))
+                        ? (n == 2 ? w.zipf >= 4.2 : w.zipf >= 3.8)
+                        : (n >= 4 && w.zipf >= 5.2)
                     guard allow else { continue }
-                    var c = Candidate(text: w.display, tapCount: n, syllables: [], corrected: false, score: score(w))
+                    var c = Candidate(text: w.display, tapCount: n, syllables: [], corrected: false, score: score(w) - 4.0)
                     c.isEnglish = true
                     extra.append(c)
                 }
@@ -1544,7 +1545,7 @@ public final class Decoder {
                         result.remove(at: k); resultEdges.remove(at: k)
                     }
                     var pos = result.prefix(while: { $0.score >= c.score }).count
-                    // Plain lowercase T9 English words (e.g. "good", "yes") never displace a #1 Chinese candidate.
+                    // Plain lowercase T9 English words (e.g. "hello", "good") never displace a #1 Chinese candidate.
                     if !result.isEmpty, c.text == c.text.lowercased() { pos = max(pos, 1) }
                     result.insert(c, at: pos)
                     resultEdges.insert([], at: pos)
@@ -1676,8 +1677,17 @@ public final class Decoder {
         }
         found.sort { $0.len != $1.len ? $0.len > $1.len : $0.w > $1.w }
         var seen = Set<String>()
-        let list = found.filter { seen.insert($0.text).inserted }.prefix(limit).map { (text: $0.text, keys: $0.keys) }
-        return (start, Array(list))
+        var list = Array(found.filter { seen.insert($0.text).inserted }.prefix(limit).map { (text: $0.text, keys: $0.keys) })
+        // R130 (iOS 26 native parity): append the individual letters of the first keypad key (e.g. `j k l` on key 5,
+        // `g h` on key 4) so the top horizontal pinyin bar appears immediately on the first tap and lets the user
+        // lock a single leading letter cleanly.
+        for alt in taps[start].alternatives {
+            let s = String(alt.key)
+            if list.count < limit, seen.insert(s).inserted {
+                list.append((text: s, keys: [alt.key]))
+            }
+        }
+        return (start, list)
     }
 
     // MARK: - 联想: what may come next after a commit

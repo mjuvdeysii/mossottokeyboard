@@ -1243,7 +1243,7 @@ final class KeyboardViewController: UIInputViewController {
             : nil
         let spaceSchemeLabel: String? = isSecureField
             ? "password"
-            : (!chinese ? (enPureLettersOn ? "ABC" : "English") : (pinyinGridOn ? "九宫格" : (scheme == .xiaohe ? "双拼" : "全拼")))
+            : (!chinese ? (enPureLettersOn ? "ABC" : "English") : (pinyinGridOn ? (taps.isEmpty ? "九宫格" : "选定") : (scheme == .xiaohe ? "双拼" : "全拼")))
         let ctx = LayoutContext(page: page, chinese: chinese, showGlobe: cachedShowGlobe,
                                          returnLabel: label, returnIsAccent: accent,
                                          shifted: shifted, capsLock: capsLock,

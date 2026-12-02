@@ -6180,17 +6180,21 @@ enum KeyboardTests {
             let rMing6 = top1("64646")
             let rWom = top1("966")
             let rBuha = top1("2842")
+            let rNish = dec.decode("6474".map { Tap.t9($0) }).candidates.prefix(5).map(\.text)
+            let rWozh = dec.decode("9694".map { Tap.t9($0) }).candidates.prefix(5).map(\.text)
             let rNihao = top1("64426")
             let rJgg = top1("548466443")
             let rOk = top1("65")
             let rIos = top1("467")
             let rIphone = top1("474663")
+            let firstTapChoices = dec.t9SyllableChoices([Tap.t9("5")]).choices.map(\.text)
             let noNoise = rMing6 != "明年" && rMing6 != "明明" && rWom != "我们" && rBuha != "璀璨"
-            let fullOk = rNihao == "你好" && rJgg == "九宫格"
+                && !rNish.contains("你是") && !rNish.contains("你说") && !rWozh.contains("我真")
+            let fullOk = rNihao == "你好" && rJgg == "九宫格" && firstTapChoices == ["j", "k", "l"]
             let t9EnOk = rOk == "OK" && rIos == "iOS" && rIphone == "iPhone"
             log(noNoise && fullOk && t9EnOk,
-                "r129.T9 decoder disables initial-letter guessing and supports mixed-English (OK/iOS/iPhone)",
-                "64646=\(rMing6) 966=\(rWom) 2842=\(rBuha) 64426=\(rNihao) 548466443=\(rJgg) 65=\(rOk) 467=\(rIos) 474663=\(rIphone)")
+                "r129.T9 decoder disables 1/2-key initial guessing, appends first-key letters, and supports mixed-English",
+                "64646=\(rMing6) 6474=\(rNish) 9694=\(rWozh) tap5=\(firstTapChoices) 65=\(rOk) 467=\(rIos)")
         } else {
             log(false, "r129.T9 decoder setup", "lexicon.bin missing")
         }
