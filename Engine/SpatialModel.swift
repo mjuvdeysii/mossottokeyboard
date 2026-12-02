@@ -63,11 +63,10 @@ public final class SpatialModel {
     /// Learned offset of each key on top of the overall one (fraction of key size): a thumb reaches the keys at the
     /// edges and the top row differently from those under it, so each key's centre moves where this user hits it.
     public var keyOffsets: [Character: (x: Double, y: Double)] = [:]
-    /// Alternatives below this probability are dropped. 0.005 (R4): a touch on the middle of a key still carries the
-    /// keys left and right of it (1.3 % each), so a slip that lands squarely on a neighbour can be read back; the
-    /// keys diagonally above and below (0.2 %) stay out.
-    public var minProbability: Double = 0.005
-    public var maxAlternatives = 4
+    /// Alternatives below this probability are dropped. 0.0008 / 8 (R127): retains all 6–7 surrounding QWERTY keys
+    /// for word-driven 1-edit recovery, while Decoder.spanMinLogP (-5.30) keeps general single-char spans clean.
+    public var minProbability: Double = 0.0008
+    public var maxAlternatives = 8
 
     public init(keys: [Key], keyWidth: Double, keyHeight: Double) {
         self.keys = keys

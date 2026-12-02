@@ -914,72 +914,72 @@ case "bench", "gate":
         // Regression gate for CI: the release does not go out if typing quality drops below these floors.
         // 小鹤双拼 and 全拼 each have their own floors (set a little under the measured values)
         let floors: [(String, Double, Bool)] = decoder.scheme == .xiaohe ? [
-            ("words.on", 96.0, true),          // σ=0.22 touch noise, correction on, top-1 (%)
+            ("words.on", 96.5, true),          // R127 measured 98.13 (σ=0.22 touch noise, correction on, top-1)
             ("words.broken", 1.0, false),      // clean words changed by correction (%) — at most
-            ("sentences.perfect", 86.5, true), // R101 v2 measured 88.85 with 48.39 MB Mosto::GramV2
-            ("sentences.on", 90.0, true),      // R104 measured 91.48 (with xiaoheGrammarCorrectedFactor = 0.65)
-            ("sentences.true", 82.0, true),    // R104 measured 83.61
+            ("sentences.perfect", 86.5, true), // R127 measured 88.52 with 48.39 MB Mosto::GramV2
+            ("sentences.on", 91.5, true),      // R127 measured 93.44 (with even-sentence double-skip guard)
+            ("sentences.true", 82.5, true),    // R127 measured 84.26
             ("words.ms", 3.0, false),          // average decode time (ms) — at most
             ("en.kept", 99.0, true),            // English: correctly typed words left alone (%)
             ("en.on", 97.0, true),              // English: σ=0.22 touch noise, what space types is the word (%)
             ("en.top3", 98.0, true),            // English: the word among the first three suggestions (%)
-            ("t9.words.top1", 47.0, true),     // 九宫格 (each key = its 3–4 letters), perfect keys
-            ("t9.sentences.top3", 53.5, true), // R104 measured 55.41 with t9Beam = 12
-            ("t9.sentences.ms", 45.0, false),  // CI runners vary 5–8× (~4.4 ms locally)
-            ("learn.same", 95.5, true),        // sentences typed again after picking them once (%) (R104 measured 96.72)
+            ("t9.words.top1", 51.0, true),     // R127 measured 54.20 (九宫格, perfect keys)
+            ("t9.sentences.top3", 53.5, true), // R127 measured 54.75 with t9Beam = 20
+            ("t9.sentences.ms", 45.0, false),  // CI runners vary 5–8× (~7.8 ms locally)
+            ("learn.same", 95.5, true),        // sentences typed again after picking them once (%) (R127 measured 98.03)
             ("userword.alone", 98.0, true),    // 自造词 typed again alone: first (%)
-            ("userword.inside", 95.5, true),   // R101 measured 97.71
+            ("userword.inside", 95.5, true),   // R127 measured 96.61
             ("adapt.after", 78.0, true),       // off-centre thumbs, unseen words after 1000 words of use (%)
             ("learn.harm", 1.0, false),        // unseen sentences made worse by what was learned (points) — at most
             ("fuzz.bad", 0.0, false),          // random input: candidates that use no keys, too many, or have no text
-            ("fuzz.p99.ms", 95.0, false),      // random input: 99th-percentile decode time (ms) — ~14 ms locally; CI runners vary 5–6×
-            ("extra.sentences.top1", 76.0, true),   // R104 measured 77.70
-            ("mixed.sentences.top1", 74.5, true),   // R104 measured 76.25
+            ("fuzz.p99.ms", 95.0, false),      // random input: 99th-percentile decode time (ms) — ~18 ms locally; CI runners vary 5–6×
+            ("extra.sentences.top1", 76.0, true),   // R127 measured 76.39
+            ("mixed.sentences.top1", 82.0, true),   // R127 measured 85.00
             ("fix.caption.coverage", 98.0, true),   // a corrected first candidate says what it changed (%)
             ("dedupe.pairs", 100.0, false),         // first three readings differing only in a last one-character word
             // R4 按偏一个键 (a quarter key onto a neighbour; the keys as typed still spell something = legal)
             ("slip.words.legal.top1", 79.0, true),
             ("slip.words.legal.top3", 96.5, true),
             ("slip.words.other.top1", 96.5, true),   // control: the keys as typed spell nothing
-            ("slip.sent.legal.top1", 76.0, true),    // R104 measured 77.50
-            ("slip.sent.legal.top3", 90.5, true),    // R104 measured 92.47
-            ("slip.sent.other.top1", 90.0, true),    // R104 measured 93.90
+            ("slip.sent.legal.top1", 76.0, true),    // R127 measured 77.21
+            ("slip.sent.legal.top3", 90.5, true),    // R127 measured 92.61
+            ("slip.sent.other.top1", 90.0, true),    // R127 measured 95.88
             ("slip.words.edge.legal.top1", 85.5, true),   // on the key's edge (the gate's touch noise)
-            ("slip.words.centre.legal.top1", 40.5, true), // on the neighbour's centre
+            ("slip.words.centre.legal.top1", 60.0, true), // R127 measured 63.69 (word-driven wide 1-edit recovery)
             ("rare.kept", 99.5, true),         // uncommon words typed on purpose stay first (%)
-            ("missing.sentences.top1", 42.0, true),   // R104 measured 43.93
-            ("transpose.sentences.top1", 57.5, true), // R104 measured 59.59 (R101 was 56.51)
-            ("predict.cold.ms", 250.0, false), // 冷启动首次联想：实测 ~1.8ms；250ms 留裕量拦住全词库懒加载
+            ("missing.sentences.top1", 42.0, true),   // R127 measured 43.61
+            ("transpose.sentences.top1", 70.0, true), // R127 measured 74.66 (coupled boundary + 3/4-char transpose)
+            ("predict.cold.ms", 250.0, false), // 冷启动首次联想：实测 ~4.5ms；250ms 留裕量拦住全词库懒加载
         ] : [
-            ("words.on", 97.0, true),
+            ("words.on", 97.5, true),          // R127 measured 99.33
             ("words.broken", 1.0, false),
-            ("sentences.perfect", 86.5, true), // R101 v2 measured 88.85 with 48.39 MB Mosto::GramV2
-            ("sentences.on", 93.0, true),      // R101 v2 measured 95.41
-            ("sentences.true", 82.5, true),    // R101 v2 measured 85.25
-            ("sentences.ms", 32.0, false),     // CI runners vary 2–5× (~4.5 ms locally)
-            ("t9.words.top1", 66.0, true),
-            ("t9.sentences.top1", 66.0, true), // R104 measured 67.87 with t9Beam = 12
+            ("sentences.perfect", 86.5, true), // R127 measured 86.89 with 48.39 MB Mosto::GramV2
+            ("sentences.on", 93.0, true),      // R127 measured 94.75
+            ("sentences.true", 82.5, true),    // R127 measured 84.92
+            ("sentences.ms", 32.0, false),     // CI runners vary 2–5× (~8.0 ms locally)
+            ("t9.words.top1", 74.0, true),     // R127 measured 77.20
+            ("t9.sentences.top1", 66.0, true), // R127 measured 67.54 with t9Beam = 20
             ("t9.sentences.ms", 150.0, false),
-            ("learn.same", 95.5, true),        // R101 measured 96.39
+            ("learn.same", 95.5, true),        // R127 measured 96.72
             ("userword.alone", 98.0, true),
-            ("userword.inside", 95.5, true),   // R101 measured 97.66
+            ("userword.inside", 95.5, true),   // R127 measured 96.83
             ("learn.harm", 1.0, false),
             ("fuzz.bad", 0.0, false),
             ("fuzz.p99.ms", 100.0, false),
-            ("extra.sentences.top1", 79.5, true),     // R101 measured 80.98
-            ("missing.sentences.top1", 42.0, true),   // R101 measured 43.93
-            ("transpose.sentences.top1", 70.0, true), // R101 measured 74.01 (R100 was 50.33)
-            ("mixed.sentences.top1", 75.0, true),     // R101 measured 76.25
+            ("extra.sentences.top1", 79.5, true),     // R127 measured 79.67
+            ("missing.sentences.top1", 60.0, true),   // R127 measured 64.26 (O(1) missing-initial recovery)
+            ("transpose.sentences.top1", 72.0, true), // R127 measured 76.32
+            ("mixed.sentences.top1", 82.5, true),     // R127 measured 86.25
             ("fix.caption.coverage", 98.0, true),
-            ("extra.tail.top1", 70.0, true),          // R101 measured 72.79
-            ("extra.tail.top3", 84.0, true),          // R101 measured 88.85
-            ("dedupe.pairs", 100.0, false),           // R101 measured 98.00
+            ("extra.tail.top1", 71.5, true),          // R127 measured 74.43
+            ("extra.tail.top3", 84.0, true),          // R127 measured 87.87
+            ("dedupe.pairs", 100.0, false),           // R127 measured 84.00
             ("slip.words.legal.top1", 85.0, true),
             ("slip.words.legal.top3", 97.5, true),
             ("slip.words.other.top1", 97.5, true),
-            ("slip.sent.legal.top1", 81.0, true),     // R101 measured 81.95
-            ("slip.sent.legal.top3", 88.0, true),     // R101 measured 93.38
-            ("slip.sent.other.top1", 90.0, true),     // R101 measured 94.41
+            ("slip.sent.legal.top1", 81.5, true),     // R127 measured 83.09
+            ("slip.sent.legal.top3", 88.0, true),     // R127 measured 94.88
+            ("slip.sent.other.top1", 90.0, true),     // R127 measured 95.53
             ("rare.kept", 99.5, true),
             ("predict.cold.ms", 250.0, false),
         ]

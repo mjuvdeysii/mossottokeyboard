@@ -184,7 +184,10 @@ final class KeyView: UIView {
         case .char where spec.label.count >= 3:
             label.font = Theme.font(18.5, .medium)
         case .char: label.font = Theme.font(Metrics.symbolFont, .medium)
-        case .t9(let d): label.font = Theme.font(d == "'" ? Metrics.functionFont : 20, .semibold)
+        case .t9(let d):
+            label.font = d == "'"
+                ? Theme.font(Metrics.functionFont, Theme.plain ? .medium : .semibold)
+                : Theme.font(21.5, Theme.plain ? .regular : .medium)
         case .space: label.font = spec.isSmartSpace ? Theme.font(13.5, .semibold) : Theme.font(12, .medium)
         default: label.font = Theme.font(Metrics.functionFont, Theme.plain ? .medium : .semibold)
         }
@@ -482,8 +485,9 @@ final class KeyView: UIView {
 
         let hasHint = !(hintLabel?.isHidden ?? true)
         let isBracket = Self.balancedBrackets.contains(spec.label)
+        let isT9Letters: Bool = { if case .t9(let d) = spec.action, d != "'" { return true }; return false }()
         let o = cjkPunctuationOffset(label.text, fontSize: label.font.pointSize, font: label.font)
-        let hintDrop: CGFloat = hasHint ? (spec.label.count >= 3 ? 4.0 : (isBracket ? 3.5 : 1.5)) : 0
+        let hintDrop: CGFloat = hasHint ? (isT9Letters ? 1.5 : (spec.label.count >= 3 ? 4.0 : (isBracket ? 3.5 : 1.5))) : 0
         let spaceLift: CGFloat = wantsNotch ? -2.5 : 0
         label.frame = f.insetBy(dx: 2, dy: 0).offsetBy(dx: o.x, dy: o.y + hintDrop + spaceLift)
         icon.frame = f
@@ -1243,13 +1247,14 @@ final class KeyboardView: UIView {
         // it can lay the view out again; with the new rows and the old key views that read past the end)
         if !(newRows.count == rows.count && zip(newRows, rows).allSatisfy({ $0.count == $1.count })) { flushHeldKeys() }
         let sameShape = newRows.count == rows.count && zip(newRows, rows).allSatisfy { a, b in
-            a.count == b.count && zip(a, b).allSatisfy { $0.width == $1.width && $0.action == $1.action }
+            a.count == b.count && zip(a, b).allSatisfy { $0.width == $1.width && ($0.action == .globe) == ($1.action == .globe) }
         }
         context = ctx
         rows = newRows
         if sameShape && keyViews.count == newRows.reduce(0, { $0 + $1.count }) {
-            // Labels only (shift state, return key title): update in place so in-flight touches survive.
+            // Labels / in-place actions (shift, return title, T9 composing 分词/重输): update in place so in-flight touches survive.
             for (kv, spec) in zip(keyViews, newRows.flatMap { $0 }) { kv.apply(spec, borders: ctx.keyBorders) }
+            setNeedsLayout()
         } else {
             rebuild()
         }
@@ -1294,21 +1299,28 @@ final class KeyboardView: UIView {
         }
     }
 
+    private var isGridPad: Bool {
+        (context?.page == .numpad) || (context?.page == .letters && context?.pinyinGrid == true && context?.chinese == true)
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
         guard !rows.isEmpty, bounds.width > 0, keyViews.count == rows.reduce(0, { $0 + $1.count }) else { return }
+        let gridPad = isGridPad
         let availH = max(0, bounds.height - topReach)
         let rawRowH = availH / CGFloat(rows.count)
         let rowH = min(68, rawRowH)
         let baseTop = topReach + max(0, availH - rowH * CGFloat(rows.count))
-        let sideInset: CGFloat = bounds.width > 500 ? Metrics.sideInsetLandscape : Metrics.sideInset
+        let sideInset: CGFloat = bounds.width > 500 ? Metrics.sideInsetLandscape : (gridPad ? 3.0 : Metrics.sideInset)
         let fullW = max(1, bounds.width - sideInset * 2)
         let activeOneHanded = bounds.width <= 500 ? oneHandedMode : 0
         let contentW = activeOneHanded == 0 ? fullW : (fullW * 0.84)
         let contentOriginX: CGFloat = activeOneHanded == 2 ? (bounds.width - sideInset - contentW) : sideInset
         let unit = contentW / 10
-        let gapX = Metrics.gapX
-        let gapY = rowH <= 60 ? min(12, max(8, (rowH * 0.20).rounded())) : min(14, max(12, (rowH * 0.22).rounded()))
+        let gapX: CGFloat = gridPad ? 4.5 : Metrics.gapX
+        let gapY: CGFloat = gridPad
+            ? (bounds.width > 500 ? 4.0 : 5.5)
+            : (rowH <= 60 ? min(12, max(8, (rowH * 0.20).rounded())) : min(14, max(12, (rowH * 0.22).rounded())))
         hitRects = []
         var i = 0
         var spatialKeys: [SpatialModel.Key] = []
@@ -1400,7 +1412,7 @@ final class KeyboardView: UIView {
     }
     /// Active horizontal content band `(originX, width)` in local bounds (matches narrowed 84% portrait one-handed deck).
     func activeContentSpan(forWidth w: CGFloat) -> (originX: CGFloat, width: CGFloat) {
-        let sideInset: CGFloat = w > 500 ? Metrics.sideInsetLandscape : Metrics.sideInset
+        let sideInset: CGFloat = w > 500 ? Metrics.sideInsetLandscape : (isGridPad ? 3.0 : Metrics.sideInset)
         let fullW = max(1, w - sideInset * 2)
         let activeOneHanded = w <= 500 ? oneHandedMode : 0
         guard activeOneHanded != 0 else { return (0, w) }
@@ -1556,7 +1568,18 @@ final class KeyboardView: UIView {
                 stats.emitted += 1
                 onAction?(kv.spec.action, nil)
             } else {
-                showPreview(tr, text: String(d), allowFunction: true)
+                let rapid = adaptivePreviewEnabled && lastCharDownTime > 0 && (time - lastCharDownTime) < Self.rapidPreviewThreshold
+                lastCharDownTime = time
+                if !rapid {
+                    showPreview(tr, text: kv.spec.label, allowFunction: true)
+                    lastPreviewShownForTests = (tr.preview != nil && tr.preview?.isHidden == false)
+                } else {
+                    lastPreviewShownForTests = false
+                }
+                tr.longPressTimer = schedule(after: 0.38, from: time) { [weak self, weak tr] _ in
+                    guard let self, let tr else { return }
+                    self.showAlt(tr)
+                }
             }
         case .char:
             // Preserve rapid burst (<130ms) popup suppression even when topRowDigits adds alt hints to q–p.
@@ -1760,27 +1783,56 @@ final class KeyboardView: UIView {
                     }
                 }
             }
+        case .t9 where tr.altShown:
+            if let popup = tr.altPopup, abs(p.x - tr.altAnchorX) > 6 {
+                let i = popup.index(at: p.x)
+                if i != popup.selected { popup.selected = i; onFeedback?(.altMoved, p) }
+            }
         case .t9(let d) where d != "'" && !tr.typedOnDown:
-            if let alt = kv.spec.alt {
+            // R128: Never trigger accidental quick-flick digits while actively composing Chinese pinyin.
+            // Idle vertical flick requires deliberate >= 22pt rise in a tight cone; long-press (0.38s) always offers [digit, letters...].
+            let composingNow = isComposing?() ?? false
+            if !composingNow, let alt = kv.spec.alt {
                 let rise = tr.start.y - p.y
                 let driftX = abs(p.x - tr.start.x)
-                let coneX = min(32.0, max(10.0, rise * 0.55))
-                if rise >= 16 && driftX <= coneX {
+                let coneX = min(20.0, max(8.0, rise * 0.40))
+                if rise >= 22 && driftX <= coneX {
                     kv.setHintLit(true)
                     if tr.flickedAlt == nil {
                         tr.flickedAlt = alt
+                        tr.longPressTimer?.invalidate()
                         showPreview(tr, text: alt, flicked: true, allowFunction: true)
                         onFeedback?(.altMoved, p)
                     }
+                    break
                 } else if tr.flickedAlt != nil && rise < 8 {
                     tr.flickedAlt = nil
                     kv.setHintLit(false)
-                    showPreview(tr, text: String(d), flicked: false, allowFunction: true)
+                    showPreview(tr, text: kv.spec.label, flicked: false, allowFunction: true)
                     onFeedback?(.altMoved, p)
-                } else if rise >= 6 && driftX <= coneX {
+                    break
+                } else if rise >= 8 && driftX <= coneX {
                     kv.setHintLit(true)
+                    break
                 } else if tr.flickedAlt == nil {
                     kv.setHintLit(false)
+                }
+            }
+            // Forgiving slide-to-neighbor across T9 cells before lift
+            if tr.flickedAlt == nil, let idx = keyIndex(at: p), idx < keyViews.count, idx != tr.keyIndex,
+               case .t9(let targetD) = keyViews[idx].spec.action, targetD != "'" {
+                if !tracked.values.contains(where: { $0 !== tr && $0.keyIndex == tr.keyIndex && !$0.finished }) { kv.pressed = false }
+                tr.longPressTimer?.invalidate()
+                tr.keyIndex = idx
+                keyViews[idx].pressed = true
+                recyclePreview(tr.preview); tr.preview = nil
+                showPreview(tr, text: keyViews[idx].spec.label, allowFunction: true)
+                lastPreviewShownForTests = (tr.preview != nil && tr.preview?.isHidden == false)
+                if keyViews[idx].spec.alt != nil {
+                    tr.longPressTimer = schedule(after: 0.38, from: time) { [weak self, weak tr] _ in
+                        guard let self, let tr else { return }
+                        self.showAlt(tr)
+                    }
                 }
             }
         case .shift:
@@ -1979,6 +2031,9 @@ final class KeyboardView: UIView {
         guard let i = keyViews.firstIndex(where: { $0.spec.action == action }), i < hitRects.count else { return nil }
         return (keyViews[i].frame, hitRects[i])
     }
+    func keyViewIdentityForTests(_ action: KeyAction) -> ObjectIdentifier? {
+        keyViews.first(where: { $0.spec.action == action }).map(ObjectIdentifier.init)
+    }
 
     override var isHidden: Bool { didSet { if isHidden && !oldValue { cancelAllTouches() } } }
     override func didMoveToWindow() {
@@ -2116,7 +2171,9 @@ final class KeyboardView: UIView {
                 onAction?(.page(returnPage), nil)
             }
         case .t9:
-            if let flick = tr.flickedAlt {
+            if tr.altShown, chosen < tr.altOptions.count {
+                onAction?(.char(tr.altOptions[chosen]), nil)
+            } else if let flick = tr.flickedAlt {
                 onAction?(.char(flick), nil)
             } else {
                 onAction?(kv.spec.action, nil)

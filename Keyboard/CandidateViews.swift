@@ -4209,9 +4209,9 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        scrollBox.frame = bounds.insetBy(dx: 0, dy: 2)
+        scrollBox.frame = bounds.insetBy(dx: 0, dy: 1)
         scroll.frame = scrollBox.bounds
-        let rowH: CGFloat = bounds.height < 135 ? 32 : 38
+        let rowH: CGFloat = bounds.height < 135 ? 34 : 44
         let insetX: CGFloat = 3.5
         let btnW = max(0, bounds.width - insetX * 2)
         let neededDivs = max(0, shown - 2)

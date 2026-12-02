@@ -144,10 +144,10 @@ public final class Decoder {
     /// When the keys as typed lead, a corrected whole reading at most this far below comes second (0: off).
     public var alternateMargin = 8.0
     public var beam = 4
-    /// Long sentences (≥ 6 taps) widen the beam slightly so early ambiguities survive for later collocation scoring.
-    public var longBeam = 6
-    /// 九宫格 keeps more partial sentences per position (each key reads several ways; measured better, full keyboard not)
-    public var t9Beam = 18
+    /// Long sentences (≥ 6 taps) widen the beam so early ambiguities and multi-error paths survive for later context.
+    public var longBeam = 12
+    /// 九宫格 keeps more partial sentences per position (each key reads several ways; R127 set to 20).
+    public var t9Beam = 20
     /// 模糊音 (全拼 & 九宫格): z/zh, c/ch, s/sh, n/l, f/h, r/l, an/ang, en/eng, in/ing (default off).
     public var fuzzyPinyin = false
     public var fuzzyPenalty = 1.15
@@ -204,6 +204,8 @@ public final class Decoder {
         let ids: [UInt16]
         let cuts: [Int]           // end tap of each syllable
         let kinds: [UInt8]
+        var swapOut: UInt16 = 0   // coupled cross-syllable boundary swap tag emitted by this edge
+        var swapIn: UInt16 = 0    // coupled cross-syllable boundary swap tag required from previous edge
     }
 
     // MARK: - Spans
@@ -218,7 +220,20 @@ public final class Decoder {
     /// Whether this decode keeps corrected syllables in their own class (set by `spans`).
     private var classes = false
 
+    /// General span-level minimum log-probability (ln 0.005 ≈ -5.30) so single-character and noisy-sentence spans
+    /// stay clean and fast while `wideAlternatives` exposes deeper physical neighbours exclusively for word-driven 1-edit matching.
+    public var spanMinLogP = -5.30
+
     private func alternatives(_ t: Tap) -> [(key: Character, logp: Double)] {
+        if t.group { return t.alternatives }
+        guard correctionEnabled else { return [(t.key, 0.0)] }
+        var out: [(key: Character, logp: Double)] = []
+        for a in t.alternatives {
+            if a.key == t.key || (a.logp >= spanMinLogP && out.count < 4) { out.append(a) }
+        }
+        return out
+    }
+    private func wideAlternatives(_ t: Tap) -> [(key: Character, logp: Double)] {
         t.group ? t.alternatives : correctionEnabled ? t.alternatives : [(t.key, 0.0)]
     }
     /// Whether reading tap `t` as key `k` is a correction (never for a 九宫格 key: all its letters are meant).
@@ -402,7 +417,10 @@ public final class Decoder {
     public var xiaoheSkipDoublePenalty = 5.0
     @inline(__always) private func skipCost(_ taps: [Tap], _ k: Int) -> Double {
         let doubled = k > 0 && taps[k - 1].key == taps[k].key || k + 1 < taps.count && taps[k + 1].key == taps[k].key
-        if scheme == .xiaohe { return doubled ? xiaoheSkipDoublePenalty : xiaoheSkipPenalty }
+        if scheme == .xiaohe {
+            let evenSentenceExtra = (taps.count >= 6 && taps.count % 2 == 0) ? 2.5 : 0.0
+            return (doubled ? xiaoheSkipDoublePenalty : xiaoheSkipPenalty) + evenSentenceExtra
+        }
         return doubled ? skipDoublePenalty : skipPenalty
     }
 
@@ -411,20 +429,36 @@ public final class Decoder {
         var children: [Character: TrieNode] = [:]
         var ids: [UInt16] = []          // syllables spelled exactly by this path
         var below: [UInt16] = []        // every syllable spelled through this node (for a half-typed syllable)
+        var maxWeight: Int = Int(Int16.min) // highest single-char score among syllables under this node (for deterministic T9 tie-breaking)
     }
     private lazy var trie: TrieNode = {
         let root = TrieNode()
         for (i, s) in lexicon.syllables.enumerated() {
+            let sid = UInt16(i)
+            let w = lexicon.singles(sid).map { Int(lexicon.entry($0).score) }.max() ?? Int(Int16.min)
             var node = root
+            if w > node.maxWeight { node.maxWeight = w }
             for c in s {
                 let next = node.children[c] ?? TrieNode()
                 node.children[c] = next
                 node = next
-                node.below.append(UInt16(i))
+                node.below.append(sid)
+                if w > node.maxWeight { node.maxWeight = w }
             }
-            node.ids.append(UInt16(i))
+            node.ids.append(sid)
         }
         return root
+    }()
+
+    /// For a missing initial followed immediately by literal tap `c`, all grandchild TrieNodes reachable as `trie -> initial -> c`.
+    private lazy var missingInitialAfterFirstTap: [Character: [TrieNode]] = {
+        var map: [Character: [TrieNode]] = [:]
+        for (_, initNode) in trie.children {
+            for (c, secondNode) in initNode.children {
+                map[c, default: []].append(secondNode)
+            }
+        }
+        return map
     }()
 
     /// Precomputed O(1) fuzzy syllable table for z/zh, c/ch, s/sh, n/l, f/h, r/l, an/ang, en/eng, in/ing.
@@ -466,6 +500,8 @@ public final class Decoder {
     }()
     private static let initials: Set<Character> = Set("bpmfdtnlgkhjqxrzcswy")
     private static let vowels: Set<Character> = Set("aeiouv")
+    /// 全拼: cost of a missing first letter (initial) of a syllable (R127).
+    public var missingInitialPenalty = 9.0
     /// 全拼: extra cost of growing a fully spelled syllable into a longer one (xian → xiang).
     public var completionPenalty = 2.5
     /// On the full keyboard the keys spell exactly what was meant: when they already end on a whole syllable, a
@@ -482,7 +518,7 @@ public final class Decoder {
                 if (best[k]?.spatial ?? -.infinity) < s.spatial { best[k] = s }
             }
             // walk the trie with every plausible key per tap
-            struct State { let node: TrieNode; let score: Double; let corrected: Bool; var skipped = false }
+            struct State { let node: TrieNode; let score: Double; let corrected: Bool; var skipped = false; var missingInit = false }
             var states = [State(node: trie, score: 0, corrected: false)]
             var j1: [State] = [], j2: [State] = []
             var pos = i
@@ -490,6 +526,12 @@ public final class Decoder {
                 var next: [State] = []
                 let t = taps[pos]
                 for st in states {
+                    if st.missingInit {
+                        if let child = st.node.children[t.key] {
+                            next.append(State(node: child, score: st.score, corrected: true, skipped: true, missingInit: true))
+                        }
+                        continue
+                    }
                     for (k, l) in alternatives(t) {
                         guard let child = st.node.children[k] else { continue }
                         next.append(State(node: child, score: st.score + spatialWeight * l, corrected: st.corrected || isCorrection(k, t),
@@ -498,13 +540,22 @@ public final class Decoder {
                     // 多按了一个键: this key read as a slip, once per syllable — inside it, or right after it (the
                     // next syllable then starts on the following key); never as the syllable's first key
                     if skipEnabled, !t.group, !st.skipped, st.node !== trie {
-                        next.append(State(node: st.node, score: st.score - skipCost(taps, pos), corrected: true, skipped: true))
+                        let mergeExtra = (!st.node.ids.isEmpty && pos > i && t.key != taps[pos - 1].key
+                                          && Self.initials.contains(t.key) && t.key != "n" && t.key != "g" && t.key != "r") ? 3.5 : 0.0
+                        next.append(State(node: st.node, score: st.score - skipCost(taps, pos) - mergeExtra, corrected: true, skipped: true))
                     }
                   // 相邻换位 (全拼): 两个相邻键顺序打反 (nihoa → nihao, womne → women, zhnog → zhong), once per syllable
                    if transposeEnabled, !t.group, !st.skipped, pos + 1 < n, !taps[pos + 1].group,
                       t.key != taps[pos + 1].key, !boundaries.contains(pos + 1),
                     let c1 = st.node.children[taps[pos + 1].key], let c2 = c1.children[t.key] {
                         j2.append(State(node: c2, score: st.score - transposePenalty, corrected: true, skipped: true))
+                    }
+                }
+                // R127: O(1) lookup for missing first letter (initial) followed immediately by literal taps[i]
+                if pos == i, skipEnabled, correctionEnabled, !t.group, n >= 4, n <= 28,
+                   let mNodes = missingInitialAfterFirstTap[t.key] {
+                    for mn in mNodes {
+                        next.append(State(node: mn, score: -missingInitialPenalty, corrected: true, skipped: true, missingInit: true))
                     }
                 }
                 // 漏按了一个键: a letter the keys skipped (don for dong, tia for tian), once per syllable like a slip
@@ -534,9 +585,14 @@ public final class Decoder {
                         next = next.filter { $0.score >= top - (($0.skipped) ? margin : pruneMargin) }
                     }
                 }
-                if next.count > 24 {
+                if t.group {
+                    if next.count > 64 {
+                        next.sort { $0.score != $1.score ? $0.score > $1.score : $0.node.maxWeight > $1.node.maxWeight }
+                        next = Array(next.prefix(64))
+                    }
+                } else if next.count > 32 {
                     let plain = next.filter { !$0.skipped }.sorted { $0.score > $1.score }.prefix(20)
-                    let slips = next.filter { $0.skipped }.sorted { $0.score > $1.score }.prefix(24 - plain.count)
+                    let slips = next.filter { $0.skipped }.sorted { $0.score > $1.score }.prefix(max(12, 32 - plain.count))
                     next = Array(plain) + Array(slips)
                 }
                 pos += 1
@@ -544,8 +600,9 @@ public final class Decoder {
                 swap(&j1, &j2)
                 for st in next {
                     let cost = st.score - (st.corrected ? correctionPenalty : 0)
+                    let kind: UInt8 = st.missingInit ? 5 : (st.skipped ? 3 : 0)
                     for id in st.node.ids {
-                        emit(Span(end: pos, id: id, spatial: cost, corrected: st.corrected, kind: st.skipped ? 3 : 0))
+                        emit(Span(end: pos, id: id, spatial: cost, corrected: st.corrected, kind: kind))
                         if fuzzyPinyin, !st.corrected {
                             for fid in fuzzySyllableMap[Int(id)] {
                                 emit(Span(end: pos, id: fid, spatial: cost - fuzzyPenalty, corrected: false, kind: 0))
@@ -685,9 +742,9 @@ public final class Decoder {
         let stride_ = n + 1
         var bucketList = [[Edge]](repeating: [], count: stride_ * stride_)
         var floorArr = [Double](repeating: -.infinity, count: stride_ * stride_ * 2)
-        // 九宫格 input is far more ambiguous per key: keep more words per span
+        // 九宫格 input is far more ambiguous per key: keep more words per span (小鹤 4×, 全拼 2×)
         let keypad = taps.contains { $0.group }
-        let wide = keypad ? (scheme == .xiaohe ? 4 : 1) : 1
+        let wide = keypad ? (scheme == .xiaohe ? 4 : 2) : 1
         // 九宫格: every key is 3–4 letters, so a weak word (one the lexicon only lists, with no frequency of its own)
         // fits the keys far more often by accident than it is meant; there words need a little real weight
         let minWord = keypad ? t9MinWordScore : -Double.infinity
@@ -820,6 +877,17 @@ public final class Decoder {
                 } else if len >= 3, syl == 0, !englishEdges.contains(where: { $0.end == j + 1 }) {
                     foreignSpans.insert(i * 1024 + j + 1)
                 }
+                // R127: caution when a greedy -s plural (e.g. "sheets") steals the initial "s" of a following Chinese syllable (e.g. "shao")
+                if scheme == .quanpin, len >= 4, word.hasSuffix("s"), j + 1 < n,
+                   let nextChar = letters[j + 1].first,
+                   trie.children["s"]?.children[nextChar] != nil,
+                   english.exact(String(word.dropLast())) != nil {
+                    cost += 4.2
+                }
+                // R127: prevent 2-letter acronyms (UI, AI, HR) from hijacking single Xiaohe syllables (是, 爱, 好) inside sentences
+                if scheme == .xiaohe && len == 2 && syl == 1 && word != "ok" {
+                    cost += 3.5
+                }
                 let score = mixedA + mixedB * w.zipf - wordPenalty - cost + (cased ? mixedCasedBonus : 0)
                 englishEdges.append(Edge(start: i, end: j + 1, score: score, corrected: false, entry: -1, userText: w.display,
                                          ids: [], cuts: [j + 1], kinds: [0]))
@@ -859,15 +927,55 @@ public final class Decoder {
             }
         }
 
+        // R127: Word-driven wide 1-edit neighbour table for 小鹤 (captures vertical/diagonal centre-key slips
+        // across ANY syllable position of a 2–4 char lexicon word, with zero single-char noise).
+        var wideSpans = [[Span]](repeating: [], count: n)
+        var wideSlot = [Int32]()
+        let useWideXiaohe = scheme == .xiaohe && correctionEnabled && !keypad && n >= 4
+        if useWideXiaohe {
+            wideSlot = [Int32](repeating: -1, count: n * S)
+            for i in 0..<(n - 1) where reach[i] {
+                let a = taps[i], b = taps[i + 1]
+                let altsA = wideAlternatives(a), altsB = wideAlternatives(b)
+                let la0 = altsA.first(where: { $0.key == a.key })?.logp ?? 0
+                let lb0 = altsB.first(where: { $0.key == b.key })?.logp ?? 0
+                var best: [UInt16: Span] = [:]
+                func consider(_ ka: Character, _ la: Double, _ kb: Character, _ lb: Double) {
+                    let ids = lexicon.syllables(forCode: ka, kb)
+                    guard !ids.isEmpty else { return }
+                    let s = spatialWeight * (la + lb) - correctionPenalty
+                    for id in ids {
+                        // skip if spansFrom[i] already holds this syllable at >= s
+                        let si = slot[i * S + Int(id)]
+                        if si >= 0, groups[i][Int(si)].spans.contains(where: { $0.end == i + 2 && $0.spatial >= s }) { continue }
+                        if (best[id]?.spatial ?? -.infinity) < s {
+                            best[id] = Span(end: i + 2, id: id, spatial: s, corrected: true, kind: 0, oneEdit: true)
+                        }
+                    }
+                }
+                for (ka, la) in altsA where ka != a.key { consider(ka, la, b.key, lb0) }
+                for (kb, lb) in altsB where kb != b.key { consider(a.key, la0, kb, lb) }
+                if !best.isEmpty {
+                    let list = best.values.sorted { $0.spatial > $1.spatial }
+                    wideSpans[i] = list
+                    for (idx, sp) in list.enumerated() { wideSlot[i * S + Int(sp.id)] = Int32(idx) }
+                }
+            }
+        }
+
+        var swapEdges: [Edge] = []
         for i in 0..<n where reach[i] {
-            // 跨音节换位 (小鹤): 词驱动 4 键跨界换位 (nhic → ni + hc = 你好)，只对两音节词库词生效
-            if scheme == .xiaohe, transposeEnabled, correctionEnabled, i + 4 <= n {
+            // 跨音节换位 (小鹤): 词驱动 4 键跨界换位 (nhic → ni + hc = 你好)，支持 2–4 字词及词间边界耦合换位
+            if scheme == .xiaohe, transposeEnabled, correctionEnabled, !keypad, i + 4 <= n {
                 let a = taps[i], b = taps[i + 1], c = taps[i + 2], d = taps[i + 3]
-                if !a.group, !b.group, !c.group, !d.group, b.key != c.key {
+                if !a.group, !b.group, !c.group, !d.group, b.key != c.key,
+                   (a.alternatives.first?.logp ?? 0) > -0.25, (b.alternatives.first?.logp ?? 0) > -0.25,
+                   (c.alternatives.first?.logp ?? 0) > -0.25, (d.alternatives.first?.logp ?? 0) > -0.25 {
                     let s1s = lexicon.syllables(forCode: a.key, c.key)
                     let s2s = lexicon.syllables(forCode: b.key, d.key)
                     if !s1s.isEmpty && !s2s.isEmpty {
                         let sp = -correctionPenalty - xiaoheTransposePenalty
+                        let swapTag = UInt16(((i + 2) << 1) | 1)
                         for s1 in s1s {
                             for s2 in s2s {
                                 let follow = lexicon.followers(first: s1, second: s2)
@@ -878,6 +986,71 @@ public final class Decoder {
                                     guard accepts(i, i + 4, 2, base + sp) else { break }
                                     insert(Edge(start: i, end: i + 4, score: base + sp, corrected: true, entry: idx,
                                                 userText: nil, ids: [], cuts: [i + 2, i + 4], kinds: [3, 3]))
+                                }
+                                if !follow.longer.isEmpty && i + 6 <= n {
+                                    for idx in follow.longer {
+                                        let e = lexicon.entry(idx)
+                                        let score = Double(e.score) / 100
+                                        if score < minWord { break }
+                                        let third = Int(lexicon.syllable(e, 2))
+                                        guard slot[(i + 4) * S + third] >= 0 else { continue }
+                                        let base = score - wordPenalty
+                                        walkExactTail({ self.lexicon.syllable(e, $0) }, count: e.sylCount,
+                                                      cut0: i + 2, kind0: 3, cut1: i + 4, kind1: 3, sp12: sp) { end, tsp, cuts, kinds in
+                                            guard accepts(i, end, cuts.count, base + tsp) else { return }
+                                            insert(Edge(start: i, end: end, score: base + tsp, corrected: true, entry: idx,
+                                                        userText: nil, ids: [], cuts: cuts, kinds: kinds))
+                                        }
+                                    }
+                                }
+                            }
+                            // Inter-word boundary swap left half: single char ending at i + 2, emitting swapTag
+                            for idx in lexicon.singles(s1).prefix(6) {
+                                let score = Double(lexicon.entry(idx).score) / 100
+                                if score < 7.5 { break }
+                                swapEdges.append(Edge(start: i, end: i + 2, score: score - wordPenalty + sp, corrected: true,
+                                                      entry: idx, userText: nil, ids: [], cuts: [i + 2], kinds: [3], swapOut: swapTag))
+                            }
+                            // Inter-word boundary swap left half: 2-syllable word starting at i - 2, ending at i + 2
+                            if i >= 2 && reach[i - 2] {
+                                for (s0, prevs) in groups[i - 2] {
+                                    let follow0 = lexicon.followers(first: s0, second: s1)
+                                    if !follow0.pairs.isEmpty {
+                                        for p0 in prevs where p0.kind == 0 && !p0.corrected && p0.end == i {
+                                            for idx in follow0.pairs.prefix(4) {
+                                                let score = Double(lexicon.entry(idx).score) / 100
+                                                if score < 8.5 { break }
+                                                swapEdges.append(Edge(start: i - 2, end: i + 2, score: score - wordPenalty + p0.spatial + sp,
+                                                                      corrected: true, entry: idx, userText: nil, ids: [],
+                                                                      cuts: [i, i + 2], kinds: [0, 3], swapOut: swapTag))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        // Inter-word boundary swap right half: single char or multi-char word starting at i + 2, consuming swapTag
+                        for s2 in s2s {
+                            for idx in lexicon.singles(s2).prefix(6) {
+                                let score = Double(lexicon.entry(idx).score) / 100
+                                if score < 7.5 { break }
+                                swapEdges.append(Edge(start: i + 2, end: i + 4, score: score - wordPenalty, corrected: true,
+                                                      entry: idx, userText: nil, ids: [], cuts: [i + 4], kinds: [3], swapIn: swapTag))
+                            }
+                            if i + 6 <= n {
+                                for (s3, thirds) in groups[i + 4] {
+                                    let follow = lexicon.followers(first: s2, second: s3)
+                                    if !follow.pairs.isEmpty {
+                                        for t3 in thirds where t3.kind == 0 && !t3.corrected {
+                                            for idx in follow.pairs.prefix(4) {
+                                                let score = Double(lexicon.entry(idx).score) / 100
+                                                if score < 8.5 { break }
+                                                swapEdges.append(Edge(start: i + 2, end: t3.end, score: score - wordPenalty + t3.spatial,
+                                                                      corrected: true, entry: idx, userText: nil, ids: [],
+                                                                      cuts: [i + 4, t3.end], kinds: [3, 0], swapIn: swapTag))
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -906,8 +1079,8 @@ public final class Decoder {
                 let inForeign = first.kind >= 3 && foreignSpans.contains(i * 1024 + firstEnd)
                 let fsp = first.spatial - (inForeign ? mixedSlipPenalty : 0)
                 // Single characters (best first: stop at the first that no longer makes the cut). An abbreviation
-                // is never a one-character word.
-                if first.kind != 2 {
+                // (kind 2) or missing-initial span (kind 5) is never a one-character word.
+                if first.kind != 2 && first.kind != 5 {
                     for idx in lexicon.singles(first.id) {
                         let base = Double(lexicon.entry(idx).score) / 100 - wordPenalty
                         guard accepts(i, firstEnd, 1, base + fsp) else { break }
@@ -984,9 +1157,131 @@ public final class Decoder {
                         chains({ u.ids[$0] }, count: L, first: first, base: base) { end, sp, corr, cuts, kinds in
                             // a learned word's boost never pays for reading a key as a slip (it would take over
                             // readings the keys spell exactly)
-                            if kinds.contains(3) { return }
+                            if kinds.contains(where: { $0 >= 3 }) { return }
                             insert(Edge(start: i, end: end, score: base + sp, corrected: corr, entry: -1, userText: u.text,
                                         ids: u.ids, cuts: cuts, kinds: kinds))
+                        }
+                    }
+                }
+            }
+            // R127: Word-driven wide 1-edit recovery (runs AFTER clean spans so we never overwrite a clean lexicon word on [i, end])
+            if useWideXiaohe && i + 4 <= n {
+                let wideMinWord = max(minWord, 8.2)
+                @inline(__always) func hasCleanLexiconWord(_ start: Int, _ end: Int) -> Bool {
+                    bucketList[start * stride_ + end].contains { !$0.corrected && $0.entry >= 0 && lexicon.entry($0.entry).score >= 650 }
+                }
+                let clean4 = hasCleanLexiconWord(i, i + 4)
+                // Case A: 1st syllable in wideSpans[i], 2nd+ exact
+                for w1 in wideSpans[i] {
+                    let inForeign1 = foreignSpans.contains(i * 1024 + i + 2)
+                    let fsp1 = w1.spatial - (inForeign1 ? mixedSlipPenalty : 0)
+                    for (sid, seconds) in groups[i + 2] {
+                        guard let s2 = seconds.first(where: { !$0.corrected && $0.kind == 0 && $0.end == i + 4 }) else { continue }
+                        let follow = lexicon.followers(first: w1.id, second: sid)
+                        let pairSp = fsp1 + s2.spatial - (foreignSpans.contains(i * 1024 + i + 4) ? mixedSlipPenalty : 0)
+                        if !clean4 {
+                            for idx in follow.pairs {
+                                let score = Double(lexicon.entry(idx).score) / 100
+                                if score < wideMinWord { break }
+                                let base = score - wordPenalty
+                                guard accepts(i, i + 4, 2, base + pairSp) else { break }
+                                insert(Edge(start: i, end: i + 4, score: base + pairSp, corrected: true, entry: idx,
+                                            userText: nil, ids: [], cuts: [i + 2, i + 4], kinds: [0, 0]))
+                            }
+                        }
+                        if !follow.longer.isEmpty && i + 6 <= n {
+                            for idx in follow.longer {
+                                let e = lexicon.entry(idx)
+                                let score = Double(e.score) / 100
+                                if score < wideMinWord { break }
+                                let third = Int(lexicon.syllable(e, 2))
+                                guard slot[(i + 4) * S + third] >= 0 else { continue }
+                                let base = score - wordPenalty
+                                walkExactTail({ self.lexicon.syllable(e, $0) }, count: e.sylCount,
+                                              cut0: i + 2, kind0: 0, cut1: i + 4, kind1: 0, sp12: pairSp) { end, sp, cuts, kinds in
+                                    guard !hasCleanLexiconWord(i, end), accepts(i, end, cuts.count, base + sp) else { return }
+                                    insert(Edge(start: i, end: end, score: base + sp, corrected: true, entry: idx,
+                                                userText: nil, ids: [], cuts: cuts, kinds: kinds))
+                                }
+                            }
+                        }
+                    }
+                }
+                // Case B: 1st syllable exact, 2nd or 3rd/4th syllable wide 1-edit
+                for first in spansFrom[i] where !first.corrected && first.kind == 0 && first.end == i + 2 {
+                    // B1: 2nd syllable in wideSpans[i + 2]
+                    for w2 in wideSpans[i + 2] {
+                        let follow = lexicon.followers(first: first.id, second: w2.id)
+                        let pairSp = first.spatial + w2.spatial - (foreignSpans.contains(i * 1024 + i + 4) ? mixedSlipPenalty : 0)
+                        if !clean4 {
+                            for idx in follow.pairs {
+                                let score = Double(lexicon.entry(idx).score) / 100
+                                if score < wideMinWord { break }
+                                let base = score - wordPenalty
+                                guard accepts(i, i + 4, 2, base + pairSp) else { break }
+                                insert(Edge(start: i, end: i + 4, score: base + pairSp, corrected: true, entry: idx,
+                                            userText: nil, ids: [], cuts: [i + 2, i + 4], kinds: [0, 0]))
+                            }
+                        }
+                        if !follow.longer.isEmpty && i + 6 <= n {
+                            for idx in follow.longer {
+                                let e = lexicon.entry(idx)
+                                let score = Double(e.score) / 100
+                                if score < wideMinWord { break }
+                                let third = Int(lexicon.syllable(e, 2))
+                                guard slot[(i + 4) * S + third] >= 0 else { continue }
+                                let base = score - wordPenalty
+                                walkExactTail({ self.lexicon.syllable(e, $0) }, count: e.sylCount,
+                                              cut0: i + 2, kind0: 0, cut1: i + 4, kind1: 0, sp12: pairSp) { end, sp, cuts, kinds in
+                                    guard !hasCleanLexiconWord(i, end), accepts(i, end, cuts.count, base + sp) else { return }
+                                    insert(Edge(start: i, end: end, score: base + sp, corrected: true, entry: idx,
+                                                userText: nil, ids: [], cuts: cuts, kinds: kinds))
+                                }
+                            }
+                        }
+                    }
+                    // B2: 1st & 2nd exact, 3rd or 4th syllable in wideSpans
+                    if i + 6 <= n {
+                        for (sid, seconds) in groups[i + 2] {
+                            guard let s2 = seconds.first(where: { !$0.corrected && $0.kind == 0 && $0.end == i + 4 }) else { continue }
+                            let follow = lexicon.followers(first: first.id, second: sid)
+                            if follow.longer.isEmpty { continue }
+                            let sp12 = first.spatial + s2.spatial
+                            for idx in follow.longer {
+                                let e = lexicon.entry(idx)
+                                let L = e.sylCount
+                                guard i + L * 2 <= n else { continue }
+                                let score = Double(e.score) / 100
+                                if score < wideMinWord { break }
+                                var totalSp = sp12
+                                var usedWide = false
+                                var ok = true
+                                var pos = i + 4
+                                var cuts = [i + 2, i + 4]
+                                let kinds = [UInt8](repeating: 0, count: L)
+                                for k in 2..<L {
+                                    let syl = Int(lexicon.syllable(e, k))
+                                    let si = slot[pos * S + syl]
+                                    if si >= 0, let exactS = groups[pos][Int(si)].spans.first(where: { !$0.corrected && $0.kind == 0 && $0.end == pos + 2 }) {
+                                        totalSp += exactS.spatial
+                                    } else if !usedWide {
+                                        let wi = wideSlot[pos * S + syl]
+                                        if wi >= 0 {
+                                            totalSp += wideSpans[pos][Int(wi)].spatial
+                                            usedWide = true
+                                        } else { ok = false; break }
+                                    } else { ok = false; break }
+                                    pos += 2
+                                    cuts.append(pos)
+                                }
+                                if ok && usedWide && !hasCleanLexiconWord(i, pos) {
+                                    let base = score - wordPenalty
+                                    if accepts(i, pos, L, base + totalSp) {
+                                        insert(Edge(start: i, end: pos, score: base + totalSp, corrected: true, entry: idx,
+                                                    userText: nil, ids: [], cuts: cuts, kinds: kinds))
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -1003,8 +1298,9 @@ public final class Decoder {
             }
         }
 
-        edges.reserveCapacity(edges.count + englishEdges.count + 1)
+        edges.reserveCapacity(edges.count + englishEdges.count + swapEdges.count + 1)
         for e in englishEdges { ending[e.end].append(edges.count); edges.append(e) }
+        for e in swapEdges { ending[e.end].append(edges.count); edges.append(e) }
         // 句末多按: the last key, on its own, read as a slip after whatever the keys before it read (an empty word)
         if scheme == .quanpin, skipEnabled, tailSlipEnabled, correctionEnabled, n >= 3, reach[n - 1],
            !taps.contains(where: { $0.group }), taps[n - 1].key != "'" {
@@ -1015,7 +1311,7 @@ public final class Decoder {
         }
 
         // K-best Viterbi over the word lattice (once unrestricted, once literal-only)
-        struct Path { var score: Double; var edges: [Int]; var corrected: Bool }
+        struct Path { var score: Double; var edges: [Int]; var corrected: Bool; var swapOut: UInt16 = 0 }
         // the characters of each edge's word, decoded once (the language model reads them for every transition)
         var edgeChars = [[Character]?](repeating: nil, count: edges.count)
         func chars(_ ei: Int) -> [Character] {
@@ -1025,7 +1321,7 @@ public final class Decoder {
             edgeChars[ei] = c
             return c
         }
-        // per-context normalisation of the language model: on the full keyboard (九宫格 measured no better with it)
+        // per-context normalisation of the language model: on the full keyboard (九宫格 measured better without it)
         grammar?.massWeight = keypad ? 0 : contextNormalisation
         grammar?.resetMassBudget()
         /// The language-model score (and local word-pair transition boost) of word `ei` after `prev` (or `leftContext`).
@@ -1033,7 +1329,13 @@ public final class Decoder {
             guard edges[ei].userText?.isEmpty != true else { return 0 }
             var ctx: [Character] = []
             var k = prev.count - 1
-            while ctx.count < 4 && k >= 0 { ctx.insert(contentsOf: chars(prev[k]), at: 0); k -= 1 }
+            while ctx.count < 4 && k >= 0 {
+                let c = chars(prev[k])
+                if !c.isEmpty && !(scheme == .quanpin && c.count >= 4 && c.allSatisfy({ $0.isASCII })) {
+                    ctx.insert(contentsOf: c, at: 0)
+                }
+                k -= 1
+            }
             if ctx.count < 4 { ctx.insert(contentsOf: leftContext.suffix(4 - ctx.count), at: 0) }
             let wChars = chars(ei)
             var lift = 0.0
@@ -1055,7 +1357,8 @@ public final class Decoder {
             }
             return lift
         }
-        let width = keypad ? t9Beam : (n >= 6 ? max(beam, longBeam) : beam)
+        let effLongBeam = scheme == .quanpin ? longBeam : min(longBeam, 6)
+        let width = keypad ? t9Beam : ((n >= 6 && n <= 28) ? max(beam, effLongBeam) : beam)
         func bestPaths(literalOnly: Bool) -> [Path] {
             var paths = [[Path]](repeating: [], count: n + 1)
             paths[0] = [Path(score: 0, edges: [], corrected: false)]
@@ -1064,14 +1367,33 @@ public final class Decoder {
                 for ei in ending[j] {
                     let e = edges[ei]
                     if literalOnly && e.corrected { continue }
+                    if j == n && e.swapOut != 0 { continue }
                     for p in paths[e.start] {
+                        if p.swapOut != e.swapIn { continue }
                         cands.append(Path(score: p.score + e.score + link(p.edges, ei), edges: p.edges + [ei],
-                                          corrected: p.corrected || e.corrected))
+                                          corrected: p.corrected || e.corrected, swapOut: e.swapOut))
                     }
                 }
                 cands.sort { $0.score > $1.score }
-                // the whole input keeps twice the beam: readings set aside as duplicates make room for the next ones
-                paths[j] = Array(cands.prefix(j == n && dedupeLastCharacter ? 2 * width : width))
+                let keep = j == n && dedupeLastCharacter ? 2 * width : width
+                if scheme == .quanpin && !literalOnly && !keypad && j < n && n >= 10 && n <= 28 && cands.count > keep {
+                    // Reserve up to 4 beam slots for the best corrected partial paths on long sentences so a first-half
+                    // correction survives to combine with a second-half error.
+                    var kept = Array(cands.prefix(keep))
+                    let corrCount = kept.reduce(0) { $0 + ($1.corrected ? 1 : 0) }
+                    if corrCount < 4 {
+                        let extraCorr = cands[keep...].filter { $0.corrected }.prefix(4 - corrCount)
+                        if !extraCorr.isEmpty {
+                            let replaceCount = min(extraCorr.count, max(0, kept.count - 4))
+                            if replaceCount > 0 {
+                                kept.replaceSubrange((kept.count - replaceCount)..<kept.count, with: extraCorr.prefix(replaceCount))
+                            }
+                        }
+                    }
+                    paths[j] = kept
+                } else {
+                    paths[j] = Array(cands.prefix(keep))
+                }
             }
             return paths[n]
         }
@@ -1257,7 +1579,7 @@ public final class Decoder {
             for end in stride(from: n - 1, through: 1, by: -1) {
                 // a word on its own never reads a key as a slip: picked from the strip it would swallow the next
                 // word's first key (我们回 taking the j of jin)
-                let list = ending[end].filter { edges[$0].start == 0 && !edges[$0].kinds.contains(3) && !edges[$0].kinds.contains(4) }
+                let list = ending[end].filter { edges[$0].start == 0 && !edges[$0].kinds.contains(where: { $0 >= 3 }) }
                     .sorted { edges[$0].score > edges[$1].score }
                 for ei in list {
                     let e = edges[ei]

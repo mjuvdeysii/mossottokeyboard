@@ -193,6 +193,8 @@ enum KeyboardTests {
         r124FoundationLexiconAndFlatPlainGate(window)
         r125CompanionKeyboardStatusDetectionGate(window)
         r126BrandLaunchT9NumpadIconsAndNoticesGate(window)
+        r127CommercialEngineAccuracyGate(window)
+        r128FlagshipNineKeyExperienceGate(window)
         fuzz(window)
         KeyboardSettings.shared.scheme = saved.0; KeyboardSettings.shared.pinyinGrid = saved.1; KeyboardSettings.shared.english = saved.2
         report.insert(failures == 0 ? "ALL PASS (\(report.count) checks)" : "FAILURES \(failures)", at: 0)
@@ -4394,7 +4396,7 @@ enum KeyboardTests {
         let clearedOk = reloaded.bigramCountForTests == 0
             && !FileManager.default.fileExists(atPath: bigramFile.path)
 
-        let beamOk = decoder.longBeam == 6 && decoder.longBeam >= decoder.beam
+        let beamOk = decoder.longBeam == 12 && decoder.longBeam >= decoder.beam
         decoder.user = nil
         decoder.leftContext = []
         let longXiaohe = decoder.decode("nihcdajx".map { Tap.exact($0) })
@@ -5999,6 +6001,140 @@ enum KeyboardTests {
         log(compsValid && noticesRenderOk,
             "r126.Open-source notices expose 6 structured components with verbatim licenses and render cleanly in Day/Night",
             "count=\(comps.count) valid=\(compsValid) day=\(noticesDay) night=\(noticesNight)")
+    }
+
+    /// R127: Commercial-grade engine accuracy upgrades — upgraded mixed-English dictionary,
+    /// Quanpin O(1) missing-initial & syllable-boundary merge protection, Xiaohe coupled cross-syllable
+    /// transpose + word-driven wide 1-edit recovery, and clean odd-key continuation (`keyil` -> `可以了`).
+    static func r127CommercialEngineAccuracyGate(_ window: UIWindow) {
+        let kb = KeyboardViewController.resourceBundle
+        guard let lexURL = kb.url(forResource: "lexicon", withExtension: "bin"),
+              let lex = try? Lexicon(path: lexURL.path),
+              let enURL = kb.url(forResource: "english", withExtension: "bin"),
+              let en = try? EnglishLexicon(path: enURL.path) else {
+            log(false, "r127.setup", "missing bundled lexicon/english")
+            return
+        }
+        let dec = Decoder(lexicon: lex)
+        dec.english = en
+        if let gURL = kb.url(forResource: "grammar", withExtension: "gram"),
+           let g = try? Grammar(path: gURL.path) {
+            dec.grammar = g
+        }
+        dec.correctionEnabled = true
+
+        // 1. SpatialModel + Decoder wide-alternative defaults
+        let sm = SpatialModel.standard()
+        let spatialOk = abs(sm.minProbability - 0.0008) < 1e-6 && sm.maxAlternatives == 8
+            && abs(dec.spanMinLogP - (-5.30)) < 1e-6 && dec.longBeam == 12 && dec.t9Beam == 20
+        log(spatialOk,
+            "r127.SpatialModel and Decoder retain wide physical neighbours while guarding general span floor",
+            "minP=\(sm.minProbability) maxAlt=\(sm.maxAlternatives) spanMin=\(dec.spanMinLogP) longBeam=\(dec.longBeam) t9Beam=\(dec.t9Beam)")
+
+        // 2. Upgraded mixed-English dictionary & greedy -s plural boundary caution
+        dec.scheme = .quanpin
+        let enTermsOk = en.exact("safari")?.display == "Safari"
+            && en.exact("uber")?.display == "Uber"
+            && en.exact("jira")?.display == "Jira"
+            && en.exact("okr")?.display == "OKR"
+            && en.exact("duolingo")?.display == "Duolingo"
+            && en.exact("uniqlo")?.display == "Uniqlo"
+        let dockerOut = dec.decode("zhegedockerjingxiang".map { Tap.exact($0) }).candidates.first?.text ?? ""
+        let emailOut = dec.decode("tadeemaildizhishishenme".map { Tap.exact($0) }).candidates.first?.text ?? ""
+        let mixedOk = enTermsOk && dockerOut.contains("Docker") && emailOut.lowercased() == "他的email地址是什么"
+        log(mixedOk,
+            "r127.Mixed-English dictionary upgrades and Quanpin mixed decoding decode cleanly",
+            "terms=\(enTermsOk) docker=\(dockerOut) email=\(emailOut)")
+
+        // 3. Quanpin missing-initial recovery & syllable-boundary merge guard
+        let missInitOut = dec.decode("buyongeqi".map { Tap.exact($0) }).candidates.first?.text ?? ""
+        let jimuOut = dec.decode("jintianpeihaiziwanlejimu".map { Tap.exact($0) }).candidates.first?.text ?? ""
+        let qpOk = missInitOut == "不用客气" && !jimuOut.contains("泪目") && jimuOut.hasPrefix("今天陪孩子玩")
+        log(qpOk,
+            "r127.Quanpin recovers missing syllable initial while protecting clean syllable boundaries",
+            "missInit=\(missInitOut) jimu=\(jimuOut)")
+
+        // 4. Xiaohe cross-syllable transpose & odd-length continuation (`keyil` -> `可以了`)
+        dec.scheme = .xiaohe
+        let transpOut = dec.decode("nhic".map { Tap.exact($0) }).candidates.first?.text ?? ""
+        let oddOut = dec.decode("keyil".map { Tap.exact($0) }).candidates.first?.text ?? ""
+        let xhOk = transpOut == "你好" && oddOut == "可以了"
+        log(xhOk,
+            "r127.Xiaohe cross-syllable transpose and odd-length continuation pass cleanly",
+            "transp=\(transpOut) odd=\(oddOut)")
+    }
+
+    /// R128: Flagship 9-key (`九宫格`) overhaul — lowercase `abc`..`wxyz` keycaps, plump full-bodied
+    /// grid geometry (`gapY = 5.5pt`), zero accidental mid-composition flick digits, long-press
+    /// `[digit, letters...]` menus, in-place composing toggle (zero view rebuild / touch cancellation),
+    /// and forgiving slide-to-neighbor across T9 keys.
+    static func r128FlagshipNineKeyExperienceGate(_ window: UIWindow) {
+        // 1. All 8 Chinese 9-key letter cells are strictly lowercase with [digit, letters...] long-press options
+        let ctxIdle = LayoutContext(page: .letters, chinese: true, showGlobe: false, returnLabel: nil, returnIsAccent: false, shifted: false, capsLock: false, keyBorders: true, numberGrid: true, pinyinGrid: true, composing: false)
+        let rowsIdle = Layouts.rows(ctxIdle)
+        let expected: [(Character, String)] = [
+            ("2", "abc"), ("3", "def"), ("4", "ghi"), ("5", "jkl"),
+            ("6", "mno"), ("7", "pqrs"), ("8", "tuv"), ("9", "wxyz")
+        ]
+        let flat = rowsIdle.flatMap { $0 }
+        let lowercaseOk = expected.allSatisfy { d, lbl in
+            guard let spec = flat.first(where: { $0.action == .t9(d) }) else { return false }
+            return spec.label == lbl && spec.alt == String(d) && spec.moreAlts == lbl.map(String.init)
+        }
+        let idleKey1HintOk = rowsIdle[0][1].action == .char("：") && rowsIdle[0][1].hint == "1"
+        log(lowercaseOk && idleKey1HintOk,
+            "r128.Chinese 9-key uses lowercase abc..wxyz labels with [digit, letters] long-press and cohesive 1..9 corner hints",
+            "lowercase=\(lowercaseOk) key1Hint=\(idleKey1HintOk)")
+
+        // 2. Full-bodied 9-key geometry (>= 48pt cap height on 216pt portrait deck, >= 85pt wide central cells)
+        let kv = KeyboardView(spatial: SpatialModel.standard(width: 393))
+        kv.frame = CGRect(x: 0, y: 0, width: 393, height: 216)
+        kv.configure(ctxIdle)
+        kv.layoutIfNeeded()
+        let t9Cap = kv.keyRectsForTests(.t9("5"))?.cap ?? .zero
+        let geomOk = t9Cap.height >= 48.0 && t9Cap.width >= 85.0
+        log(geomOk,
+            "r128.9-key grid cells fill vertical & horizontal space cleanly (>=48pt tall, >=85pt wide)",
+            "t9_5=\(t9Cap)")
+
+        // 3. In-place configure when composing toggles false -> true (zero view rebuild / zero cancelled touches)
+        let idBefore = kv.keyViewIdentityForTests(.t9("5"))
+        let ctxComp = LayoutContext(page: .letters, chinese: true, showGlobe: false, returnLabel: nil, returnIsAccent: false, shifted: false, capsLock: false, keyBorders: true, numberGrid: true, pinyinGrid: true, composing: true)
+        kv.configure(ctxComp)
+        let idAfter = kv.keyViewIdentityForTests(.t9("5"))
+        let inPlaceOk = idBefore != nil && idBefore == idAfter
+        log(inPlaceOk,
+            "r128.9-key composing state toggle updates keys in place without destroying KeyViews or cancelling touches",
+            "sameID=\(inPlaceOk)")
+
+        // 4. Zero accidental mid-composition flick digits + slide-to-neighbor between T9 cells
+        var emitted: [KeyAction] = []
+        kv.isComposing = { true }
+        kv.onAction = { act, _ in emitted.append(act) }
+        kv.layoutIfNeeded()
+        if let r7 = kv.keyRectsForTests(.t9("7"))?.cap,
+           let r4 = kv.keyRectsForTests(.t9("4"))?.cap,
+           let r5 = kv.keyRectsForTests(.t9("5"))?.cap {
+            // Upward 20pt thumb transition while composing must emit .t9("7"), NEVER digit .char("7")
+            let p7 = CGPoint(x: r7.midX, y: r7.midY)
+            kv.feedForTests([
+                TouchSample(id: 801, phase: .began, point: p7, time: 0.0),
+                TouchSample(id: 801, phase: .moved, point: CGPoint(x: p7.x, y: p7.y - 20), time: 0.04),
+                TouchSample(id: 801, phase: .ended, point: CGPoint(x: p7.x, y: p7.y - 20), time: 0.07),
+            ])
+            // Slide from t9("4") onto t9("5") before release must emit .t9("5")
+            let p4 = CGPoint(x: r4.midX, y: r4.midY)
+            let p5 = CGPoint(x: r5.midX, y: r5.midY)
+            kv.feedForTests([
+                TouchSample(id: 802, phase: .began, point: p4, time: 0.30),
+                TouchSample(id: 802, phase: .moved, point: p5, time: 0.34),
+                TouchSample(id: 802, phase: .ended, point: p5, time: 0.38),
+            ])
+        }
+        let touchOk = emitted == [.t9("7"), .t9("5")]
+        log(touchOk,
+            "r128.Composing 9-key blocks accidental upward flick digits and supports slide-to-neighbor recovery",
+            "emitted=\(emitted)")
     }
 }
 

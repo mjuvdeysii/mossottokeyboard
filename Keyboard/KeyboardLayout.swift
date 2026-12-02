@@ -255,25 +255,30 @@ enum Layouts {
 
     /// 九宫格 pinyin keypad aligned with QWERTY's four-corner & right-thumb spine:
     /// ， 。 ？ on the left; ⌫ / 重输(idle: ！) / 符号 on the right; 123, 表情, space, 中/英 and Return below.
-    /// Each key stands for all its letters; the decoder sorts out which were meant (小鹤双拼 and 全拼 alike).
+    /// R128: Plump full-bodied central 3×3 tiles (`side = 1.48`, `mid = 2.347`), crisp lowercase `abc`..`wxyz` labels
+    /// (avoiding English Caps-Lock confusion), and `[digit, individual letters...]` long-press menus.
     private static func pinyinPad(_ ctx: LayoutContext) -> [[KeySpec]] {
-        let side: CGFloat = 1.6, mid: CGFloat = 6.8 / 3
+        let side: CGFloat = 1.48, mid: CGFloat = (10.0 - 2.0 * side) / 3.0
         func k(_ d: Character, _ label: String) -> KeySpec {
-            KeySpec(action: .t9(d), label: label, width: mid, alt: d == "'" ? nil : String(d), hint: d == "'" ? nil : String(d))
+            let letters = d == "'" ? [] : label.map(String.init)
+            return KeySpec(action: .t9(d), label: label, width: mid,
+                           alt: d == "'" ? nil : String(d),
+                           hint: d == "'" ? nil : String(d),
+                           moreAlts: letters)
         }
         func p(_ s: String, _ alt: String?, more: [String] = []) -> KeySpec {
             KeySpec(action: .char(s), label: s, width: side, alt: alt, style: .function, hint: alt, moreAlts: more)
         }
         let row1Key1: KeySpec = ctx.composing
             ? k("'", "分词")
-            : KeySpec(action: .char("："), label: "：", width: mid, alt: "@", style: .normal, hint: "@", moreAlts: ["；", "、", "·", "—"])
-        let row1 = [p("，", "、", more: ["：", "；", "（", "《", "“"]), row1Key1, k("2", "ABC"), k("3", "DEF"),
+            : KeySpec(action: .char("："), label: "：", width: mid, alt: "1", style: .normal, hint: "1", moreAlts: ["@", "、", "；", "·", "—"])
+        let row1 = [p("，", "、", more: ["：", "；", "（", "《", "“"]), row1Key1, k("2", "abc"), k("3", "def"),
                     KeySpec(action: .delete, label: "", symbol: "delete.left", width: side, style: .function)]
         let row2Right: KeySpec = ctx.composing
             ? KeySpec(action: .clearInput, label: "重输", width: side, style: .function)
             : p("！", "～", more: ["：", "；", "—", "…"])
-        let row2 = [p("。", "…", more: ["·", "—", "）", "》", "”"]), k("4", "GHI"), k("5", "JKL"), k("6", "MNO"), row2Right]
-        let row3 = [p("？", "！", more: ["～", "【", "】", "「", "」"]), k("7", "PQRS"), k("8", "TUV"), k("9", "WXYZ"),
+        let row2 = [p("。", "…", more: ["·", "—", "）", "》", "”"]), k("4", "ghi"), k("5", "jkl"), k("6", "mno"), row2Right]
+        let row3 = [p("？", "！", more: ["～", "【", "】", "「", "」"]), k("7", "pqrs"), k("8", "tuv"), k("9", "wxyz"),
                     KeySpec(action: .symbolPanel, label: "符号", width: side, style: .function)]
         let leftW: CGFloat = ctx.showGlobe ? 1.2 : 1.4
         let row4 = [KeySpec(action: .page(ctx.numberGrid ? .numpad : .numbers), label: "123", width: leftW, style: .function)]
@@ -285,10 +290,10 @@ enum Layouts {
     }
 
     /// 九宫格 number pad: a phone keypad in the middle (1–9, 0 below 8), common number punctuation on the left,
-    /// delete / space / return on the right. 符号 opens the full 123 page; 返回 goes back to the letters.
-    /// Half-width "." and ":" in both languages, as numbers, decimals and times are written.
+    /// delete / space / return on the right. Harmonized R128 proportions (`side = 1.56`, `digit = 2.293`) with
+    /// flush column alignment for `.`, `0`, `:` directly beneath `7`, `8`, `9`.
     private static func numpad(_ ctx: LayoutContext) -> [[KeySpec]] {
-        let side: CGFloat = 2, digit: CGFloat = 2
+        let side: CGFloat = 1.56, digit: CGFloat = (10.0 - 2.0 * side) / 3.0
         func d(_ s: String) -> KeySpec { KeySpec(action: .char(s), label: s, width: digit) }
         func p(_ s: String, _ alt: String? = nil, more: [String] = []) -> KeySpec {
             KeySpec(action: .char(s), label: s, width: side, alt: alt, style: .function, hint: alt, moreAlts: more)
@@ -299,12 +304,10 @@ enum Layouts {
                     KeySpec(action: .space, label: ctx.chinese ? "空格" : "space", width: side)]
         let row3 = [p("/", "*", more: ["*", "@", "#", "\\"]), d("7"), d("8"), d("9"),
                     KeySpec(action: .symbolPanel, label: "符号", width: side, style: .function)]
-        // the way back keeps its full width (and the same name as on every other page); with the globe key the two
-        // punctuation keys give it the room while 0 stays aligned under 2 / 5 / 8 and Return stays bottom-right
-        let back = KeySpec(action: .page(.letters), label: ctx.chinese ? "拼音" : "ABC", width: ctx.showGlobe ? 1.5 : side, style: .function)
-        var row4: [KeySpec] = ctx.showGlobe ? [back, KeySpec(action: .globe, label: "", symbol: "globe", width: 1.2, style: .function)] : [back]
-        let dotW: CGFloat = ctx.showGlobe ? 1.3 : side
-        let colonW: CGFloat = side
+        let back = KeySpec(action: .page(.letters), label: ctx.chinese ? "拼音" : "ABC", width: ctx.showGlobe ? 1.38 : side, style: .function)
+        var row4: [KeySpec] = ctx.showGlobe ? [back, KeySpec(action: .globe, label: "", symbol: "globe", width: 1.12, style: .function)] : [back]
+        let dotW: CGFloat = ctx.showGlobe ? (side + digit - 2.50) : digit
+        let colonW: CGFloat = digit
         row4 += [KeySpec(action: .char("."), label: ".", width: dotW, alt: ",", style: .function, hint: ",", moreAlts: [",", "@", "/"]), d("0"),
                  KeySpec(action: .char(":"), label: ":", width: colonW, alt: "%", style: .function, hint: "%", moreAlts: ["%", "¥", "$", "‰"]),
                  returnKey(ctx, width: side, wide: true)]
