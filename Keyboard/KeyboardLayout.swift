@@ -255,10 +255,10 @@ enum Layouts {
 
     /// 九宫格 pinyin keypad aligned with QWERTY's four-corner & right-thumb spine:
     /// ， 。 ？ on the left; ⌫ / 重输(idle: ！) / 符号 on the right; 123, 表情, space, 中/英 and Return below.
-    /// R128: Plump full-bodied central 3×3 tiles (`side = 1.48`, `mid = 2.347`), crisp lowercase `abc`..`wxyz` labels
+    /// R128: Plump full-bodied central 3×3 tiles (`side = 1.44`, `mid = 2.373`), crisp lowercase `abc`..`wxyz` labels
     /// (avoiding English Caps-Lock confusion), and `[digit, individual letters...]` long-press menus.
     private static func pinyinPad(_ ctx: LayoutContext) -> [[KeySpec]] {
-        let side: CGFloat = 1.48, mid: CGFloat = (10.0 - 2.0 * side) / 3.0
+        let side: CGFloat = 1.44, mid: CGFloat = (10.0 - 2.0 * side) / 3.0
         func k(_ d: Character, _ label: String) -> KeySpec {
             let letters = d == "'" ? [] : label.map(String.init)
             return KeySpec(action: .t9(d), label: label, width: mid,

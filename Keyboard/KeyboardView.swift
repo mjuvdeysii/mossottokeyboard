@@ -1311,13 +1311,13 @@ final class KeyboardView: UIView {
         let rawRowH = availH / CGFloat(rows.count)
         let rowH = min(68, rawRowH)
         let baseTop = topReach + max(0, availH - rowH * CGFloat(rows.count))
-        let sideInset: CGFloat = bounds.width > 500 ? Metrics.sideInsetLandscape : (gridPad ? 3.0 : Metrics.sideInset)
+        let sideInset: CGFloat = bounds.width > 500 ? Metrics.sideInsetLandscape : Metrics.sideInset
         let fullW = max(1, bounds.width - sideInset * 2)
         let activeOneHanded = bounds.width <= 500 ? oneHandedMode : 0
         let contentW = activeOneHanded == 0 ? fullW : (fullW * 0.84)
         let contentOriginX: CGFloat = activeOneHanded == 2 ? (bounds.width - sideInset - contentW) : sideInset
         let unit = contentW / 10
-        let gapX: CGFloat = gridPad ? 4.5 : Metrics.gapX
+        let gapX: CGFloat = Metrics.gapX
         let gapY: CGFloat = gridPad
             ? (bounds.width > 500 ? 4.0 : 5.5)
             : (rowH <= 60 ? min(12, max(8, (rowH * 0.20).rounded())) : min(14, max(12, (rowH * 0.22).rounded())))
@@ -1412,7 +1412,7 @@ final class KeyboardView: UIView {
     }
     /// Active horizontal content band `(originX, width)` in local bounds (matches narrowed 84% portrait one-handed deck).
     func activeContentSpan(forWidth w: CGFloat) -> (originX: CGFloat, width: CGFloat) {
-        let sideInset: CGFloat = w > 500 ? Metrics.sideInsetLandscape : (isGridPad ? 3.0 : Metrics.sideInset)
+        let sideInset: CGFloat = w > 500 ? Metrics.sideInsetLandscape : Metrics.sideInset
         let fullW = max(1, w - sideInset * 2)
         let activeOneHanded = w <= 500 ? oneHandedMode : 0
         guard activeOneHanded != 0 else { return (0, w) }
