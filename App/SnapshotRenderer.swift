@@ -122,7 +122,10 @@ enum SnapshotRenderer {
                 let fullWidth: CGFloat = shot.land ? 874 : width
                 let inset: CGFloat = shot.land ? 62 : 0
                 let width = fullWidth - 2 * inset
-                let height = shot.panel == "settings_full" ? 820 : barH + 4 * pitch
+                let isT9 = shot.name.hasPrefix("t9") || shot.name.hasSuffix("_t9")
+                let isEn = shot.name.hasPrefix("en_")
+                let t9BarH: CGFloat = (isT9 && !isEn) ? Metrics.t9PinyinBarHeight(landscape: shot.land) : 0
+                let height = shot.panel == "settings_full" ? 820 : t9BarH + barH + 4 * pitch
                 let root = UIView(frame: CGRect(x: 0, y: 0, width: fullWidth, height: height))
                 // "forced": the light chosen in settings differs from the system glass underneath (日光 in a dark app,
                 // 夜灯 in a light one): the keys take the chosen light, everything on the glass follows the glass
@@ -140,11 +143,9 @@ enum SnapshotRenderer {
 
                 // Mosto is set up before the strip is on screen: he is simply there, as when the keyboard opens
                 // (on screen he would wait 0.6 s and fade in — after the picture is taken)
-                let bar = CandidateBarView(frame: CGRect(x: inset, y: 0, width: width, height: barH))
+                let bar = CandidateBarView(frame: CGRect(x: inset, y: t9BarH, width: width, height: barH))
                 bar.mosto.setNight(night)
                 bar.showsMosto = !Theme.plain
-                let isT9 = shot.name.hasPrefix("t9") || shot.name.hasSuffix("_t9")
-                let isEn = shot.name.hasPrefix("en_")
                 bar.setIdleControls(enabled: true, night: night, forcedDayOnDarkGlass: forced && !night)
                 if shot.name == "plain_appex_pill" || shot.name == "letters_guide_chord" {
                     bar.showsPreedit = true
@@ -152,7 +153,7 @@ enum SnapshotRenderer {
                 }
                 root.addSubview(bar)
                 let kb = KeyboardView(spatial: SpatialModel.standard(width: Double(width)))
-                kb.frame = CGRect(x: inset, y: barH, width: width, height: 4 * pitch)
+                kb.frame = CGRect(x: inset, y: t9BarH + barH, width: width, height: 4 * pitch)
                 kb.overrideUserInterfaceStyle = night ? .dark : .light
                 kb.softenedForDarkGlass = forced && !night
                 kb.softenedForLightGlass = forced && night
@@ -196,12 +197,10 @@ enum SnapshotRenderer {
                 }
                 if shot.name == "t9_composing" {
                     kb.layoutIfNeeded()
-                    if let f = kb.keypadSideColumn() {
-                        kb.setSideColumnHidden(true)
-                        let picker = SyllablePickerView(frame: f)
-                        kb.addSubview(picker)
-                        picker.show(["ni", "mi", "o"])
-                    }
+                    let picker = SyllablePickerView(frame: CGRect(x: inset, y: 0, width: width, height: t9BarH))
+                    root.addSubview(picker)
+                    picker.show(["ming", "ning", "min", "nin", "mi", "ni", "o"])
+                    picker.layoutIfNeeded()
                 }
                 if let panel = shot.panel, panel.hasPrefix("press:") {
                     kb.layoutIfNeeded()

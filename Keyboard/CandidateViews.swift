@@ -4058,26 +4058,26 @@ final class KeyboardSettings {
     }
 }
 
-/// 九宫格 拼音选择: while composing on the keypad, the left column lists the syllables the next keys can spell
-/// (longest first, then the most common) inside an OTTOSSOM recessed ceramic tuner track. Tapping one fixes
-/// those keys to its letters. Scrolls vertically only with a soft bottom overflow fade.
+/// 九宫格 拼音选择: iOS 26 native-aligned horizontal top pinyin disambiguation strip right above the candidate bar
+/// (with a clean vertical fallback when laid out in a tall narrow frame). Tapping any syllable fixes those keypad
+/// keys to its exact letters. Scrolls horizontally with a soft right-edge overflow fade and zero text overlap.
 final class SyllablePickerView: UIView, UIScrollViewDelegate {
     var onPick: ((Int) -> Void)?
     private let scrollBox = UIView()
     private let scroll = PillScrollView()
     private let bottomFade = CAGradientLayer()
+    private let rightFade = CAGradientLayer()
+    private let bottomHairline = CALayer()
     private let activeBar = UIView()
     private var buttons: [UIButton] = []
     private var dividers: [CALayer] = []
     private var shown = 0
+    private var isHorizontal: Bool { bounds.width > bounds.height }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        backgroundColor = Theme.functionKey
-        layer.cornerRadius = Metrics.cornerRadius
+        backgroundColor = .clear
         layer.cornerCurve = .continuous
-        layer.borderWidth = 0.6
-        layer.borderColor = Theme.keyBorder.resolvedColor(with: traitCollection).cgColor
         clipsToBounds = true
 
         scrollBox.backgroundColor = .clear
@@ -4086,6 +4086,7 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
         scroll.showsHorizontalScrollIndicator = false
         scroll.showsVerticalScrollIndicator = false
         scroll.alwaysBounceHorizontal = false
+        scroll.alwaysBounceVertical = false
         scroll.delegate = self
         scroll.disableAllEdgeEffects()
         scrollBox.addSubview(scroll)
@@ -4094,8 +4095,15 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
         bottomFade.endPoint = CGPoint(x: 0.5, y: 1)
         bottomFade.colors = [UIColor.black.cgColor, UIColor.black.cgColor, UIColor.clear.cgColor]
 
+        rightFade.startPoint = CGPoint(x: 0, y: 0.5)
+        rightFade.endPoint = CGPoint(x: 1, y: 0.5)
+        rightFade.colors = [UIColor.black.cgColor, UIColor.black.cgColor, UIColor.clear.cgColor]
+
+        bottomHairline.isHidden = true
+        layer.addSublayer(bottomHairline)
+
         activeBar.isUserInteractionEnabled = false
-        activeBar.layer.cornerRadius = 1.25
+        activeBar.layer.cornerRadius = 1.1
         activeBar.layer.cornerCurve = .continuous
         activeBar.isHidden = true
         scroll.addSubview(activeBar)
@@ -4112,18 +4120,29 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
     }
 
     func themeChanged() {
-        backgroundColor = Theme.functionKey
         refreshAppearance()
         setNeedsLayout()
     }
 
     private func refreshAppearance() {
         let t = traitCollection
-        layer.borderColor = Theme.keyBorder.resolvedColor(with: t).cgColor
+        let horiz = isHorizontal
+        if horiz {
+            backgroundColor = .clear
+            layer.borderWidth = 0
+            layer.cornerRadius = 0
+        } else {
+            backgroundColor = Theme.functionKey
+            layer.cornerRadius = Metrics.cornerRadius
+            layer.borderWidth = 0.6
+            layer.borderColor = Theme.keyBorder.resolvedColor(with: t).cgColor
+        }
         activeBar.backgroundColor = Theme.selection
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         let divCG = Theme.candidateDivider.resolvedColor(with: t).cgColor
+        bottomHairline.backgroundColor = divCG
+        bottomHairline.isHidden = !horiz
         for d in dividers { d.backgroundColor = divCG }
         CATransaction.commit()
         for (i, b) in buttons.enumerated() {
@@ -4132,6 +4151,16 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
     }
 
     private func styleButton(_ b: UIButton, active: Bool) {
+        if isHorizontal {
+            b.titleLabel?.font = Theme.font(active ? 16 : 15.5, active ? .semibold : .regular)
+            b.backgroundColor = .clear
+            b.layer.cornerRadius = 0
+            let fg = active ? Theme.keyText : Theme.secondaryText
+            b.tintColor = fg
+            b.setTitleColor(fg, for: .normal)
+            b.accessibilityTraits = active ? [.button, .selected] : .button
+            return
+        }
         b.titleLabel?.font = Theme.font(active ? 16.5 : 16, active ? .bold : .semibold)
         if active {
             b.backgroundColor = Theme.plain ? Theme.keyPressed : Theme.key
@@ -4156,7 +4185,7 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
         while buttons.count < choices.count {
             let b = UIButton(type: .system)
             b.titleLabel?.adjustsFontSizeToFitWidth = true
-            b.titleLabel?.minimumScaleFactor = 0.6
+            b.titleLabel?.minimumScaleFactor = 0.72
             b.tag = buttons.count
             styleButton(b, active: b.tag == 0)
             b.addTarget(self, action: #selector(tapped(_:)), for: .touchUpInside)
@@ -4182,10 +4211,26 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
     }
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        updateBottomFade()
+        updateOverflowFade()
     }
 
-    private func updateBottomFade() {
+    private func updateOverflowFade() {
+        if isHorizontal {
+            let w = scrollBox.bounds.width
+            let hasMore = w > 40 && scroll.contentSize.width > w + 2 && (scroll.contentOffset.x + w < scroll.contentSize.width - 2)
+            guard hasMore else {
+                if scrollBox.layer.mask != nil { scrollBox.layer.mask = nil }
+                return
+            }
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            rightFade.frame = scrollBox.bounds
+            let frac = Double(min(0.14, 22.0 / w))
+            rightFade.locations = [0, NSNumber(value: 1.0 - frac), 1]
+            if scrollBox.layer.mask !== rightFade { scrollBox.layer.mask = rightFade }
+            CATransaction.commit()
+            return
+        }
         let h = scrollBox.bounds.height
         let hasMore = h > 32 && scroll.contentSize.height > h + 2 && (scroll.contentOffset.y + h < scroll.contentSize.height - 2)
         guard hasMore else {
@@ -4204,13 +4249,55 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
     var shownCountForTests: Int { shown }
     var activeBarVisibleForTests: Bool { !activeBar.isHidden && shown > 0 }
     var dividerCountForTests: Int { dividers.filter { !$0.isHidden }.count }
+    var isHorizontalForTests: Bool { isHorizontal }
 
     @objc private func tapped(_ b: UIButton) { onPick?(b.tag) }
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        let horiz = isHorizontal
+        refreshAppearance()
+        if horiz {
+            scrollBox.frame = bounds
+            scroll.frame = scrollBox.bounds
+            scroll.alwaysBounceHorizontal = true
+            scroll.alwaysBounceVertical = false
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            for d in dividers { d.isHidden = true }
+            bottomHairline.isHidden = false
+            bottomHairline.frame = CGRect(x: 0, y: bounds.height - 0.5, width: bounds.width, height: 0.5)
+            var x: CGFloat = 8
+            var firstTextW: CGFloat = 0
+            for i in 0..<shown {
+                let b = buttons[i]
+                let title = b.title(for: .normal) ?? ""
+                let font = b.titleLabel?.font ?? Theme.font(15.5, .regular)
+                let textW = ceil((title as NSString).size(withAttributes: [.font: font]).width)
+                let btnW = max(34, textW + 18)
+                b.frame = CGRect(x: x, y: 0, width: btnW, height: max(0, bounds.height - 2))
+                if i == 0 { firstTextW = textW }
+                x += btnW + 2
+            }
+            if shown > 0, let first = buttons.first {
+                activeBar.isHidden = false
+                activeBar.backgroundColor = Theme.selection
+                let barW = max(14, min(first.frame.width - 10, firstTextW))
+                activeBar.frame = CGRect(x: first.frame.midX - barW / 2, y: max(0, bounds.height - 3.2), width: barW, height: 2.2)
+                scroll.bringSubviewToFront(activeBar)
+            } else {
+                activeBar.isHidden = true
+            }
+            CATransaction.commit()
+            scroll.contentSize = CGSize(width: max(bounds.width, x + 8), height: bounds.height)
+            updateOverflowFade()
+            return
+        }
+
         scrollBox.frame = bounds.insetBy(dx: 0, dy: 1)
         scroll.frame = scrollBox.bounds
+        scroll.alwaysBounceHorizontal = false
+        scroll.alwaysBounceVertical = true
         let rowH: CGFloat = bounds.height < 135 ? 34 : 44
         let insetX: CGFloat = 3.5
         let btnW = max(0, bounds.width - insetX * 2)
@@ -4230,8 +4317,8 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
         if shown > 0, let first = buttons.first {
             activeBar.isHidden = false
             activeBar.backgroundColor = Theme.selection
-            let barH: CGFloat = min(14, max(10, first.frame.height - 14))
-            activeBar.frame = CGRect(x: first.frame.minX + 5, y: first.frame.midY - barH / 2, width: 2.5, height: barH)
+            let barW: CGFloat = min(24, max(12, first.frame.width - 20))
+            activeBar.frame = CGRect(x: first.frame.midX - barW / 2, y: first.frame.maxY - 4.5, width: barW, height: 2.2)
             scroll.bringSubviewToFront(activeBar)
         } else {
             activeBar.isHidden = true
@@ -4247,6 +4334,6 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
         }
         CATransaction.commit()
         scroll.contentSize = CGSize(width: bounds.width, height: 4 + CGFloat(shown) * rowH)
-        updateBottomFade()
+        updateOverflowFade()
     }
 }

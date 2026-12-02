@@ -611,11 +611,17 @@ public final class Decoder {
                     }
                     if pos == n {
                         // still typing the last syllable: anything it can grow into — but when the keys already spell
-                        // a whole syllable (xian), that syllable comes first and the longer ones (xiang) after
-                        let extra = st.node.ids.isEmpty ? prefixPenalty + (taps[i].group ? t9PrefixExtra : 0)
-                            : prefixPenalty + (taps[i].group ? completionPenalty + t9PrefixExtra : fullCompletionPenalty)
-                        for id in st.node.below where !st.node.ids.contains(id) {
-                            emit(Span(end: pos, id: id, spatial: cost - extra, corrected: st.corrected, kind: 1))
+                        // a whole syllable (xian), that syllable comes first and the longer ones (xiang) after.
+                        // R129 (九宫格): never expand a lone trailing keypad key (pos - i == 1, e.g. `ming 6` → 明年/明明)
+                        // or an already-complete T9 syllable into unrelated longer syllables; only complete genuine
+                        // mid-syllable multi-key prefixes (e.g. `9466` zhon → zhong) so T9 matches iOS native behavior.
+                        let allowT9Prefix = !taps[i].group || (pos - i >= 2 && st.node.ids.isEmpty)
+                        if allowT9Prefix {
+                            let extra = st.node.ids.isEmpty ? prefixPenalty + (taps[i].group ? t9PrefixExtra : 0)
+                                : prefixPenalty + (taps[i].group ? completionPenalty + t9PrefixExtra : fullCompletionPenalty)
+                            for id in st.node.below where !st.node.ids.contains(id) {
+                                emit(Span(end: pos, id: id, spatial: cost - extra, corrected: st.corrected, kind: 1))
+                            }
                         }
                     }
                 }
@@ -623,28 +629,27 @@ public final class Decoder {
                 if boundaries.contains(pos) { break }   // 分词: the syllable must end here
             }
             // 简拼: an initial standing for a whole syllable (zh / ch / sh count as one initial); typed keys only, and
-            // only when no vowel follows — "nh" is 你好, while in "ni" the n simply starts a spelled-out syllable
-            // On a 九宫格 key every initial on it may be meant (and whether a vowel follows is unknown), at a little
-            // more cost; keys typed on the full keyboard abbreviate only as typed.
+            // only when no vowel follows — "nh" is 你好, while in "ni" the n simply starts a spelled-out syllable.
+            // R129 (九宫格): disabled on T9 keypad (`!t0.group`). Each T9 key holds 3–4 letters (only 64 two-key
+            // buckets), so initial-only abbreviation constantly collides with normal full-pinyin typing and hijacks #1.
             let t0 = taps[i]
-            let heads0: [Character] = t0.group ? t0.alternatives.map { $0.key }.filter { Self.initials.contains($0) }
-                                               : (Self.initials.contains(t0.key) ? [t0.key] : [])
-            func vowel(_ j: Int) -> Bool { j < n && !taps[j].group && Self.vowels.contains(taps[j].key) }
-            func hasH(_ j: Int) -> Bool { j < n && (taps[j].group ? taps[j].alternatives.contains { $0.key == "h" } : taps[j].key == "h") }
-            let spelledHere = best.values.contains { $0.kind == 0 && !$0.corrected && $0.end >= i + 2 }
-            for k0 in heads0 where i + 1 < n {
+            if !t0.group, Self.initials.contains(t0.key), i + 1 < n {
+                let k0 = t0.key
+                func vowel(_ j: Int) -> Bool { j < n && !taps[j].group && Self.vowels.contains(taps[j].key) }
+                func hasH(_ j: Int) -> Bool { j < n && !taps[j].group && taps[j].key == "h" }
+                let spelledHere = best.values.contains { $0.kind == 0 && !$0.corrected && $0.end >= i + 2 }
                 var ends: [(end: Int, head: String)] = []
                 if !vowel(i + 1) { ends.append((end: i + 1, head: String(k0))) }
                 if "zcs".contains(k0), i + 2 < n, hasH(i + 1), !vowel(i + 2), !boundaries.contains(i + 1) {
                     ends.append((end: i + 2, head: String(k0) + "h"))
                 }
-                let cost0 = abbreviationPenalty + (t0.group ? t9AbbreviationExtra : 0)
+                let cost0 = abbreviationPenalty
                 for (end, head) in ends {
                     // one initial between spelled-out syllables (bu g xiu) is more often a slip or an English word
                     // the keys also spell a whole syllable from here (s·hui inside shui): the abbreviation is the
                     // unlikely reading of letters typed in full
-                    let cost = cost0 + (i > 0 && end < n && !t0.group ? midAbbreviationPenalty : 0)
-                        + (spelledHere && !t0.group ? abbreviationOverlapPenalty : 0)
+                    let cost = cost0 + (i > 0 && end < n ? midAbbreviationPenalty : 0)
+                        + (spelledHere ? abbreviationOverlapPenalty : 0)
                     for id in trie.children[k0]?.below ?? [] {
                         // a lone z / c / s also stands for zh / ch / sh, as people abbreviate both
                         guard lexicon.syllables[Int(id)].hasPrefix(head) else { continue }

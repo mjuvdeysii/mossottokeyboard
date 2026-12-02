@@ -195,6 +195,7 @@ enum KeyboardTests {
         r126BrandLaunchT9NumpadIconsAndNoticesGate(window)
         r127CommercialEngineAccuracyGate(window)
         r128FlagshipNineKeyExperienceGate(window)
+        r129T9NativePinyinBarAndNoInitialGuessingGate(window)
         fuzz(window)
         KeyboardSettings.shared.scheme = saved.0; KeyboardSettings.shared.pinyinGrid = saved.1; KeyboardSettings.shared.english = saved.2
         report.insert(failures == 0 ? "ALL PASS (\(report.count) checks)" : "FAILURES \(failures)", at: 0)
@@ -6135,6 +6136,56 @@ enum KeyboardTests {
         log(touchOk,
             "r128.Composing 9-key blocks accidental upward flick digits and supports slide-to-neighbor recovery",
             "emitted=\(emitted)")
+    }
+
+    /// R129: iOS 26 native-aligned top horizontal T9 pinyin bar (zero overlap, fixed left punctuation column)
+    /// and disabled T9 initial-letter abbreviation / single-key trailing guess.
+    static func r129T9NativePinyinBarAndNoInitialGuessingGate(_ window: UIWindow) {
+        // 1. Horizontal SyllablePickerView top bar geometry & zero vertical-divider clutter
+        let hBar = SyllablePickerView(frame: CGRect(x: 0, y: 0, width: 390, height: Metrics.t9PinyinBarHeight))
+        hBar.show(["ming", "ning", "min", "nin", "mi", "ni", "o"])
+        hBar.layoutIfNeeded()
+        log(hBar.isHorizontalForTests && hBar.shownCountForTests == 7 && hBar.activeBarVisibleForTests && hBar.dividerCountForTests == 0,
+            "r129.SyllablePickerView renders iOS 26 horizontal top pinyin bar with bottom indicator and zero overlap",
+            "horiz=\(hBar.isHorizontalForTests) shown=\(hBar.shownCountForTests) bar=\(hBar.activeBarVisibleForTests) divs=\(hBar.dividerCountForTests)")
+
+        // 2. T9 Chinese reserves dedicated 30pt top pinyin bar (288pt <= 308pt) with zero key shift
+        if let t9 = makeKeyboard(scheme: 1, grid: true, in: window) {
+            let (vc, _) = t9
+            let expectedT9H = Metrics.totalHeight(landscape: false) + Metrics.t9PinyinBarHeight(landscape: false)
+            log(abs(vc.preferredHeightForTests - expectedT9H) < 0.5 && expectedT9H <= Metrics.maxAdaptiveHeight(landscape: false),
+                "r129.T9 Chinese reserves stable 288pt height for top pinyin bar without key shift",
+                "h=\(vc.preferredHeightForTests) expected=\(expectedT9H)")
+        } else {
+            log(false, "r129.T9 height setup", "engine did not load")
+        }
+
+        // 3. T9 decoder disables initial-letter abbreviation & single-key trailing expansion while keeping full T9 accuracy
+        let kb = KeyboardViewController.resourceBundle
+        if let lexURL = kb.url(forResource: "lexicon", withExtension: "bin"),
+           let lex = try? Lexicon(path: lexURL.path) {
+            let dec = Decoder(lexicon: lex)
+            if let gURL = kb.url(forResource: "grammar", withExtension: "gram"),
+               let g = try? Grammar(path: gURL.path) {
+                dec.grammar = g
+            }
+            dec.scheme = .quanpin
+            func top1(_ digits: String) -> String {
+                dec.decode(digits.map { Tap.t9($0) }).candidates.first?.text ?? ""
+            }
+            let rMing6 = top1("64646")
+            let rWom = top1("966")
+            let rBuha = top1("2842")
+            let rNihao = top1("64426")
+            let rJgg = top1("548466443")
+            let noNoise = rMing6 != "明年" && rMing6 != "明明" && rWom != "我们" && rBuha != "璀璨"
+            let fullOk = rNihao == "你好" && rJgg == "九宫格"
+            log(noNoise && fullOk,
+                "r129.T9 decoder disables initial-letter guessing while preserving full-pinyin T9 accuracy",
+                "64646=\(rMing6) 966=\(rWom) 2842=\(rBuha) 64426=\(rNihao) 548466443=\(rJgg)")
+        } else {
+            log(false, "r129.T9 decoder setup", "lexicon.bin missing")
+        }
     }
 }
 

@@ -496,8 +496,6 @@ final class KeyboardViewController: UIInputViewController {
         }
         candidateBar.onMostoShown = { [weak self] on in self?.tintView.lampLit = on; self?.updatePlainLightButton() }
         syllablePicker.isHidden = true
-        keyboard.addSubview(syllablePicker)
-        keyboard.overlay = syllablePicker
         syllablePicker.onPick = { [weak self] i in self?.pickSyllable(i) }
         candidateBar.onExpand = { [weak self] in guard let self else { return }; self.feel(.key(.page(.letters))); self.showGrid(self.gridIfLoaded?.isHidden ?? true) }
         candidateBar.onLongPress = { [weak self] i in self?.offerForget(i) }
@@ -516,7 +514,7 @@ final class KeyboardViewController: UIInputViewController {
             self.applyAppearance(animated: false); self.settingsPanelIfLoaded?.load()
         }
 
-        for v in [candidateBar, keyboard] as [UIView] { root.addSubview(v) }
+        for v in [syllablePicker, candidateBar, keyboard] as [UIView] { root.addSubview(v) }
         candidateBar.onLightToggle = { [weak self] in self?.candidateBar.onMostoDoubleTap?() }
         candidateBar.onMostoLongPress = { [weak self] in self?.triggerMostoYawn() }
         refreshCachedFieldTraits()
@@ -664,8 +662,14 @@ final class KeyboardViewController: UIInputViewController {
         syncHeightConstraint(landscape: resolvedIsLandscape(forWidth: size.width), allowImmediateLayout: true)
     }
 
+    private var reservesT9PinyinBar: Bool {
+        pinyinGridOn && chinese
+    }
+
     private func preferredHeight(landscape: Bool? = nil) -> CGFloat {
-        Metrics.totalHeight(landscape: landscape ?? resolvedIsLandscape())
+        let land = landscape ?? resolvedIsLandscape()
+        let t9Extra: CGFloat = reservesT9PinyinBar ? Metrics.t9PinyinBarHeight(landscape: land) : 0
+        return Metrics.totalHeight(landscape: land) + t9Extra
     }
 
     private func maxAdaptiveHeight(landscape: Bool) -> CGFloat {
@@ -719,6 +723,8 @@ final class KeyboardViewController: UIInputViewController {
         let contentH = isExploded ? min(b.height, ceilingH) : b.height
         let originY = isExploded ? max(0, b.height - contentH) : 0
         let baseBarH = Metrics.toolbarHeight(landscape: actualLand)
+        let t9BarH: CGFloat = reservesT9PinyinBar ? Metrics.t9PinyinBarHeight(landscape: actualLand) : 0
+        let topOffset = originY + t9BarH
         let contentRect = CGRect(x: 0, y: originY, width: b.width, height: contentH)
         lastContentFrame = contentRect
         // landscape on a phone with rounded corners / the Dynamic Island: keys and candidates stay inside the safe
@@ -732,18 +738,18 @@ final class KeyboardViewController: UIInputViewController {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         tintView.frame = b
-        candidateBar.frame = CGRect(x: barX, y: originY, width: barW, height: baseBarH)
+        syllablePicker.frame = CGRect(x: barX, y: originY, width: barW, height: t9BarH)
+        candidateBar.frame = CGRect(x: barX, y: topOffset, width: barW, height: baseBarH)
         updatePlainLightButton()
         // the keys reach up into the strip — 8 pt always, a little more right after a key (see KeyboardView.hitTest) —
         // never so far that a quick candidate pick lands on a key (the strip is shorter in landscape)
-        keyboard.frame = CGRect(x: insetL, y: originY + baseBarH - reach, width: w, height: max(0, contentH - baseBarH + reach))
+        keyboard.frame = CGRect(x: insetL, y: topOffset + baseBarH - reach, width: w, height: max(0, contentH - t9BarH - baseBarH + reach))
         keyboard.topReach = reach
-        if !syllablePicker.isHidden, let f = keyboard.keypadSideColumn() { syllablePicker.frame = f }
-        gridIfLoaded?.frame = CGRect(x: barX, y: originY + baseBarH, width: barW, height: max(0, contentH - baseBarH))
+        gridIfLoaded?.frame = CGRect(x: barX, y: topOffset + baseBarH, width: barW, height: max(0, contentH - t9BarH - baseBarH))
         let alignedPanelRect = CGRect(x: barX, y: originY, width: barW, height: contentH)
         settingsPanelIfLoaded?.frame = alignedPanelRect
         if emojiShown { emojiPanel.frame = alignedPanelRect }
-        if symbolPanelShown { symbolPanel.frame = CGRect(x: barX, y: originY + baseBarH, width: barW, height: max(0, contentH - baseBarH)) }
+        if symbolPanelShown { symbolPanel.frame = CGRect(x: barX, y: topOffset + baseBarH, width: barW, height: max(0, contentH - t9BarH - baseBarH)) }
         syncMostoAnchors()
         CATransaction.commit()
         if vb.width > 100 && vb.height > 100 && actualLand != lastResolvedLandscape {
@@ -1252,8 +1258,13 @@ final class KeyboardViewController: UIInputViewController {
                                          urlOrEmailField: cachedIsUrlOrEmailField)
         // most keystrokes change nothing on the keys: skip the work entirely (it ran twice per keystroke before)
         if ctx == lastContext { return }
+        let barReservationChanged = (lastContext?.pinyinGrid != ctx.pinyinGrid) || (lastContext?.chinese != ctx.chinese)
         lastContext = ctx
         keyboard.configure(ctx)
+        if barReservationChanged {
+            syncHeightConstraint(allowImmediateLayout: true)
+            view.setNeedsLayout()
+        }
     }
 
     // MARK: - Key handling
@@ -2202,20 +2213,22 @@ final class KeyboardViewController: UIInputViewController {
         if !taps.isEmpty { commitRaw() }   // a very long run: whatever is left goes in as typed, never lost
     }
 
-    /// 九宫格: show the syllable column while keypad keys are being composed (it covers ， 。 ？ meanwhile).
+    /// 九宫格: show the horizontal syllable strip above the candidate bar while keypad keys are being composed
+    /// (iOS 26 native style — left punctuation column ， 。 ？ stays permanently visible and never overlaps).
     private func updateSyllablePicker(_ choices: (start: Int, choices: [(text: String, keys: [Character])])) {
-        guard taps.contains(where: { $0.group }), let frame = keyboard.keypadSideColumn() else {
+        keyboard.setSideColumnHidden(false)
+        guard reservesT9PinyinBar, taps.contains(where: { $0.group }) else {
             syllablePicker.isHidden = true
-            keyboard.setSideColumnHidden(false)
             return
         }
         syllableChoices = choices
-        guard !syllableChoices.choices.isEmpty else { syllablePicker.isHidden = true; keyboard.setSideColumnHidden(false); return }
-        keyboard.setSideColumnHidden(true)
-        syllablePicker.frame = frame
+        guard !syllableChoices.choices.isEmpty else {
+            syllablePicker.isHidden = true
+            return
+        }
         syllablePicker.show(syllableChoices.choices.map { $0.text })
         syllablePicker.isHidden = false
-        keyboard.bringSubviewToFront(syllablePicker)
+        if syllablePicker.bounds.height < 1 { view.setNeedsLayout() }
     }
 
     /// The keypad keys of the chosen syllable become its exact letters; the rest decodes around them.

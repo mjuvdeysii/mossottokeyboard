@@ -99,6 +99,9 @@ enum Metrics {
     static let rowPitch: CGFloat = 54
     static let rowPitchLandscape: CGFloat = 40
     static let toolbarHeightLandscape: CGFloat = 38
+    /// iOS 26 native-aligned dedicated horizontal T9 pinyin disambiguation strip above the candidate bar.
+    static let t9PinyinBarHeight: CGFloat = 30
+    static let t9PinyinBarHeightLandscape: CGFloat = 24
     static let gapX: CGFloat = 5.5
     static let gapY: CGFloat = 11
     /// Outer horizontal breathing inset so edge keys (q/p, 123/return) sit cleanly inside iOS 26/27 rounded Liquid Glass.
@@ -118,6 +121,10 @@ enum Metrics {
 
     static func toolbarHeight(landscape: Bool) -> CGFloat {
         landscape ? toolbarHeightLandscape : toolbarHeight
+    }
+
+    static func t9PinyinBarHeight(landscape: Bool) -> CGFloat {
+        landscape ? t9PinyinBarHeightLandscape : t9PinyinBarHeight
     }
 
     static func totalHeight(landscape: Bool) -> CGFloat {
