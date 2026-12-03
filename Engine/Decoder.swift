@@ -146,10 +146,10 @@ public final class Decoder {
     public var beam = 4
     /// Long sentences (≥ 6 taps) widen the beam so early ambiguities and multi-error paths survive for later context.
     public var longBeam = 12
-    /// 九宫格 keeps more partial sentences per position (each key reads several ways; R127 set to 20).
-    public var t9Beam = 20
+    /// 九宫格 keeps more partial sentences per position (each key reads several ways; R134 raised to 24).
+    public var t9Beam = 24
     /// 九宫格: trie walk states kept per key (all equal-scored, ties broken by the syllables' commonest character).
-    public var t9StatePrune = 64
+    public var t9StatePrune = 96
     /// R133 九宫格独立纯首字母简拼通道开关: 2–6 键全未锁定时单独查词库高频整词，绝不混入主全拼 Lattice，绝不抢占全拼首选。
     public var t9InitialAcronymsEnabled = true
     /// 模糊音 (全拼 & 九宫格): z/zh, c/ch, s/sh, n/l, f/h, r/l, an/ang, en/eng, in/ing (default off).
@@ -887,11 +887,43 @@ public final class Decoder {
         var englishEdges: [Edge] = []
         var foreignSpans = Set<Int>()
         let mixing = englishEnabled && mixedEnglish && english != nil && n >= 2 && !keypad
+        var t9Mixing = englishEnabled && mixedEnglish && english != nil && keypad && n >= 5 && n <= 24 && !taps.contains(where: { $0.locked })
         let letters = mixing ? taps.map { $0.key.lowercased() } : []
+        let t9Groups: [[UInt8]] = t9Mixing ? taps.map { t in
+            t.group ? t.alternatives.compactMap { $0.key.lowercased().utf8.first }
+                    : (t.key.lowercased().utf8.first.map { [$0] } ?? [])
+        } : []
+        // Do not chop a whole everyday English word (hello, thanks, sorry, please) into Chinese+acronym fragments
+        if t9Mixing, let english, n <= 10,
+           english.t9Exact(t9Groups, limit: 2).contains(where: { $0.zipf >= 4.4 }) {
+            t9Mixing = false
+        }
         for i in 0..<n where reach[i] {
             for sp in spansFrom[i] { reach[sp.end] = true }
             if scheme == .xiaohe && missingKeyEnabled && correctionEnabled && !keypad && i + 3 <= n { reach[i + 3] = true }
             if scheme == .xiaohe && transposeEnabled && correctionEnabled && i + 4 <= n { reach[i + 4] = true }
+            if t9Mixing, let english {
+                let maxLen = min(8, n - i)
+                if maxLen >= 2 {
+                    let has2KeyChinese = spansFrom[i].contains { $0.end == i + 2 && $0.kind == 0 }
+                    for len in 2...maxLen where i > 0 || i + len < n {
+                        if len == 2 && has2KeyChinese { continue }
+                        let hits = english.t9Exact(Array(t9Groups[i..<(i + len)]), limit: 2)
+                        for w in hits {
+                            let cased = w.display != w.key
+                            // In T9 mixed sentences, only inject well-known cased tokens (OK, iPhone, PPT, iOS, Wi-Fi, App, WeChat, PDF)
+                            guard cased && w.zipf >= 4.2 else { continue }
+                            let userBoost = user?.englishBonus(for: w.display) ?? 0
+                            let sc = mixedA + mixedB * w.zipf - wordPenalty - (mixedPenalty + 2.5) + mixedCasedBonus + userBoost
+                            englishEdges.append(Edge(start: i, end: i + len, score: sc, corrected: false, entry: -1, userText: w.display,
+                                                     ids: [], cuts: [i + len], kinds: [0]))
+                            reach[i + len] = true
+                            break
+                        }
+                    }
+                }
+                continue
+            }
             guard mixing, let english else { continue }
             var word = ""
             for j in i..<min(n, i + 16) {
@@ -1405,7 +1437,7 @@ public final class Decoder {
             return lift
         }
         let effLongBeam = scheme == .quanpin ? longBeam : min(longBeam, 6)
-        let width = keypad ? t9Beam : ((n >= 6 && n <= 28) ? max(beam, effLongBeam) : beam)
+        let width = keypad ? (n >= 8 ? max(t9Beam, 28) : t9Beam) : ((n >= 6 && n <= 28) ? max(beam, effLongBeam) : beam)
         func bestPaths(literalOnly: Bool) -> [Path] {
             var paths = [[Path]](repeating: [], count: n + 1)
             paths[0] = [Path(score: 0, edges: [], corrected: false)]
@@ -1562,11 +1594,21 @@ public final class Decoder {
             // short plain words (so, me, an…) mostly collide with pinyin being typed: they need more evidence
             let short = n == 2 ? 3.0 : n == 3 ? 1.5 : 0
             func score(_ w: EnglishLexicon.Word) -> Double {
-                w.display != w.key ? w.logp - englishPenalty + englishCasedBonus : w.logp - englishPenalty - short
+                let base = w.display != w.key ? w.logp - englishPenalty + englishCasedBonus : w.logp - englishPenalty - short
+                return base + (user?.englishBonus(for: w.display) ?? 0)
             }
             if keypad {
-                // R132: a picked syllable means Chinese; English never comes in once one is locked.
-                let anyLocked = taps.contains(where: { $0.locked })
+                // R132/R134: locking a multi-letter Chinese syllable (e.g. `ni` in `nihao`) suppresses English;
+                // locking a single leading letter (e.g. `o` + `5` for OK, `i` + `6` + `7` for iOS) still allows English
+                // when no full Chinese reading covers the keys.
+                let lockedMultiLetterSyllable: Bool = {
+                    var run = 0
+                    for t in taps {
+                        if t.locked { run += 1; if t.lockEnd && run >= 2 { return true }; if t.lockEnd { run = 0 } }
+                        else { run = 0 }
+                    }
+                    return false
+                }()
                 let groups: [[UInt8]] = taps.map { t in
                     if t.group {
                         return t.alternatives.compactMap { $0.key.lowercased().utf8.first }
@@ -1575,37 +1617,53 @@ public final class Decoder {
                 }
                 // Whether a Chinese reading covers every key, and whether the best of them is one real word of two or
                 // more syllables (日期 for 7474): a cased English word (Siri) then comes second, not first.
-                let chineseCovers = result.contains { $0.tapCount == n && !$0.isEnglish && !$0.syllables.isEmpty }
+                let chineseCovers = zip(result, resultEdges).contains { c, es in
+                    c.tapCount == n && !c.isEnglish && !c.syllables.isEmpty &&
+                    es.allSatisfy { $0.entry >= 0 || !$0.ids.isEmpty }
+                }
                 let chineseWordLeads: Bool = {
                     guard let first = result.first, !first.isEnglish, first.tapCount == n, first.syllables.count >= 2,
                           let es = resultEdges.first else { return false }
                     return es.count == 1
                 }()
-                for w in anyLocked ? [] : english.t9Exact(groups, limit: 8) {
+                let suppressEnglish = lockedMultiLetterSyllable || (taps.contains(where: { $0.locked }) && chineseCovers)
+                for w in suppressEnglish ? [] : english.t9Exact(groups, limit: 8) {
                     let isCased = w.display != w.key
-                    // plain words: common ones (≥ 5.2), or — when no Chinese reading spells all the keys (43556 hello)
-                    // — any everyday word (≥ 4.0)
-                    let allow = isCased
-                        ? (n == 2 ? w.zipf >= 4.2 : w.zipf >= 3.8)
-                        : (n >= 4 && (w.zipf >= 5.2 || (!chineseCovers && w.zipf >= 4.0)))
+                    // R134: unlock everyday lowercase T9 English across 2–6+ keys (yes, bye, hi, go, no, good, cool,
+                    // okay, nice, sorry, thanks, please, hello, bug, fix...) whenever no Chinese reading covers all
+                    // keys, and allow ultra-common English in slot 2 even alongside a Chinese reading without letting
+                    // obscure words (ibm, whom, MinIO) interfere.
+                    let allow: Bool
+                    if isCased {
+                        allow = n == 2 ? w.zipf >= 4.0 : w.zipf >= 3.8
+                    } else if !chineseCovers {
+                        allow = (n == 2 && w.zipf >= 4.0) || (n == 3 && w.zipf >= 4.0) || (n >= 4 && w.zipf >= 4.0)
+                    } else {
+                        allow = (n == 2 && w.zipf >= 5.5) || (n == 3 && w.zipf >= 4.7) || (n >= 4 && w.zipf >= 4.6)
+                    }
                     guard allow else { continue }
                     var c = Candidate(text: w.display, tapCount: n, syllables: [], corrected: false, score: score(w) - 4.0)
                     c.isEnglish = true
                     extra.append(c)
                 }
+                var enLead = 0
                 for c in extra.sorted(by: { $0.score > $1.score }).prefix(2) {
                     if !seen.insert(c.text).inserted, let k = result.firstIndex(where: { $0.text == c.text }) {
                         result.remove(at: k); resultEdges.remove(at: k)
                     }
-                    var pos = result.prefix(while: { $0.score >= c.score }).count
-                    // Plain lowercase T9 English words (e.g. "hello", "good") never displace a #1 Chinese candidate.
-                    if !result.isEmpty, c.text == c.text.lowercased() { pos = max(pos, 1) }
+                    let isCased = c.text != c.text.lowercased()
+                    // When no Chinese reading covers all keys, both cased (OK/iOS/iPhone) and everyday lowercase
+                    // (yes/bye/good/cool/sorry/thanks/hello/hi/go) lead cleanly; when Chinese covers all keys,
+                    // lowercase English stays in slot 2 so Chinese words/characters never lose #1.
+                    var pos = !chineseCovers ? enLead : result.prefix(while: { $0.score >= c.score }).count
+                    if !result.isEmpty, chineseCovers, !isCased { pos = max(pos, 1) }
                     // R132: two keys that spell a whole Chinese syllable (24 比/爱) keep it first; so does a real
                     // Chinese word spelled by all the keys (7474 日期 before Siri). OK / iOS / iPhone / Wi-Fi / WeChat /
                     // PPT / App still lead: no single Chinese word spells their keys.
                     if !result.isEmpty, (n == 2 && chineseCovers) || chineseWordLeads { pos = max(pos, 1) }
                     result.insert(c, at: pos)
                     resultEdges.insert([], at: pos)
+                    if !chineseCovers && pos == enLead { enLead += 1 }
                 }
             } else {
                 let typed = String(taps.map { $0.key }).lowercased()
@@ -1622,18 +1680,22 @@ public final class Decoder {
                     c.isEnglish = true
                     extra.append(c)
                 }
+                let hasUncorrectedChinese = result.contains { $0.tapCount == n && !$0.isEnglish && !$0.corrected && !$0.syllables.isEmpty }
+                var enLead = 0
                 for c in extra.sorted(by: { $0.score > $1.score }) {
                     // the same word read inside the sentence lattice (scored as one word among Chinese ones) gives way to
                     // this placement, which is how a whole-input English word is ranked
                     if !seen.insert(c.text).inserted, let k = result.firstIndex(where: { $0.text == c.text }) {
                         result.remove(at: k); resultEdges.remove(at: k)
                     }
-                    var pos = result.prefix(while: { $0.score >= c.score }).count
+                    let isCased = c.text != typed
+                    var pos = (isCased && !hasUncorrectedChinese) ? enLead : result.prefix(while: { $0.score >= c.score }).count
                     // a short plain word never displaces a Chinese reading of the same keys (么 before "me")
                     // nor does a plain word that pinyin spells whole (zhang, women, bang → 张, 我们, 帮 first)
-                    if !result.isEmpty, c.text == typed, n <= 3 || pinyinSyllables(typed) >= 1 { pos = max(pos, 1) }
+                    if !result.isEmpty, !isCased, n <= 3 || pinyinSyllables(typed) >= 1 { pos = max(pos, 1) }
                     result.insert(c, at: pos)
                     resultEdges.insert([], at: pos)
+                    if isCased && !hasUncorrectedChinese && pos == enLead { enLead += 1 }
                 }
             }
         }
@@ -1693,43 +1755,70 @@ public final class Decoder {
             }
         }
 
-        // R133 九宫格独立纯首字母简拼通道: 2–6 键全未锁定时单独检索词库高频 n 字整词，绝不混入主全拼 Lattice。
-        // 让位红线：只要已有覆盖全串的中文全拼读法，或首位是高频大写英文（OK / iOS / PPT / App），简拼绝不抢占首位；
-        // 若次选位已有文本替换/实时日期等助手项，简拼顺延其后；仅当无全拼覆盖且首位非英文时，最高频简拼整词上首位。
+        // R134 九宫格单键独立高频单字通道: 仅在 n == 1 且为九宫格数字键（2–9）或顶部拼音条单字母锁定时触发，
+        // 按词频降序提供常见单字，解决单按 4/5/7/8/9 不出字与 2/3/6 只出 a/e/o 的问题，绝不影响 2+ 键路径。
+        if keypad, n == 1, let t0 = taps.first {
+            let singles = t9SingleKeyCharacters(tap: t0, limit: 24)
+            if !singles.isEmpty {
+                var newResult: [Candidate] = []
+                var newEdges: [[Edge]] = []
+                var newSeen = Set<String>()
+                newResult.reserveCapacity(singles.count + 4)
+                newEdges.reserveCapacity(singles.count + 4)
+                for s in singles where newSeen.insert(s.text).inserted {
+                    newResult.append(Candidate(
+                        text: s.text,
+                        tapCount: 1,
+                        syllables: [s.id],
+                        corrected: false,
+                        score: Double(s.score) / 100 - wordPenalty
+                    ))
+                    newEdges.append([])
+                }
+                for idx in result.indices where !result[idx].isEnglish && newSeen.insert(result[idx].text).inserted {
+                    newResult.append(result[idx])
+                    newEdges.append(resultEdges[idx])
+                }
+                result = newResult
+                resultEdges = newEdges
+                seen = newSeen
+            }
+        }
+
+        // R133/R134 九宫格独立纯首字母简拼兜底通道: 仅在 2–4 键全未锁定、且当前按键无法拼出合法全拼字/词（或仅拼出极低分碎字）
+        // 且首位非英文时触发，最多提供 2 条超高频整词；只要已有合法全拼读法（如 64 你、426 好、9466 中、5394 可以），
+        // 绝不往候选栏插入首字母短语，把前排完整留给真正的同音字/同音词。
         var t9AcronymLeadsPreedit: String? = nil
-        if keypad, t9InitialAcronymsEnabled, (2...6).contains(n),
-           taps.allSatisfy({ $0.group && !$0.locked && $0.key >= "2" && $0.key <= "9" }) {
+        let hasFullEnglish = result.contains { $0.tapCount == n && $0.isEnglish }
+        if keypad, t9InitialAcronymsEnabled, (2...4).contains(n),
+           taps.allSatisfy({ $0.group && !$0.locked && $0.key >= "2" && $0.key <= "9" }),
+           !hasFullEnglish {
             let digits = String(taps.map { $0.key })
             let acronyms = t9PureInitialAcronyms(digits: digits)
             if !acronyms.isEmpty {
                 let firstIsFullChinese = result.first.map { $0.tapCount == n && !$0.isEnglish && !$0.syllables.isEmpty } ?? false
                 let firstIsSingleWord = (resultEdges.first?.count ?? 0) == 1
                 let bestAcronymScore = Double(acronyms[0].score) / 100 - wordPenalty
-                // Single full-pinyin word/syllable always keeps #1; a multi-word full-pinyin fallback (e.g. 698 `o+yu`
-                // "哦于" at -42.25) only keeps #1 when it is competitive with the single-word acronym (within 12 pt).
-                let fullChineseProtectsTop = firstIsFullChinese && (
+                let fullChineseCovers = firstIsFullChinese && (
                     n == 2 || firstIsSingleWord || (result.first?.score ?? -.infinity) >= bestAcronymScore - 12.0
                 )
-                let topProtected = fullChineseProtectsTop || (result.first?.isEnglish == true)
-                var insertAt = topProtected ? min(1, result.count) : 0
-                if topProtected {
-                    while insertAt < result.count && result[insertAt].isEnglish { insertAt += 1 }
-                }
-                let baseScore = result.first?.score ?? 0
-                for (rank, a) in acronyms.enumerated() where seen.insert(a.text).inserted {
-                    let c = Candidate(
-                        text: a.text,
-                        tapCount: n,
-                        syllables: a.ids,
-                        corrected: false,
-                        score: topProtected ? (baseScore - 0.15 - Double(rank) * 0.05) : (Double(a.score) / 100 - wordPenalty)
-                    )
-                    result.insert(c, at: insertAt)
-                    resultEdges.insert([], at: insertAt)
-                    if insertAt == 0 {
-                        t9AcronymLeadsPreedit = a.ids.compactMap { lexicon.syllables[Int($0)].first.map(String.init) }.joined(separator: " ")
+                if !fullChineseCovers {
+                    var insertAt = 0
+                    for a in acronyms where seen.insert(a.text).inserted {
+                        let c = Candidate(
+                            text: a.text,
+                            tapCount: n,
+                            syllables: a.ids,
+                            corrected: false,
+                            score: Double(a.score) / 100 - wordPenalty
+                        )
+                        result.insert(c, at: insertAt)
+                        resultEdges.insert([], at: insertAt)
+                        if insertAt == 0 {
+                            t9AcronymLeadsPreedit = a.ids.compactMap { lexicon.syllables[Int($0)].first.map(String.init) }.joined(separator: " ")
+                        }
+                        insertAt += 1
                     }
-                    insertAt += 1
                 }
             }
         }
@@ -1806,22 +1895,68 @@ public final class Decoder {
         return buckets
     }()
 
+    private var t9SingleKeyCache: [Character: [(text: String, id: UInt16, score: Int16)]] = [:]
+
+    /// R134 九宫格单键独立高频单字检索: supports raw T9 digits ('2'...'9') and single locked initial letters ('a'...'z').
+    private func t9SingleKeyCharacters(tap: Tap, limit: Int = 24) -> [(text: String, id: UInt16, score: Int16)] {
+        guard tap.group, !(tap.locked && tap.lockEnd) else { return [] }
+        let cacheKey: Character
+        let sids: [UInt16]
+        if !tap.locked {
+            guard tap.key >= "2", tap.key <= "9", let v = tap.key.asciiValue else { return [] }
+            cacheKey = tap.key
+            if let cached = t9SingleKeyCache[cacheKey] { return cached }
+            sids = t9SyllablesByInitialDigit[Int(v - 50)]
+        } else {
+            guard let ch = tap.key.lowercased().first, ch >= "a", ch <= "z" else { return [] }
+            cacheKey = ch
+            if let cached = t9SingleKeyCache[cacheKey] { return cached }
+            let d = Tap.t9Digit(ch)
+            guard let v = d.asciiValue, v >= 50, v <= 57 else { return [] }
+            sids = t9SyllablesByInitialDigit[Int(v - 50)].filter { lexicon.syllables[Int($0)].first == ch }
+        }
+        var top: [(text: String, id: UInt16, score: Int16)] = []
+        top.reserveCapacity(limit + 1)
+        var floorScore = Int16.min
+        for sid in sids {
+            for i in lexicon.singles(sid) {
+                let e = lexicon.entry(i)
+                if e.score <= floorScore && top.count >= limit { break }
+                let txt = lexicon.text(e)
+                if let existing = top.firstIndex(where: { $0.text == txt }) {
+                    if e.score > top[existing].score {
+                        top[existing] = (txt, sid, e.score)
+                        top.sort { $0.score > $1.score }
+                        if top.count >= limit { floorScore = top[limit - 1].score }
+                    }
+                    continue
+                }
+                top.append((txt, sid, e.score))
+                top.sort { $0.score > $1.score }
+                if top.count > limit { top.removeLast() }
+                if top.count >= limit { floorScore = top[limit - 1].score }
+            }
+        }
+        t9SingleKeyCache[cacheKey] = top
+        return top
+    }
+
     private var t9AcronymCache: [String: [(text: String, ids: [UInt16], score: Int16)]] = [:]
 
-    /// R133 独立九宫格纯首字母简拼检索: strictly matches `n`-syllable whole lexicon words whose initial letters sit on
-    /// `digits[0..<n]` (2...6). Never mixes full-pinyin + initials, never fabricates multi-word strings, memoized.
+    /// R133/R134 独立九宫格纯首字母简拼检索: strictly matches `n`-syllable whole lexicon words whose initial letters sit on
+    /// `digits[0..<n]` (2...4). Never mixes full-pinyin + initials, never fabricates multi-word strings, memoized.
     private func t9PureInitialAcronyms(digits: String) -> [(text: String, ids: [UInt16], score: Int16)] {
         if let cached = t9AcronymCache[digits] { return cached }
         let n = digits.count
-        guard (2...6).contains(n) else { return [] }
+        guard (2...4).contains(n) else { return [] }
         var dIdx: [UInt8] = []
         dIdx.reserveCapacity(n)
         for ch in digits {
             guard let v = ch.asciiValue, v >= 50, v <= 57 else { return [] }
             dIdx.append(v - 50)
         }
-        let minScore: Int16 = n == 2 ? 1200 : (n == 3 ? 1050 : (n == 4 ? 900 : 800))
-        let maxKeep = n == 2 ? 2 : 3
+        let minScore: Int16 = n == 2 ? 1200 : (n == 3 ? 1050 : 900)
+        let maxKeep = 2
         let d0 = Int(dIdx[0]), d1 = dIdx[1]
         let initTab = syllableInitialT9Index
         var top: [(text: String, ids: [UInt16], score: Int16)] = []
@@ -2329,10 +2464,12 @@ public final class Decoder {
                     let spell = u.ids.map { Array(spelling(of: $0)) }
                     let full = spell.flatMap { $0 }
                     var kind = 0   // 1 exact, 2 initials, 3 begun
+                    let isKeypad = taps.contains(where: { $0.group })
                     if full.count >= n, zip(taps, full).allSatisfy({ matches($0.0, $0.1) }) {
                         if full.count == n { kind = 1 } else if n > spell[0].count { kind = 3 }
-                    } else if scheme == .quanpin, n >= u.ids.count, n <= 2 * u.ids.count {
-                        // initials, zh / ch / sh as one or two keys
+                    } else if !isKeypad, scheme == .quanpin, n >= u.ids.count, n <= 2 * u.ids.count {
+                        // initials, zh / ch / sh as one or two keys (full keyboard only; on T9 every key holds 3–4
+                        // letters so initial-matching user phrases hijacks OK on 65 and pollutes full-pinyin single chars)
                         var pos = 0, ok = true
                         for sp in spell {
                             guard pos < n, matches(taps[pos], sp[0]) else { ok = false; break }

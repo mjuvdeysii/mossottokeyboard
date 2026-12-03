@@ -451,10 +451,10 @@ func t9Suite(verbose: Bool) -> [String] {
         let top = decoder.decode(taps(d)).candidates.first?.text ?? ""
         check(isChinese(top), "两键整音节 \(d)", "top=\(top)")
     }
-    // 2. no partial/mixed initial-letter guessing (R130/R133): every reading covering all keys must either spell
-    // every key in full (sum == n) OR be a pure n-char all-initial acronym (n >= 2 && syllables.count == n).
-    // Mixed full+initial guesses (6474 ni+sh -> 你是, 9694 wo+zh -> 我真, 42674 gan+sh -> 感受) and 1-key guesses stay forbidden.
-    for d in ["6474", "9694", "42674", "64", "96", "7", "74"] {
+    // 2. no partial/mixed initial-letter guessing (R130/R133): for 2+ keys, every reading covering all keys must either
+    // spell every key in full (sum == n) OR be a pure n-char all-initial acronym (syllables.count == n).
+    // Mixed full+initial guesses (6474 ni+sh -> 你是, 9694 wo+zh -> 我真, 42674 gan+sh -> 感受) stay forbidden.
+    for d in ["6474", "9694", "42674", "64", "96", "74"] {
         let r = decoder.decode(taps(d))
         let bad = r.candidates.prefix(8).filter { c in
             guard c.tapCount == d.count && !c.isEnglish && !c.syllables.isEmpty else { return false }
@@ -552,23 +552,73 @@ func t9Suite(verbose: Bool) -> [String] {
         decoder.user = keepUser
         check(r.candidates.first?.text == "张梓萱", "自造词 九宫格 942649498826 → 张梓萱", "top=\(r.candidates.prefix(3).map { $0.text })")
     }
-    // 7. R133 九宫格独立纯首字母简拼: 2 键不抢全拼单字首位但次选可见，3–4 键无全拼覆盖时高频整词直接上首位
+    // 7. R134 九宫格简拼防污染: 只要已有合法全拼读法（64/96/426/9466/5394/9474），前排绝不插入首字母短语；
+    // 仅当按键无法拼出合法全拼时（698 mwt → 没问题、2497 bhys → 不好意思），纯简拼兜底上首位。
     do {
         let keepAcr = decoder.t9InitialAcronymsEnabled
         decoder.t9InitialAcronymsEnabled = true
         defer { decoder.t9InitialAcronymsEnabled = keepAcr }
-        for (d, singleLead) in [("64", "你"), ("96", "我")] {
+        for (d, expectLen) in [("64", 1), ("96", 1), ("426", 1), ("9466", 1), ("5394", 2), ("9474", 2)] {
             let r = decoder.decode(taps(d))
-            let has2CharAcr = r.candidates.dropFirst().prefix(3).contains { $0.tapCount == 2 && $0.syllables.count == 2 && $0.text.count == 2 }
-            check(r.candidates.first?.text == singleLead && has2CharAcr, "R133 两键简拼不抢首位 \(d)",
-                  "top=\(r.candidates.prefix(4).map { $0.text })")
+            let top5 = r.candidates.prefix(5)
+            let leakedAcronym = top5.filter { $0.tapCount == d.count && !$0.isEnglish && $0.syllables.count == d.count }
+            check(r.candidates.first?.text.count == expectLen && leakedAcronym.isEmpty,
+                  "R134 全拼不被首字母短语污染 \(d)",
+                  "top=\(top5.map { $0.text })")
         }
         for (d, want) in [("698", "没问题"), ("2497", "不好意思")] {
             let r = decoder.decode(taps(d))
-            let top3 = r.candidates.prefix(3).map { $0.text }
-            check(r.candidates.first?.syllables.count == d.count && top3.contains(want) && r.preedit != d,
-                  "R133 多键纯简拼 \(d) → \(want)", "preedit=\(r.preedit) top=\(top3)")
+            let top2 = r.candidates.prefix(2).map { $0.text }
+            check(r.candidates.first?.syllables.count == d.count && top2.contains(want) && r.preedit != d,
+                  "R134 无全拼兜底纯简拼 \(d) → \(want)", "preedit=\(r.preedit) top=\(top2)")
         }
+    }
+    // 8. R134 九宫格单键直接出高频单字（2–9 任意单键 & 顶部单字母锁定），绝不出现只剩孤立数字
+    do {
+        for d in ["2", "3", "4", "5", "6", "7", "8", "9"] {
+            let r = decoder.decode(taps(d))
+            let top = r.candidates.prefix(5).map { $0.text }
+            check(r.candidates.count >= 6 && top.allSatisfy { isChinese($0) && $0.count == 1 },
+                  "R134 单键出高频单字 \(d)", "top=\(top)")
+        }
+        let rj = decoder.decode([Tap.locked("j", end: false)])
+        let topJ = rj.candidates.prefix(5).map { $0.text }
+        check(rj.candidates.count >= 6 && topJ.allSatisfy { isChinese($0) && $0.count == 1 },
+              "R134 单字母锁定出字 j", "top=\(topJ)")
+        // R134 九宫格 OK 首位保护：即使有首字母落在 65 上的自造词、或顶部单字母锁定 o 后再按 5，OK 仍稳居首位
+        let ud = UserDictionary(lexicon: lex, url: nil)
+        let mjIds = ["mo", "jing"].compactMap { lex.id(of: $0) }
+        ud.learn(syllables: mjIds, text: "魔镜")
+        decoder.user = ud
+        let r65 = decoder.decode(taps("65"))
+        let rO5 = decoder.decode([Tap.locked("o", end: true), Tap.t9("5")])
+        decoder.user = keepUser
+        check(r65.candidates.first?.text == "OK", "R134 自造词不劫持 65 OK 首位", "top=\(r65.candidates.prefix(3).map { $0.text })")
+        check(rO5.candidates.first?.text == "OK", "R134 锁定 o+5 仍出 OK 首位", "top=\(rO5.candidates.prefix(3).map { $0.text })")
+        // R134 九宫格常用日常英文全量覆盖（yes/bye/good/cool/okay/sorry/thanks/hi/go 首位，no/nice 次选不抢中文）
+        for py in ["yes", "bye", "good", "cool", "okay", "sorry", "thanks", "hi", "go"] {
+            let r = decoder.decode(taps(code(py)))
+            check(r.candidates.prefix(2).contains { $0.text.lowercased() == py },
+                  "R134 九宫格常用英文 \(code(py)) \(py)", "top=\(r.candidates.prefix(4).map { $0.text })")
+        }
+        for py in ["no", "nice"] {
+            let r = decoder.decode(taps(code(py)))
+            check(r.candidates.prefix(3).contains { $0.text.lowercased() == py } && !(r.candidates.first?.isEnglish ?? true),
+                  "R134 九宫格中文优先+英文次选 \(code(py)) \(py)", "top=\(r.candidates.prefix(4).map { $0.text })")
+        }
+        // R134 九宫格句内中英混输（好的OK / 用iPhone / 发PPT）
+        for (py, want) in [("haodeok", "好的OK"), ("yongiphone", "用iPhone"), ("fappt", "发PPT")] {
+            let r = decoder.decode(taps(code(py)))
+            check(r.candidates.prefix(3).contains { $0.text == want },
+                  "R134 九宫格句内中英混输 \(code(py)) → \(want)", "top=\(r.candidates.prefix(4).map { $0.text })")
+        }
+        // R134 英文词频记忆持久化
+        let udEn = UserDictionary(lexicon: lex, url: nil)
+        udEn.learnEnglish("OK")
+        udEn.learnEnglish("yes")
+        udEn.learnEnglish("yes")
+        check(udEn.englishPickCount(for: "ok") == 1 && udEn.englishPickCount(for: "yes") == 2 && udEn.englishBonus(for: "yes") > 0,
+              "R134 英文词频记忆", "ok=\(udEn.englishPickCount(for: "ok")) yes=\(udEn.englishPickCount(for: "yes"))")
     }
     return fails
 }

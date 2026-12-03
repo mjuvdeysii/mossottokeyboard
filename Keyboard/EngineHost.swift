@@ -340,31 +340,37 @@ final class EngineHost {
         if r.candidates.count > 1, !r.candidates[0].corrected, r.candidates[1].corrected {
             r.candidates[1].fixes = d.fixes(for: r.candidates[1], taps: taps)
         }
+        let isT9 = taps.contains(where: { $0.group })
         if let first = r.candidates.first, first.tapCount == taps.count, first.text.count >= 2 {
             if !Self.isExtension && !emojiHintsLoaded { ensureEmojiHints() }
             let dyn = Self.dynamicDateCandidate(for: first.text)
-            let at = min(dyn != nil ? 1 : 2, r.candidates.count)
+            let at = min(dyn != nil ? 1 : (first.isEnglish ? 1 : 2), r.candidates.count)
             var items = Array((emojiHints[first.text] ?? []).prefix(1))
+            if items.isEmpty, first.isEnglish, let em = Self.englishEmojiHints[first.text.lowercased()] { items.append(em) }
             if let kao = Self.kaomojiHints[first.text] { items.append(kao) }
             if let dyn { items.insert(dyn, at: 0) }
             let extra = items.prefix(2).filter { e in !r.candidates.contains { $0.text == e } }.map { Candidate(text: $0, tapCount: taps.count, syllables: [], corrected: false, score: first.score - 50) }
             if !extra.isEmpty { r.candidates.insert(contentsOf: extra, at: at) }
         }
-        // Single-char interleaving, deduplication, and CoreText non-BMP tofu filtering off the main thread.
+        // Single-char interleaving (26-key Xiaohe/Quanpin only — T9 taps do not map 2 taps = 1 char, so
+        // interleaving by tap count corrupts T9 4/5-key single-syllable rankings like 9466 zhong),
+        // deduplication, and CoreText non-BMP tofu filtering off the main thread.
         let sc: (Candidate) -> Bool = { $0.text.count == 1 && !$0.syllables.isEmpty && !$0.isEnglish }
         if hasCommittedParts {
             let topFull = r.candidates.prefix(1).filter { $0.tapCount == taps.count && !sc($0) }
             let rest = r.candidates.dropFirst(topFull.count)
             r.candidates = Array(topFull) + rest.filter(sc) + rest.filter { !sc($0) }
-        } else if taps.count == 2, r.candidates.count > 2 {
-            let t = r.candidates.dropFirst(2)
-            r.candidates = Array(r.candidates.prefix(2)) + t.filter(sc) + t.filter { !sc($0) }
-        } else if taps.count == 4, r.candidates.count > 3 {
-            let t = r.candidates.dropFirst(3); let s = t.filter(sc)
-            r.candidates = Array(r.candidates.prefix(3)) + Array(s.prefix(2)) + t.filter { !sc($0) } + Array(s.dropFirst(2))
-        } else if taps.count >= 5, r.candidates.count > 3 {
-            let t = r.candidates.dropFirst(2); let m = t.filter { !sc($0) }; let s = t.filter(sc)
-            r.candidates = Array(r.candidates.prefix(2)) + Array(m.prefix(2)) + Array(s.prefix(2)) + Array(m.dropFirst(2)) + Array(s.dropFirst(2))
+        } else if !isT9 {
+            if taps.count == 2, r.candidates.count > 2 {
+                let t = r.candidates.dropFirst(2)
+                r.candidates = Array(r.candidates.prefix(2)) + t.filter(sc) + t.filter { !sc($0) }
+            } else if taps.count == 4, r.candidates.count > 3 {
+                let t = r.candidates.dropFirst(3); let s = t.filter(sc)
+                r.candidates = Array(r.candidates.prefix(3)) + Array(s.prefix(2)) + t.filter { !sc($0) } + Array(s.dropFirst(2))
+            } else if taps.count >= 5, r.candidates.count > 3 {
+                let t = r.candidates.dropFirst(2); let m = t.filter { !sc($0) }; let s = t.filter(sc)
+                r.candidates = Array(r.candidates.prefix(2)) + Array(m.prefix(2)) + Array(s.prefix(2)) + Array(m.dropFirst(2)) + Array(s.dropFirst(2))
+            }
         }
         var seen = Set<String>()
         r.candidates = r.candidates.filter { seen.insert($0.text).inserted }
@@ -563,7 +569,14 @@ final class EngineHost {
         lock.lock(); sharedLearnedCount = c; lock.unlock()
     }
 
+    private static let englishEmojiHints: [String: String] = [
+        "ok": "👌", "okay": "👌", "yes": "✅", "no": "❌", "hi": "👋", "hello": "👋", "hey": "👋",
+        "bye": "👋", "good": "👍", "nice": "👍", "cool": "😎", "love": "❤️", "thanks": "🙏",
+        "sorry": "🙏", "lol": "😂", "haha": "😂"
+    ]
+
     func learn(syllables: [UInt16], text: String) { queue.async { self.userDict?.learn(syllables: syllables, text: text); self.syncLearnedCount() } }
+    func learnEnglish(_ text: String) { queue.async { self.userDict?.learnEnglish(text); self.syncLearnedCount() } }
     func learnBigram(prev: String, next: String) { queue.async { self.userDict?.learnBigram(prev: prev, next: next) } }
     func learn(parts: [(text: String, ids: [UInt16])]) { queue.async { self.userDict?.learn(parts: parts); self.syncLearnedCount() } }
     func unlearn(syllables: [UInt16], text: String) { queue.async { self.userDict?.unlearn(syllables: syllables, text: text); self.syncLearnedCount() } }

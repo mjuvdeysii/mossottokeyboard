@@ -2160,6 +2160,7 @@ final class KeyboardViewController: UIInputViewController {
                 }
             }
         } else {
+            if !isSecureField, c.isEnglish { engine.learnEnglish(c.text) }
             lastCommittedWord = ""
         }
         taps.removeFirst(min(c.tapCount, taps.count))

@@ -908,7 +908,7 @@ airman	3.00	airman
 airmen	2.85	airmen
 airplane	2.75	airplane
 airplay	2.93	AirPlay
-airpods	4.00	AirPods
+airpods	4.50	AirPods
 airport	4.97	airport
 airports	4.08	airports
 airs	3.24	airs
@@ -1066,7 +1066,7 @@ alignments	3.06	alignments
 aligns	2.69	aligns
 alike	3.94	alike
 alimony	2.99	alimony
-alipay	4.25	Alipay
+alipay	4.55	Alipay
 alisa	2.78	alisa
 alisha	2.67	alisha
 alison	3.72	alison
@@ -1824,7 +1824,7 @@ aphids	2.71	aphids
 aphis	2.74	aphis
 aphrodisiac	2.60	aphrodisiac
 aphrodite	3.71	aphrodite
-api	4.00	API
+api	4.55	API
 apical	2.82	apical
 apiece	2.83	apiece
 apis	3.44	APIs
@@ -1854,7 +1854,7 @@ apostles	3.37	apostles
 apostolic	3.16	apostolic
 apostrophe	2.66	apostrophe
 apothecary	2.72	apothecary
-app	4.23	App
+app	4.75	App
 appalachia	2.74	appalachia
 appalachian	3.42	appalachian
 appalled	2.88	appalled
@@ -2304,7 +2304,7 @@ aryan	2.91	aryan
 as	6.50	as
 asa	3.72	asa
 asana	4.30	Asana
-asap	3.69	asap
+asap	4.55	ASAP
 asbestos	3.86	asbestos
 asc	2.90	asc
 ascend	3.05	ascend
@@ -2350,6 +2350,7 @@ asiatic	2.83	asiatic
 aside	4.22	aside
 asides	2.72	asides
 asimov	2.92	asimov
+asin	4.35	ASIN
 ask	5.17	ask
 asked	5.02	asked
 asker	3.12	asker
@@ -3484,6 +3485,7 @@ bazooka	2.74	bazooka
 bbc	4.52	bbc
 bbdown	3.50	BBDown
 bbl	2.96	bbl
+bd	4.35	BD
 bdl	2.64	bdl
 bdrm	2.90	bdrm
 be	6.53	be
@@ -5039,7 +5041,7 @@ britten	2.77	britten
 brittle	3.09	brittle
 brittney	2.99	brittney
 brno	3.01	brno
-bro	3.56	bro
+bro	4.55	bro
 broached	2.75	broached
 broad	4.48	broad
 broadband	4.57	broadband
@@ -5166,6 +5168,7 @@ bryn	3.01	bryn
 bryony	3.39	bryony
 bscscan	3.50	BscScan
 btu	3.32	btu
+btw	4.55	BTW
 bub	2.62	bub
 bubba	3.22	bubba
 bubble	4.09	bubble
@@ -5495,7 +5498,7 @@ buzzword	2.67	buzzword
 buzzwords	3.00	buzzwords
 by	6.67	by
 byblos	2.70	byblos
-bye	4.13	bye
+bye	4.85	bye
 byers	3.03	byers
 bygone	2.67	bygone
 bylaw	3.18	bylaw
@@ -6398,7 +6401,7 @@ cents	4.16	cents
 centuries	3.96	centuries
 centurion	3.10	centurion
 century	4.89	century
-ceo	4.00	CEO
+ceo	4.55	CEO
 ceramic	4.12	ceramic
 ceramics	3.77	ceramics
 cerberus	2.86	cerberus
@@ -6626,7 +6629,7 @@ chastity	3.06	chastity
 chat	5.07	chat
 chateau	3.64	chateau
 chateaux	2.59	chateaux
-chatgpt	4.35	ChatGPT
+chatgpt	4.65	ChatGPT
 chatham	3.56	chatham
 chatroom	3.26	chatroom
 chats	3.57	chats
@@ -7173,7 +7176,7 @@ classy	3.45	classy
 clatter	3.28	clatter
 clattered	3.09	clattered
 clattering	3.12	clattering
-claude	4.25	Claude
+claude	4.55	Claude
 claudia	3.57	claudia
 claudio	3.20	claudio
 claudius	2.82	claudius
@@ -8902,7 +8905,7 @@ cooking	4.52	cooking
 cooks	3.54	cooks
 cooktop	2.79	cooktop
 cookware	3.70	cookware
-cool	4.90	cool
+cool	5.05	cool
 coolant	3.14	coolant
 cooled	3.51	cooled
 cooler	4.00	cooler
@@ -9810,7 +9813,7 @@ cursed	3.43	cursed
 curses	3.07	curses
 cursing	2.85	cursing
 cursive	2.71	cursive
-cursor	4.20	Cursor
+cursor	4.50	Cursor
 cursors	3.15	cursors
 cursory	2.68	cursory
 curt	3.34	curt
@@ -10983,7 +10986,7 @@ deuterium	2.66	deuterium
 deuteronomy	3.30	deuteronomy
 deutsche	3.26	deutsche
 deutschland	3.88	deutschland
-dev	2.81	dev
+dev	4.45	dev
 devaluation	2.73	devaluation
 devalue	2.93	devalue
 devastated	3.21	devastated
@@ -12107,6 +12110,7 @@ doughty	3.57	doughty
 douglas	4.36	douglas
 douglass	3.20	douglass
 dour	3.08	dour
+douyin	4.50	Douyin
 dove	3.66	dove
 dovecot	2.58	dovecot
 dover	3.90	dover
@@ -13754,7 +13758,7 @@ estuaries	2.94	estuaries
 estuarine	2.95	estuarine
 estuary	3.29	estuary
 esynic	3.50	eSynic
-eta	3.57	eta
+eta	4.35	ETA
 etc	4.86	etc
 etcetera	3.60	etcetera
 etch	3.02	etch
@@ -14674,6 +14678,7 @@ faxing	3.34	faxing
 fay	3.28	fay
 faye	3.21	faye
 fayetteville	3.59	fayetteville
+fba	4.40	FBA
 fbi	3.68	fbi
 fda	2.74	fda
 fear	4.59	fear
@@ -16179,6 +16184,7 @@ fuzz	2.93	fuzz
 fuzzy	3.87	fuzzy
 fwd	4.00	fwd
 fwy	2.70	fwy
+fyi	4.45	FYI
 gab	3.03	gab
 gabby	2.67	gabby
 gable	3.04	gable
@@ -16464,7 +16470,7 @@ gelding	2.79	gelding
 geller	2.84	geller
 gels	3.28	gels
 gem	3.93	gem
-gemini	4.25	Gemini
+gemini	4.60	Gemini
 gemma	2.93	gemma
 gems	3.80	gems
 gemstone	3.62	gemstone
@@ -16745,7 +16751,7 @@ gitbook	3.50	GitBook
 gitbucket	3.50	GitBucket
 gitbutler	3.50	GitButler
 gites	2.61	gites
-github	4.30	GitHub
+github	4.65	GitHub
 gitlab	3.50	GitLab
 giuliani	2.91	giuliani
 giuseppe	3.26	giuseppe
@@ -16897,6 +16903,7 @@ glyphs	2.69	glyphs
 gmail	4.00	Gmail
 gmbh	3.50	GmbH
 gmt	3.72	gmt
+gmv	4.35	GMV
 gnat	2.81	gnat
 gnats	2.87	gnats
 gnawed	2.78	gnawed
@@ -18290,7 +18297,7 @@ heller	3.33	heller
 hellfire	2.68	hellfire
 hellish	2.80	hellish
 hellman	2.79	hellman
-hello	4.66	hello
+hello	5.10	hello
 hells	2.83	hells
 helm	3.44	helm
 helmet	3.93	helmet
@@ -18451,12 +18458,12 @@ hex	3.77	hex
 hexadecimal	3.08	hexadecimal
 hexagon	2.86	hexagon
 hexagonal	2.91	hexagonal
-hey	4.59	hey
+hey	4.90	hey
 heyday	2.72	heyday
 heywood	2.89	heywood
 hezbollah	2.74	hezbollah
 hezekiah	2.59	hezekiah
-hi	4.00	hi
+hi	5.10	hi
 hialeah	2.93	hialeah
 hiatus	3.09	hiatus
 hiawatha	2.72	hiawatha
@@ -18986,7 +18993,7 @@ howrah	2.69	howrah
 hows	2.88	hows
 hoy	3.18	hoy
 hoyle	3.01	hoyle
-hr	4.00	HR
+hr	4.55	HR
 hrs	4.26	hrs
 hrvatska	2.97	hrvatska
 hryvnia	2.72	hryvnia
@@ -20912,15 +20919,15 @@ ionized	2.73	ionized
 ionizing	2.85	ionizing
 ionosphere	2.66	ionosphere
 ions	3.61	ions
-ios	4.01	iOS
+ios	4.70	iOS
 iota	2.94	iota
 iowa	4.65	iowa
 ip	4.00	IP
 ipack	3.50	iPack
-ipad	4.00	iPad
+ipad	4.60	iPad
 ipados	4.25	iPadOS
 ipc	3.06	ipc
-iphone	4.00	iPhone
+iphone	4.75	iPhone
 iphones	4.00	iPhones
 ipod	4.71	iPod
 ipoe	3.50	IPoE
@@ -21992,7 +21999,7 @@ kodak	4.15	kodak
 kodiak	3.07	kodiak
 kohl	3.21	kohl
 koizumi	2.88	koizumi
-kol	4.00	KOL
+kol	4.35	KOL
 kola	2.71	kola
 kong	4.70	kong
 konrad	2.96	konrad
@@ -22013,7 +22020,7 @@ kotlin	4.30	Kotlin
 kowloon	3.00	kowloon
 kpa	3.50	kPa
 kph	2.76	kph
-kpi	4.00	KPI
+kpi	4.55	KPI
 kraft	3.46	kraft
 krakow	3.20	krakow
 kramer	3.51	kramer
@@ -23256,7 +23263,7 @@ loire	3.11	loire
 lois	3.61	lois
 loitering	2.75	loitering
 loki	2.99	loki
-lol	4.00	lol
+lol	4.65	lol
 lola	3.38	lola
 lolita	3.91	lolita
 lollipop	2.81	lollipop
@@ -23749,7 +23756,7 @@ magnolia	3.54	magnolia
 magnum	3.57	magnum
 magpie	2.80	magpie
 mags	3.46	mags
-magsafe	3.50	MagSafe
+magsafe	4.40	MagSafe
 maguire	3.17	maguire
 magus	2.61	magus
 magyar	3.28	magyar
@@ -26126,6 +26133,7 @@ mutual	4.35	mutual
 mutually	3.66	mutually
 muzzle	2.97	muzzle
 mv	4.00	MV
+mvp	4.40	MVP
 my	6.17	my
 myanmar	3.96	myanmar
 mybatis	3.50	MyBatis
@@ -26357,6 +26365,7 @@ nazis	3.37	nazis
 nazism	2.67	nazism
 nba	4.00	NBA
 nbc	2.82	nbc
+nda	4.35	NDA
 neal	3.72	neal
 neanderthal	2.71	neanderthal
 near	5.06	near
@@ -26622,7 +26631,7 @@ nibbling	2.92	nibbling
 nic	2.81	nic
 nicaragua	3.98	nicaragua
 nicaraguan	2.93	nicaraguan
-nice	4.99	nice
+nice	5.15	nice
 nicely	3.79	nicely
 nicer	3.24	nicer
 nicest	3.03	nicest
@@ -27331,10 +27340,10 @@ oilseed	2.59	oilseed
 oily	3.26	oily
 ointment	3.14	ointment
 oireachtas	2.85	oireachtas
-ok	4.65	OK
+ok	5.20	OK
 oka	2.58	oka
 okavango	3.14	okavango
-okay	4.33	okay
+okay	4.95	okay
 okeechobee	2.75	okeechobee
 oki	2.78	oki
 okie	2.62	okie
@@ -27391,7 +27400,7 @@ omelette	2.95	omelette
 omen	3.05	omen
 omens	2.84	omens
 omer	2.75	omer
-omg	4.00	OMG
+omg	4.55	OMG
 omicron	2.62	omicron
 ominous	3.00	ominous
 ominously	3.10	ominously
@@ -28792,7 +28801,7 @@ pcb	2.71	pcb
 pcie	3.50	PCIe
 pcs	4.41	pcs
 pct	3.93	pct
-pdf	4.00	PDF
+pdf	4.65	PDF
 pdfs	3.50	PDFs
 pea	3.47	pea
 peabody	3.28	peabody
@@ -29876,7 +29885,7 @@ plutonium	3.18	plutonium
 ply	3.41	ply
 plymouth	4.07	plymouth
 plywood	3.31	plywood
-pm	5.93	pm
+pm	5.93	PM
 pms	3.46	pms
 pneumatic	3.46	pneumatic
 pneumatics	2.58	pneumatics
@@ -30348,12 +30357,14 @@ powwows	2.74	powwows
 powys	3.07	powys
 pox	2.93	pox
 poznan	2.68	poznan
+ppc	4.40	PPC
 ppd	3.03	ppd
 ppm	3.94	ppm
 ppp	3.13	ppp
 pppoe	3.50	PPPoE
 ppr	2.73	ppr
-ppt	4.00	PPT
+ppt	4.70	PPT
+pr	4.45	PR
 practicable	3.44	practicable
 practical	4.61	practical
 practicality	2.85	practicality
@@ -30400,6 +30411,7 @@ prayer	4.37	prayer
 prayers	3.89	prayers
 praying	3.60	praying
 prays	2.73	prays
+prd	4.40	PRD
 preach	3.33	preach
 preached	3.19	preached
 preacher	3.39	preacher
@@ -31534,6 +31546,7 @@ pythagoras	2.69	pythagoras
 python	4.60	Python
 pytorch	3.50	PyTorch
 pywebio	3.50	PyWebIO
+qa	4.40	QA
 qantas	3.01	qantas
 qatar	3.97	qatar
 qatari	2.65	qatari
@@ -31542,6 +31555,7 @@ qbittorrentee	3.50	qBittorrentEE
 qingdao	2.90	qingdao
 qlora	3.50	QLoRA
 qos	3.50	QoS
+qq	4.70	QQ
 qspace	3.50	QSpace
 qttabbar	3.50	QTTabBar
 qty	4.42	qty
@@ -36246,6 +36260,7 @@ skis	3.48	skis
 skit	2.94	skit
 skits	2.71	skits
 skopje	2.77	skopje
+sku	4.45	SKU
 skull	3.79	skull
 skulls	3.14	skulls
 skunk	3.12	skunk
@@ -36828,7 +36843,7 @@ soothed	3.08	soothed
 soothes	2.61	soothes
 soothing	3.41	soothing
 sooty	3.13	sooty
-sop	3.16	sop
+sop	4.40	SOP
 sophia	3.49	sophia
 sophie	3.63	sophie
 sophisticated	4.10	sophisticated
@@ -36855,7 +36870,7 @@ sorrento	3.27	sorrento
 sorrow	3.58	sorrow
 sorrowful	2.58	sorrowful
 sorrows	3.05	sorrows
-sorry	4.95	sorry
+sorry	5.10	sorry
 sort	5.09	sort
 sorta	3.08	sorta
 sorted	4.73	sorted
@@ -39225,6 +39240,7 @@ tanya	3.41	tanya
 tanzania	4.10	tanzania
 tanzanian	2.97	tanzanian
 tao	3.57	tao
+taobao	4.50	Taobao
 taoism	2.75	taoism
 taoist	2.66	taoist
 taos	3.26	taos
@@ -39348,6 +39364,7 @@ taxpayer	3.80	taxpayer
 taxpayers	3.74	taxpayers
 taylor	4.57	taylor
 tayside	2.73	tayside
+tbd	4.35	TBD
 tbilisi	2.93	tbilisi
 tbs	3.17	tbs
 tbsp	3.26	tbsp
@@ -39655,7 +39672,7 @@ tested	4.49	tested
 tester	3.67	tester
 testers	3.65	testers
 testes	2.68	testes
-testflight	4.20	TestFlight
+testflight	4.45	TestFlight
 testicle	2.67	testicle
 testicles	3.03	testicles
 testicular	3.05	testicular
@@ -39717,7 +39734,7 @@ thanked	3.46	thanked
 thankful	3.46	thankful
 thankfully	3.33	thankfully
 thanking	3.12	thanking
-thanks	5.11	thanks
+thanks	5.20	thanks
 thanksgiving	3.97	thanksgiving
 thar	2.58	thar
 that	6.68	that
@@ -41278,7 +41295,7 @@ ugh	3.24	ugh
 ugliness	2.98	ugliness
 ugly	4.02	ugly
 uhf	3.28	uhf
-ui	4.00	UI
+ui	4.55	UI
 ukr	2.71	ukr
 ukraine	4.31	ukraine
 ukrainian	3.78	ukrainian
@@ -42094,7 +42111,7 @@ urinary	3.64	urinary
 urination	2.88	urination
 urine	3.84	urine
 uris	2.95	uris
-url	4.00	URL
+url	4.50	URL
 urls	3.90	URLs
 urn	3.41	urn
 urns	3.00	urns
@@ -42169,7 +42186,7 @@ utterances	2.83	utterances
 uttered	3.06	uttered
 uttering	3.06	uttering
 utterly	3.57	utterly
-ux	4.00	UX
+ux	4.50	UX
 uzbek	2.99	uzbek
 uzbekistan	3.96	uzbekistan
 vac	3.68	vac
@@ -42668,7 +42685,7 @@ violets	2.86	violets
 violin	3.87	violin
 violinist	2.83	violinist
 violins	2.96	violins
-vip	4.00	VIP
+vip	4.60	VIP
 viper	3.49	viper
 vipers	2.67	vipers
 vips	2.63	vips
@@ -42920,7 +42937,7 @@ waist	3.85	waist
 waistband	3.01	waistband
 waistcoat	3.28	waistcoat
 waistcoats	2.73	waistcoats
-wait	4.74	wait
+wait	4.90	wait
 waite	3.04	waite
 waited	3.74	waited
 waiter	3.29	waiter
@@ -43261,7 +43278,7 @@ websphere	3.50	WebSphere
 webster	4.07	webster
 webstorm	3.50	WebStorm
 webview	3.50	WebView
-wechat	4.35	WeChat
+wechat	4.75	WeChat
 wed	4.97	wed
 wedded	2.63	wedded
 wedding	4.93	wedding
@@ -43292,6 +43309,7 @@ weeping	3.22	weeping
 weeps	2.60	weeps
 weevil	2.72	weevil
 wei	3.47	wei
+weibo	4.50	Weibo
 weigh	3.70	weigh
 weighed	3.43	weighed
 weighing	3.67	weighing
@@ -43565,7 +43583,7 @@ wien	3.41	wien
 wiener	3.11	wiener
 wiesbaden	2.75	wiesbaden
 wife	4.82	wife
-wifi	4.00	Wi-Fi
+wifi	4.70	Wi-Fi
 wig	3.48	wig
 wigan	3.37	wigan
 wiggins	3.03	wiggins
@@ -44040,7 +44058,7 @@ wyoming	4.37	wyoming
 xanadu	2.66	xanadu
 xavier	3.58	xavier
 xbox	4.40	Xbox
-xcode	4.20	Xcode
+xcode	4.50	Xcode
 xemacs	3.57	XEmacs
 xenia	2.69	xenia
 xenon	3.29	xenon

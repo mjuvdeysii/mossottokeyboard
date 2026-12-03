@@ -20,6 +20,8 @@ public final class UserDictionary {
     /// Per first syllable: the learned items, with the lexicon's own score for the same word (nil for words the
     /// lexicon does not have — the user's own phrases).
     private var byFirst: [UInt16: [(ids: [UInt16], key: String, lex: Int16?)]] = [:]   // lex: see lexScores
+    /// Learned English mixed-input words (`lowercased -> (count, lastUsed)`), stored in `items` with `p == ["_en"]`.
+    private var englishItems: [String: (c: Int, u: Double)] = [:]
     /// Local word-pair transition memory (`prev -> [next: (count, lastUsed)]`), stored in `userdict.json.bigrams`.
     private var bigrams: [String: [String: (c: Int, u: Double)]] = [:]
     private var byNext: [String: [(prev: [Character], c: Int, u: Double)]] = [:]
@@ -68,8 +70,18 @@ public final class UserDictionary {
 
     private func rebuildIndex() {
         byFirst.removeAll(keepingCapacity: true)
+        englishItems.removeAll(keepingCapacity: true)
         let idMap = Dictionary(uniqueKeysWithValues: lexicon.syllables.enumerated().map { ($1, UInt16($0)) })
         for (k, it) in items {
+            if it.p.count == 1 && it.p[0] == "_en" {
+                let ek = it.t.lowercased()
+                if let cur = englishItems[ek] {
+                    englishItems[ek] = (cur.c + it.c, max(cur.u, it.u))
+                } else {
+                    englishItems[ek] = (it.c, it.u)
+                }
+                continue
+            }
             let ids = it.p.compactMap { idMap[$0] }
             guard ids.count == it.p.count, let f = ids.first else { continue }
             byFirst[f, default: []].append((ids, k, nil))
@@ -145,6 +157,43 @@ public final class UserDictionary {
         if isNewCoinage || learnedSinceSave >= 25 { save() }
     }
     private var learnedSinceSave = 0
+
+    /// Remember an English word picked in Chinese mixed-input mode (e.g. OK, yes, iOS, nice) so repeated picks
+    /// consistently lift it in both T9 and full-keyboard ranking.
+    public func learnEnglish(_ text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count >= 2, trimmed.count <= 24,
+              trimmed.allSatisfy({ $0.isASCII && ($0.isLetter || $0 == "-") }) else { return }
+        let ek = trimmed.lowercased()
+        let k = Self.key(["_en"], ek)
+        let now = Date().timeIntervalSince1970
+        let isFirst: Bool
+        if var it = items[k] {
+            it.c += 1
+            it.u = now
+            items[k] = it
+            englishItems[ek] = (it.c, now)
+            isFirst = false
+        } else {
+            items[k] = Item(p: ["_en"], t: ek, c: 1, u: now)
+            englishItems[ek] = (1, now)
+            isFirst = true
+        }
+        if items.count > maxItems { prune() }
+        dirty = true
+        learnedSinceSave += 1
+        if isFirst || learnedSinceSave >= 25 { save() }
+    }
+
+    public func englishPickCount(for text: String) -> Int {
+        englishItems[text.lowercased()]?.c ?? 0
+    }
+
+    public func englishBonus(for text: String) -> Double {
+        guard let it = englishItems[text.lowercased()], it.c > 0 else { return 0 }
+        let eff = Double(it.c) * Self.recencyFactor(lastUsed: it.u)
+        return min(6.0, 2.0 * log(1.0 + eff))
+    }
 
     /// Record an adjacent Chinese word-pair transition (`prev -> next`) in `userdict.json.bigrams`.
     public func learnBigram(prev: String, next: String) {
@@ -265,6 +314,7 @@ public final class UserDictionary {
     public func reset() {
         items.removeAll()
         byFirst.removeAll()
+        englishItems.removeAll()
         bigrams.removeAll()
         byNext.removeAll()
         bigramPrevEndChars.removeAll()
