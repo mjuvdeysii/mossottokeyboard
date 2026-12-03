@@ -2100,7 +2100,7 @@ final class KeyboardViewController: UIInputViewController {
             g.setCompositionContext(committed: committedParts.map(\.text).joined(), remaining: displayPreedit, isT9: isT9)
             g.show(r.candidates, preserveFilter: true)
         }
-        updateSyllablePicker(out.choices)
+        updateSyllablePicker(out.choices, preedit: displayPreedit)
         if let p = pendingSelect, gen == generation {
             pendingSelect = nil
             let s = p.index < r.candidates.count ? r.candidates[p.index] : p.shown
@@ -2244,7 +2244,7 @@ final class KeyboardViewController: UIInputViewController {
 
     /// 九宫格: show the horizontal syllable strip above the candidate bar while keypad keys are being composed
     /// (fits inside the locked 258pt / 198pt height; left punctuation column ， 。 ？ stays permanently visible).
-    private func updateSyllablePicker(_ choices: (start: Int, choices: [(text: String, keys: [Character], whole: Bool)])) {
+    private func updateSyllablePicker(_ choices: (start: Int, choices: [(text: String, keys: [Character], whole: Bool)]), preedit: String = "") {
         keyboard.setSideColumnHidden(false)
         let wasHidden = syllablePicker.isHidden
         guard reservesT9PinyinBar, taps.contains(where: { $0.group }) else {
@@ -2264,7 +2264,7 @@ final class KeyboardViewController: UIInputViewController {
             }
             return
         }
-        syllablePicker.show(syllableChoices.choices.map { $0.text }, locked: locked)
+        syllablePicker.show(syllableChoices.choices.map { $0.text }, locked: locked, preedit: preedit)
         syllablePicker.isHidden = false
         if wasHidden || syllablePicker.bounds.height < 1 {
             UIView.performWithoutAnimation { self.view.setNeedsLayout(); self.view.layoutIfNeeded() }

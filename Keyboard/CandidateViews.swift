@@ -4085,6 +4085,13 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
     private var lockedButtons: [UIButton] = []
     private var lockedShown = 0
     private let lockSeparator = CALayer()
+    /// R134: Full-sentence T9 pinyin preview on the left of the horizontal strip when typing 2+ syllables,
+    /// auto-anchored to the latest typed tail so users immediately spot any mistyped key.
+    private var fullPreedit = ""
+    private let preeditClip = UIView()
+    private let preeditLabel = UILabel()
+    private let preeditLeftFade = CAGradientLayer()
+    private let preeditDivider = CALayer()
     private let scrollBox = UIView()
     private let scroll = PillScrollView()
     private let bottomFade = CAGradientLayer()
@@ -4095,12 +4102,33 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
     private var dividers: [CALayer] = []
     private var shown = 0
     private var isHorizontal: Bool { bounds.width > bounds.height }
+    private var showsFullPreedit: Bool { isHorizontal && fullPreedit.contains(" ") }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .clear
         layer.cornerCurve = .continuous
         clipsToBounds = true
+
+        preeditClip.backgroundColor = .clear
+        preeditClip.clipsToBounds = true
+        preeditClip.isUserInteractionEnabled = false
+        preeditClip.isHidden = true
+        addSubview(preeditClip)
+
+        preeditLabel.font = Theme.font(12.5, .medium)
+        preeditLabel.textColor = Theme.keyText
+        preeditLabel.textAlignment = .left
+        preeditLabel.lineBreakMode = .byClipping
+        preeditLabel.isUserInteractionEnabled = false
+        preeditClip.addSubview(preeditLabel)
+
+        preeditLeftFade.startPoint = CGPoint(x: 0, y: 0.5)
+        preeditLeftFade.endPoint = CGPoint(x: 1, y: 0.5)
+        preeditLeftFade.colors = [UIColor.clear.cgColor, UIColor.black.cgColor, UIColor.black.cgColor]
+
+        preeditDivider.isHidden = true
+        layer.addSublayer(preeditDivider)
 
         scrollBox.backgroundColor = .clear
         addSubview(scrollBox)
@@ -4168,8 +4196,10 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
         let divCG = Theme.candidateDivider.resolvedColor(with: t).cgColor
         bottomHairline.backgroundColor = divCG
         bottomHairline.isHidden = !horiz
+        preeditDivider.backgroundColor = divCG
         for d in dividers { d.backgroundColor = divCG }
         CATransaction.commit()
+        preeditLabel.textColor = Theme.keyText
         for (i, b) in buttons.enumerated() {
             styleButton(b, active: i == 0)
         }
@@ -4220,8 +4250,10 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
     }
 
     /// Buttons are kept and relabelled (this runs on every keypad key), never rebuilt. `locked`: the syllables picked
-    /// so far (R132), shown first; with every key picked the strip keeps showing them, so it never vanishes mid-word.
-    func show(_ choices: [String], locked: [String] = []) {
+    /// so far (R132), shown first; `preedit`: full decoded T9 sentence pinyin (R134), displayed on the left when 2+ syllables.
+    func show(_ choices: [String], locked: [String] = [], preedit: String = "") {
+        fullPreedit = preedit.trimmingCharacters(in: .whitespaces)
+        preeditLabel.text = fullPreedit
         while lockedButtons.count < locked.count {
             let b = UIButton(type: .system)
             b.titleLabel?.adjustsFontSizeToFitWidth = true
@@ -4326,6 +4358,9 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
         guard isHorizontal, !isHidden, alpha > 0.01, isUserInteractionEnabled, bounds.contains(point) else {
             return super.hitTest(point, with: event)
         }
+        if showsFullPreedit && point.x < scrollBox.frame.minX {
+            return self
+        }
         let p = convert(point, to: scroll)
         var best: UIButton?
         var bestD = CGFloat.greatestFiniteMagnitude
@@ -4346,6 +4381,7 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
     var activeBarVisibleForTests: Bool { !activeBar.isHidden && shown > 0 }
     var dividerCountForTests: Int { dividers.filter { !$0.isHidden }.count }
     var isHorizontalForTests: Bool { isHorizontal }
+    var fullPreeditTextForTests: String { preeditClip.isHidden ? "" : (preeditLabel.text ?? "") }
 
     @objc private func tapped(_ b: UIButton) { onPick?(b.tag) }
 
@@ -4354,7 +4390,42 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
         let horiz = isHorizontal
         refreshAppearance()
         if horiz {
-            scrollBox.frame = bounds
+            let showPreedit = showsFullPreedit && bounds.width >= 180
+            if showPreedit {
+                let font = Theme.font(bounds.height <= 20 ? 11.5 : 12.5, .medium)
+                preeditLabel.font = font
+                let textW = ceil((fullPreedit as NSString).size(withAttributes: [.font: font]).width)
+                let maxPreW = max(96, floor(bounds.width * 0.56))
+                let clipW = min(maxPreW, max(44, textW + 4))
+                preeditClip.isHidden = false
+                preeditClip.frame = CGRect(x: 10, y: 0, width: clipW, height: max(0, bounds.height - 2))
+                if textW > clipW {
+                    preeditLabel.frame = CGRect(x: clipW - textW, y: 0, width: textW, height: preeditClip.bounds.height)
+                    CATransaction.begin()
+                    CATransaction.setDisableActions(true)
+                    preeditLeftFade.frame = preeditClip.bounds
+                    let frac = Double(min(0.18, 18.0 / max(1, clipW)))
+                    preeditLeftFade.locations = [0, NSNumber(value: frac), 1]
+                    if preeditClip.layer.mask !== preeditLeftFade { preeditClip.layer.mask = preeditLeftFade }
+                    CATransaction.commit()
+                } else {
+                    preeditLabel.frame = CGRect(x: 0, y: 0, width: clipW, height: preeditClip.bounds.height)
+                    if preeditClip.layer.mask != nil { preeditClip.layer.mask = nil }
+                }
+                let divX = preeditClip.frame.maxX + 6
+                let sepH = min(12, max(8, bounds.height * 0.52))
+                CATransaction.begin()
+                CATransaction.setDisableActions(true)
+                preeditDivider.isHidden = false
+                preeditDivider.frame = CGRect(x: divX, y: (bounds.height - 2 - sepH) / 2, width: 0.5, height: sepH)
+                CATransaction.commit()
+                let rightX = divX + 2
+                scrollBox.frame = CGRect(x: rightX, y: 0, width: max(0, bounds.width - rightX), height: bounds.height)
+            } else {
+                preeditClip.isHidden = true
+                preeditDivider.isHidden = true
+                scrollBox.frame = bounds
+            }
             scroll.frame = scrollBox.bounds
             scroll.alwaysBounceHorizontal = true
             scroll.alwaysBounceVertical = false
@@ -4406,11 +4477,13 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
                 activeBar.isHidden = true
             }
             CATransaction.commit()
-            scroll.contentSize = CGSize(width: max(bounds.width, x + 8), height: bounds.height)
+            scroll.contentSize = CGSize(width: max(scrollBox.bounds.width, x + 8), height: bounds.height)
             updateOverflowFade()
             return
         }
 
+        preeditClip.isHidden = true
+        preeditDivider.isHidden = true
         scrollBox.frame = bounds.insetBy(dx: 0, dy: 1)
         scroll.frame = scrollBox.bounds
         scroll.alwaysBounceHorizontal = false
