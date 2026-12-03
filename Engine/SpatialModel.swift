@@ -11,6 +11,21 @@ public struct Tap {
     public var y: Double? = nil
     /// A 九宫格 key: `key` is its digit and every letter in `alternatives` is meant equally (nothing is "corrected").
     public var group = false
+    /// R132 (九宫格): a keypad key whose letter was fixed by picking a syllable in the top pinyin bar. It stays a
+    /// keypad tap (`group`, one alternative: its letter) so the input keeps decoding as 九宫格 全拼, and the picker can
+    /// turn it back into its digit (`Tap.t9Digit(key)`).
+    public var locked = false
+    /// The last letter of a picked syllable: no syllable may run across it (like a 分词 separator).
+    public var lockEnd = false
+
+    /// A keypad key read as `letter` because a syllable was picked (`end`: the picked syllable's last letter).
+    public static func locked(_ letter: Character, end: Bool) -> Tap {
+        var t = Tap(key: letter, alternatives: [(letter, 0.0)])
+        t.group = true
+        t.locked = true
+        t.lockEnd = end
+        return t
+    }
 
     /// The 九宫格 keys: 2 abc … 9 wxyz.
     public static let t9Letters: [Character: String] = ["2": "abc", "3": "def", "4": "ghi", "5": "jkl", "6": "mno",

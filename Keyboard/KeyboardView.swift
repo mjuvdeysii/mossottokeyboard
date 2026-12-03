@@ -56,6 +56,8 @@ final class KeyView: UIView {
     private static var symbolCache: [String: UIImage] = [:]
     private static let opticalPunctuation: Set<String> = ["，", "。", "？", "！", "、", "；", "：", "（", "）", "「", "」", "『", "』", "【", "】", "《", "》", "｛", "｝", "“", "”"]
     private static let balancedBrackets: Set<String> = ["【", "】", "｛", "｝", "《", "》", "「", "」", "『", "』", "（", "）"]
+    /// The 九宫格 space bar's label while composing (it commits the first candidate).
+    static let t9ConfirmSpaceLabel = "选定"
     private static let lowBaselinePunctuation: Set<String> = ["。", "，", "、", "．"]
     private static var opticalOffsetCache: [String: CGPoint] = [:]
 
@@ -185,9 +187,14 @@ final class KeyView: UIView {
             label.font = Theme.font(18.5, .medium)
         case .char: label.font = Theme.font(Metrics.symbolFont, .medium)
         case .t9(let d):
+            // R132: four-letter keys (pqrs / wxyz) one point smaller, so the 3×3 grid reads as even blocks of type
+            // rather than two heavier keys (and still clear at the 84 % one-handed width)
             label.font = d == "'"
                 ? Theme.font(Metrics.functionFont, Theme.plain ? .medium : .semibold)
-                : Theme.font(21.5, Theme.plain ? .regular : .medium)
+                : Theme.font(spec.label.count >= 4 ? 20.5 : 21.5, Theme.plain ? .regular : .medium)
+        case .space where spec.label == Self.t9ConfirmSpaceLabel:
+            // R132: composing on the 九宫格 the space bar commits the first candidate: 选定 in the key's own ink
+            label.font = Theme.font(13.5, .semibold)
         case .space: label.font = spec.isSmartSpace ? Theme.font(13.5, .semibold) : Theme.font(12, .medium)
         default: label.font = Theme.font(Metrics.functionFont, Theme.plain ? .medium : .semibold)
         }
@@ -337,7 +344,8 @@ final class KeyView: UIView {
                 label.textColor = (isPlain ? Theme.keyText : Theme.correctedMark).resolvedColor(with: t)
             } else {
                 let spaceAlpha: CGFloat = UIAccessibility.isDarkerSystemColorsEnabled ? 0.96 : 0.90
-                label.textColor = spec.action == .space ? Theme.secondaryText.withAlphaComponent(spaceAlpha).resolvedColor(with: t) : restFg
+                label.textColor = spec.action == .space && spec.label != Self.t9ConfirmSpaceLabel
+                    ? Theme.secondaryText.withAlphaComponent(spaceAlpha).resolvedColor(with: t) : restFg
             }
             icon.tintColor = restFg
         }
@@ -1568,14 +1576,10 @@ final class KeyboardView: UIView {
                 stats.emitted += 1
                 onAction?(kv.spec.action, nil)
             } else {
-                let rapid = adaptivePreviewEnabled && lastCharDownTime > 0 && (time - lastCharDownTime) < Self.rapidPreviewThreshold
+                // R132 (iOS native 九宫格): a plain press shows the key going down only — no bubble with its 3–4
+                // letters over the strip. A light pop appears only for the flicked digit or the long-press row.
                 lastCharDownTime = time
-                if !rapid {
-                    showPreview(tr, text: kv.spec.label, allowFunction: true)
-                    lastPreviewShownForTests = (tr.preview != nil && tr.preview?.isHidden == false)
-                } else {
-                    lastPreviewShownForTests = false
-                }
+                lastPreviewShownForTests = false
                 tr.longPressTimer = schedule(after: 0.38, from: time) { [weak self, weak tr] _ in
                     guard let self, let tr else { return }
                     self.showAlt(tr)
@@ -1808,7 +1812,8 @@ final class KeyboardView: UIView {
                 } else if tr.flickedAlt != nil && rise < 8 {
                     tr.flickedAlt = nil
                     kv.setHintLit(false)
-                    showPreview(tr, text: kv.spec.label, flicked: false, allowFunction: true)
+                    // back down from the flicked digit: the pop goes (no letter bubble on the keypad, R132)
+                    recyclePreview(tr.preview); tr.preview = nil
                     onFeedback?(.altMoved, p)
                     break
                 } else if rise >= 8 && driftX <= coneX {
@@ -1818,16 +1823,19 @@ final class KeyboardView: UIView {
                     kv.setHintLit(false)
                 }
             }
-            // Forgiving slide-to-neighbor across T9 cells before lift
+            // Forgiving slide-to-neighbor across T9 cells before lift. R132: with hysteresis — the finger must be well
+            // inside the other key (6 pt past its edge) and have travelled 14 pt, so a fast thumb that lands on a
+            // key's edge and rolls a little never types the neighbour instead.
             if tr.flickedAlt == nil, let idx = keyIndex(at: p), idx < keyViews.count, idx != tr.keyIndex,
-               case .t9(let targetD) = keyViews[idx].spec.action, targetD != "'" {
+               case .t9(let targetD) = keyViews[idx].spec.action, targetD != "'",
+               keyViews[idx].frame.insetBy(dx: 6, dy: 6).contains(p),
+               hypot(p.x - tr.start.x, p.y - tr.start.y) >= 14 {
                 if !tracked.values.contains(where: { $0 !== tr && $0.keyIndex == tr.keyIndex && !$0.finished }) { kv.pressed = false }
                 tr.longPressTimer?.invalidate()
                 tr.keyIndex = idx
                 keyViews[idx].pressed = true
                 recyclePreview(tr.preview); tr.preview = nil
-                showPreview(tr, text: keyViews[idx].spec.label, allowFunction: true)
-                lastPreviewShownForTests = (tr.preview != nil && tr.preview?.isHidden == false)
+                lastPreviewShownForTests = false
                 if keyViews[idx].spec.alt != nil {
                     tr.longPressTimer = schedule(after: 0.38, from: time) { [weak self, weak tr] _ in
                         guard let self, let tr else { return }
@@ -2361,7 +2369,11 @@ final class KeyboardView: UIView {
         } else {
             recyclePreview(tr.preview); tr.preview = nil
             let f = kv.frame
-            let cell = max(f.width, 34)
+            // R132: a 九宫格 key is ~88 pt wide; five slots that wide (7 → 7 p q r s) ran ~450 pt, off the screen. A
+            // slot is a finger wide at most (48 pt on the keypad), and never so wide that the row leaves the view.
+            let isKeypadKey: Bool = { if case .t9 = kv.spec.action { return true }; return false }()
+            let fitCell = floor((bounds.width - 12) / CGFloat(tr.altOptions.count))
+            let cell = max(28, min(isKeypadKey ? min(max(f.width, 36), 48) : max(f.width, 34), fitCell))
             let popupH = min(46, max(36, f.height * 1.08))
             let rowWidth = cell * CGFloat(tr.altOptions.count) + 8
             // the first option sits over the key; the rest run right, or left when the key is near the right edge

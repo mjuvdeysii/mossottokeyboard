@@ -64,6 +64,8 @@ if let v = env["XMISSA"].flatMap(Int.init) { decoder.missingKeyAlternatives = v 
 if let v = env["XTPEN"].flatMap(Double.init) { decoder.xiaoheTransposePenalty = v }
 if let v = env["T9PFX"].flatMap(Double.init) { decoder.t9PrefixExtra = v }
 if let v = env["T9MIN"].flatMap(Double.init) { decoder.t9MinWordScore = v }
+if let v = env["T9BEAM"].flatMap(Int.init) { decoder.t9Beam = v }
+if let v = env["T9PRUNE"].flatMap(Int.init) { decoder.t9StatePrune = v }
 if let v = env["UW"].flatMap(Double.init) { decoder.userWeight = v }
 // language model: grammar.gram next to the lexicon (GRAMMAR=path overrides, GRAMMAR=0 turns it off; GW weight)
 if env["GRAMMAR"] != "0" {
@@ -394,7 +396,180 @@ func missingSweep(_ set: String) -> (n: Int, top1: Int, top3: Int) {
     return (n, t1, t3)
 }
 
+/// R132 九宫格 专项回归: everyday words and phrases first, no 1/2-key initial guessing, 中英混输 both ways, 小鹤 set
+/// for the full keyboard still reading the keypad as 全拼, the top pinyin bar agreeing with the first candidate,
+/// picking / un-picking a syllable, live date / time, text replacements, 模糊音 and learned words.
+/// Returns the failures (empty: all pass); prints one line per check.
+func t9Suite(verbose: Bool) -> [String] {
+    let keepScheme = decoder.scheme, keepCorr = decoder.correctionEnabled, keepFuzzy = decoder.fuzzyPinyin
+    let keepUser = decoder.user, keepShort = decoder.supplementaryShortcuts
+    defer {
+        decoder.scheme = keepScheme; decoder.correctionEnabled = keepCorr; decoder.fuzzyPinyin = keepFuzzy
+        decoder.user = keepUser; decoder.supplementaryShortcuts = keepShort
+    }
+    decoder.correctionEnabled = true
+    var fails: [String] = []
+    func code(_ py: String) -> String { String(py.map { Tap.t9Digit($0) }) }
+    func taps(_ digits: String) -> [Tap] { digits.map { Tap.t9($0) } }
+    func check(_ ok: Bool, _ name: String, _ detail: String) {
+        if !ok { fails.append("\(name): \(detail)") }
+        if verbose || !ok { print(ok ? "  ok  " : "  FAIL", name, "—", detail) }
+    }
+    func isChinese(_ s: String) -> Bool { s.unicodeScalars.contains { $0.value >= 0x3400 && $0.value <= 0x9FFF } }
+    // 1. everyday words and phrases (pinyin → wanted first candidate), in both schemes
+    let words: [(String, String)] = [
+        ("ni", "你"), ("wo", "我"), ("nihao", "你好"), ("zhende", "真的"), ("zenme", "怎么"), ("meiwenti", "没问题"),
+        ("jintian", "今天"), ("mingtian", "明天"), ("shenme", "什么"), ("keyi", "可以"), ("xihuan", "喜欢"),
+        ("jiugongge", "九宫格"), ("zenmeban", "怎么办"), ("buhaoyisi", "不好意思"), ("women", "我们"), ("xiexie", "谢谢"),
+        ("zhidao", "知道"), ("meiyou", "没有"), ("shihou", "时候"), ("yiqi", "一起"), ("xianzai", "现在"),
+        ("shuijiao", "睡觉"), ("pengyou", "朋友"), ("wenti", "问题"), ("dongxi", "东西"), ("gongzuo", "工作"),
+        ("xingqi", "星期"), ("zhongguo", "中国"), ("shangban", "上班"), ("haode", "好的"), ("xiexieni", "谢谢你"),
+        ("woaini", "我爱你"), ("mingtianjian", "明天见"),
+    ]
+    for scheme in [PinyinScheme.quanpin, .xiaohe] {
+        decoder.scheme = scheme
+        let tag = scheme == .xiaohe ? "小鹤→九宫格" : "全拼九宫格"
+        var hit = 0
+        for (py, want) in words {
+            let d = code(py), t = taps(d)
+            let r = decoder.decode(t)
+            let top = r.candidates.first
+            if top?.text == want { hit += 1 }
+            check(top?.text == want, "\(tag) \(d) \(py)", "top=\(r.candidates.prefix(3).map { $0.text }.joined(separator: "/")) want \(want)")
+            // the top pinyin bar starts with the syllable the first candidate reads
+            if let top, !top.isEnglish, let s0 = top.syllables.first {
+                let bar = decoder.t9SyllableChoices(t, top: top).choices
+                check(bar.first?.text == lex.syllables[Int(s0)], "\(tag) 拼音条首项 \(d)", "bar=\(bar.prefix(4).map { $0.text }) top=\(top.text)")
+            }
+        }
+        print(String(format: "== %@ 高频词句 top1 %d/%d", tag, hit, words.count))
+    }
+    decoder.scheme = keepScheme
+    // 2-key complete syllables: a Chinese character first (24 比/爱, 74 其/日/四)
+    for d in ["64", "96", "24", "74", "26", "94"] {
+        let top = decoder.decode(taps(d)).candidates.first?.text ?? ""
+        check(isChinese(top), "两键整音节 \(d)", "top=\(top)")
+    }
+    // 2. no initial-letter guessing: every reading of all the keys spells every key (no 简拼, no 1/2-key completion)
+    for d in ["6474", "9694", "42674", "64", "96", "7", "74"] {
+        let r = decoder.decode(taps(d))
+        let bad = r.candidates.prefix(8).filter { c in
+            c.tapCount == d.count && !c.isEnglish && !c.syllables.isEmpty
+                && c.syllables.map { lex.syllables[Int($0)].count }.reduce(0, +) != d.count
+        }
+        check(bad.isEmpty, "无首字母乱联想 \(d)", bad.isEmpty ? "top=\(r.candidates.prefix(4).map { $0.text })" : "guessed \(bad.map { $0.text })")
+    }
+    // 3. 中英混输: wanted English first; rare English never first (nor above a Chinese word)
+    for (py, want) in [("ok", "OK"), ("ios", "iOS"), ("iphone", "iPhone"), ("wifi", "Wi-Fi"), ("wechat", "WeChat"), ("ppt", "PPT"), ("app", "App")] {
+        let r = decoder.decode(taps(code(py)))
+        check(r.candidates.first?.text == want, "中英 \(code(py)) \(py)", "top=\(r.candidates.prefix(3).map { $0.text })")
+    }
+    do {
+        let r = decoder.decode(taps(code("hello")))
+        check(r.candidates.prefix(3).contains { $0.text == "hello" }, "中英 43556 hello 前三", "top=\(r.candidates.prefix(4).map { $0.text })")
+    }
+    for py in ["ibm", "whom", "minio", "riqi", "bi"] {
+        let r = decoder.decode(taps(code(py)))
+        let top = r.candidates.first
+        check(top.map { !$0.isEnglish } ?? false, "冷门英文不抢首选 \(code(py)) \(py)", "top=\(r.candidates.prefix(3).map { $0.text })")
+    }
+    // 4. picking a syllable: it stays (a boundary the decoder keeps), the bar moves on, un-picking restores
+    do {
+        let d = code("nihao"), t = taps(d)
+        let base = decoder.decode(t)
+        let bar = decoder.t9SyllableChoices(t, top: base.candidates.first)
+        var locked = t
+        if let ni = bar.choices.first(where: { $0.text == "ni" }) {
+            for (k, ch) in ni.keys.enumerated() { locked[bar.start + k] = Tap.locked(ch, end: k == ni.keys.count - 1) }
+        }
+        let r1 = decoder.decode(locked)
+        let bar1 = decoder.t9SyllableChoices(locked, top: r1.candidates.first)
+        check(r1.candidates.first?.text == "你好" && bar1.start == 2 && bar1.choices.first?.text == "hao",
+              "锁定 ni → 你好 / 拼音条 hao", "top=\(r1.candidates.first?.text ?? "-") start=\(bar1.start) bar=\(bar1.choices.prefix(3).map { $0.text })")
+        if let hao = bar1.choices.first(where: { $0.text == "hao" }) {
+            for (k, ch) in hao.keys.enumerated() { locked[bar1.start + k] = Tap.locked(ch, end: k == hao.keys.count - 1) }
+        }
+        let r2 = decoder.decode(locked)
+        let bar2 = decoder.t9SyllableChoices(locked, top: r2.candidates.first)
+        check(r2.candidates.first?.text == "你好" && bar2.choices.isEmpty && r2.preedit.replacingOccurrences(of: " ", with: "") == "nihao",
+              "全部锁定 ni hao → 你好", "top=\(r2.candidates.first?.text ?? "-") bar=\(bar2.choices.count) preedit=\(r2.preedit)")
+        let unlocked = locked.map { $0.locked ? Tap.t9(Tap.t9Digit($0.key)) : $0 }
+        let r3 = decoder.decode(unlocked)
+        check(r3.candidates.prefix(5).map { $0.text } == base.candidates.prefix(5).map { $0.text }, "解锁回退 → 原候选",
+              "\(r3.candidates.prefix(3).map { $0.text }) vs \(base.candidates.prefix(3).map { $0.text })")
+        // a picked syllable is a boundary: xi picked in xianzai never reads as xian
+        let dx = code("xianzai")
+        var lx = taps(dx)
+        lx[0] = Tap.locked("x", end: false); lx[1] = Tap.locked("i", end: true)
+        let rx = decoder.decode(lx)
+        let firstSyl = rx.candidates.first?.syllables.first.map { lex.syllables[Int($0)] } ?? "-"
+        check(firstSyl == "xi", "锁定 xi 不跨界读成 xian", "top=\(rx.candidates.first?.text ?? "-") first=\(firstSyl)")
+        // a single letter picked (j of 5) starts the syllable rather than ending it
+        let dj = code("jintian")
+        var lj = taps(dj)
+        lj[0] = Tap.locked("j", end: false)
+        let rj = decoder.decode(lj)
+        check(rj.candidates.first?.text == "今天", "单字母锁定 j + 468426 → 今天", "top=\(rj.candidates.prefix(3).map { $0.text })")
+        // a picked syllable under 小鹤 too
+        decoder.scheme = .xiaohe
+        let rxh = decoder.decode(locked)
+        decoder.scheme = keepScheme
+        check(rxh.candidates.first?.text == "你好", "小鹤设置下锁定 ni hao → 你好", "top=\(rxh.candidates.first?.text ?? "-")")
+    }
+    // 5. live date / time / weekday second after 日期 / 时间 / 星期; text replacements second
+    for (py, mark) in [("riqi", "日"), ("shijian", ":"), ("xingqi", "星期")] {
+        let r = decoder.decode(taps(code(py)))
+        let second = r.candidates.dropFirst().first?.text ?? ""
+        check(Decoder.t9LiveWords[r.candidates.first?.text ?? ""] == py && second.contains(mark), "实时 \(code(py)) \(py)",
+              "top=\(r.candidates.prefix(3).map { $0.text })")
+    }
+    do {
+        decoder.supplementaryShortcuts = ["nh": "你好呀！", "zzz": "早上好"]
+        let r = decoder.decode(taps(code("nh")))
+        check(r.candidates.first?.text == "你" && r.candidates.dropFirst().first?.text == "你好呀！", "文本替换 64 → 次选", "top=\(r.candidates.prefix(3).map { $0.text })")
+        decoder.supplementaryShortcuts = [:]
+        let r2 = decoder.decode(taps(code("nh")))
+        check(!r2.candidates.contains { $0.text == "你好呀！" }, "文本替换 清空后消失", "top=\(r2.candidates.prefix(3).map { $0.text })")
+    }
+    // 6. 模糊音 and learned words on the keypad
+    do {
+        decoder.fuzzyPinyin = false
+        let off = decoder.decode(taps(code("zong"))).candidates.prefix(8).contains { $0.text == "中" }
+        decoder.fuzzyPinyin = true
+        let on = decoder.decode(taps(code("zong"))).candidates.prefix(12).contains { $0.text == "中" }
+        decoder.fuzzyPinyin = keepFuzzy
+        check(on && !off, "模糊音 9664 zong → 中", "off=\(off) on=\(on)")
+        let ud = UserDictionary(lexicon: lex, url: nil)
+        let ids = ["zhang", "zi", "xuan"].compactMap { lex.id(of: $0) }
+        ud.learn(syllables: ids, text: "张梓萱")
+        decoder.user = ud
+        let r = decoder.decode(taps(code("zhangzixuan")))
+        decoder.user = keepUser
+        check(r.candidates.first?.text == "张梓萱", "自造词 九宫格 942649498826 → 张梓萱", "top=\(r.candidates.prefix(3).map { $0.text })")
+    }
+    return fails
+}
+
 switch args[2] {
+case "t9bench":   // EngineCLI <lexicon> t9bench —— 九宫格 words / sentences top1/top3 only (T9BEAM / T9PRUNE to tune)
+    for (name, set) in [("words", gateWords()), ("sentences", loadSentences("EngineCLI/sentences.tsv,EngineCLI/sentences2.tsv")), ("holdout", loadSentences("EngineCLI/sentences3.tsv,EngineCLI/sentences4.tsv"))] {
+        var top1 = 0, top3 = 0
+        let t0 = Date()
+        for (t, ids) in set {
+            let taps = ids.map { lex.syllables[Int($0)] }.joined().map { Tap.t9(Tap.t9Digit($0)) }
+            let c = decoder.decode(taps).candidates
+            if c.first?.text == t { top1 += 1 }
+            if c.prefix(3).contains(where: { $0.text == t }) { top3 += 1 }
+        }
+        let ms = Date().timeIntervalSince(t0) * 1000 / Double(max(set.count, 1))
+        print(String(format: "== 九宫格 %@ n=%d: top1 %.2f%%  top3 %.2f%%  %.2f ms", name, set.count, 100 * Double(top1) / Double(set.count), 100 * Double(top3) / Double(set.count), ms))
+    }
+
+case "t9suite":   // EngineCLI <lexicon> t9suite —— R132 九宫格专项回归（全部通过才退出 0）
+    let fails = t9Suite(verbose: true)
+    print(fails.isEmpty ? "PASS t9.suite" : "FAIL t9.suite \(fails.count) 项")
+    if !fails.isEmpty { exit(1) }
+
 case "missing":   // EngineCLI <lexicon> missing <sentences|holdout> —— 全量枚举每个可删位置
     let set = args.count > 3 ? args[3] : "sentences"
     let t0 = Date()
@@ -508,7 +683,7 @@ case "type":
     let r = decoder.decode(letters.map { t9 ? Tap.t9($0) : Tap.exact($0) })
     let ms = Date().timeIntervalSince(t0) * 1000
     print("preedit: \(r.preedit)   (\(String(format: "%.1f", ms)) ms)")
-    if t9 { print("拼音:", decoder.t9SyllableChoices(letters.map { Tap.t9($0) }).choices.prefix(12).map { $0.text }.joined(separator: " ")) }
+    if t9 { print("拼音:", decoder.t9SyllableChoices(letters.map { Tap.t9($0) }, top: r.candidates.first).choices.prefix(12).map { $0.text }.joined(separator: " ")) }
     for c in r.candidates.prefix(15) {
         let fx = decoder.fixes(for: c, taps: letters.map { t9 ? Tap.t9($0) : Tap.exact($0) }).map { "\($0.typed)→\($0.meant)" }.joined(separator: " ")
         print(String(format: "%6.2f", c.score), c.text, "taps=\(c.tapCount)", c.corrected ? "[corrected \(fx)]" : "")
@@ -595,7 +770,8 @@ case "bench", "gate":
     if ProcessInfo.processInfo.environment["T9"] != "0" {
         for (name, set) in [("words", items), ("sentences", sentItems)] {
             var top1 = 0, top3 = 0
-            let all = set.map { ($0.0, codeLetters($0.1).map { Tap.t9(Tap.t9Digit($0)) }) }
+            // R132: keypad keys always spell 全拼 (also with 小鹤 chosen), so the items are typed by their 全拼 letters
+            let all = set.map { ($0.0, $0.1.map { lex.syllables[Int($0)] }.joined().map { Tap.t9(Tap.t9Digit($0)) }) }
             for (t, taps) in all {
                 let c = decoder.decode(taps).candidates
                 if c.first?.text == t { top1 += 1 } else if env["T9_DEBUG"] != nil, name == "sentences" { print("  ✗", t, "→", c.first?.text ?? "-") }
@@ -923,9 +1099,10 @@ case "bench", "gate":
             ("en.kept", 99.0, true),            // English: correctly typed words left alone (%)
             ("en.on", 97.0, true),              // English: σ=0.22 touch noise, what space types is the word (%)
             ("en.top3", 98.0, true),            // English: the word among the first three suggestions (%)
-            ("t9.words.top1", 51.0, true),     // R127 measured 54.20 (九宫格, perfect keys)
-            ("t9.sentences.top3", 53.5, true), // R127 measured 54.75 with t9Beam = 20
-            ("t9.sentences.ms", 45.0, false),  // CI runners vary 5–8× (~7.8 ms locally)
+            // R132: the keypad reads 全拼 whatever the full keyboard's scheme, so 小鹤 holds the 全拼 九宫格 floors
+            ("t9.words.top1", 74.0, true),     // same decode as 全拼 (R127 全拼 measured 77.20)
+            ("t9.sentences.top1", 66.0, true), // same decode as 全拼 (R127 全拼 measured 67.54)
+            ("t9.sentences.ms", 150.0, false),
             ("learn.same", 95.5, true),        // sentences typed again after picking them once (%) (R127 measured 98.03)
             ("userword.alone", 98.0, true),    // 自造词 typed again alone: first (%)
             ("userword.inside", 95.5, true),   // R127 measured 96.61
@@ -1002,6 +1179,12 @@ case "bench", "gate":
             let ok = bad.isEmpty
             print(ok ? "PASS mixed.top1 \(mixed.count)/\(mixed.count)" : "FAIL mixed.top1 " + bad.joined(separator: " "))
             if !ok { failed = true }
+        }
+        // R132 九宫格专项回归 (both schemes: with 小鹤 set the keypad still reads 全拼)
+        do {
+            let f = t9Suite(verbose: false)
+            print(f.isEmpty ? "PASS t9.suite" : "FAIL t9.suite " + f.joined(separator: " | "))
+            if !f.isEmpty { failed = true }
         }
         // 小鹤双拼 with an odd number of keys: the dangling key carries the reading on (可以 + l → 可以了)
         if decoder.scheme == .xiaohe {

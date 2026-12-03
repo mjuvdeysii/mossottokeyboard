@@ -54,7 +54,7 @@ final class KeyboardViewController: UIInputViewController {
     private var lastEmojiOpenTime: CFTimeInterval = 0
     private var lastEmojiCloseTime: CFTimeInterval = 0
     private let syllablePicker = SyllablePickerView()
-    private var syllableChoices: (start: Int, choices: [(text: String, keys: [Character])]) = (0, [])
+    private var syllableChoices: (start: Int, choices: [(text: String, keys: [Character], whole: Bool)]) = (0, [])
     private var heightConstraint: NSLayoutConstraint?
     private var didConfigureSelfSizing = false
     private var lastResolvedLandscape = false
@@ -289,6 +289,10 @@ final class KeyboardViewController: UIInputViewController {
         return false
     }
     var syllableChoiceCount: Int { syllableChoices.choices.count }
+    var syllableChoiceTextsForTests: [String] { syllableChoices.choices.map { $0.text } }
+    var t9LockedSyllablesForTests: [String] { t9LockedSegments().map { $0.text } }
+    var syllablePickerForTests: SyllablePickerView { syllablePicker }
+    var syllablePickerVisibleForTests: Bool { !syllablePicker.isHidden }
     /// The candidates shown are for the keys typed now (no decode still under way for them).
     var candidateBarForTests: CandidateBarView { candidateBar }
     var gridIfLoadedForTests: CandidateGridView? { gridIfLoaded }
@@ -496,6 +500,7 @@ final class KeyboardViewController: UIInputViewController {
         candidateBar.onMostoShown = { [weak self] on in self?.tintView.lampLit = on; self?.updatePlainLightButton() }
         syllablePicker.isHidden = true
         syllablePicker.onPick = { [weak self] i in self?.pickSyllable(i) }
+        syllablePicker.onUnlock = { [weak self] i in self?.unlockSyllable(i) }
         candidateBar.onExpand = { [weak self] in guard let self else { return }; self.feel(.key(.page(.letters))); self.showGrid(self.gridIfLoaded?.isHidden ?? true) }
         candidateBar.onLongPress = { [weak self] i in self?.offerForget(i) }
         candidateBar.onSettings = { [weak self] in self?.showSettings(true) }
@@ -733,14 +738,19 @@ final class KeyboardViewController: UIInputViewController {
         let headerH: CGFloat = isT9LetterPad ? (actualLand ? 48 : 52) : baseBarH
         let t9StripH: CGFloat = showT9Strip ? (actualLand ? 18 : 22) : 0
         let activeBarH: CGFloat = showT9Strip ? (headerH - t9StripH) : baseBarH
-        let barOriginY: CGFloat = showT9Strip ? (originY + t9StripH) : (originY + (headerH - baseBarH))
+        // R132: idle on the 九宫格 the 42 pt strip sits centred in the 52 pt (48 pt) header — no 10 pt slit above it,
+        // and the gear sits on the header's centre line instead of dropping by the whole slack
+        let barOriginY: CGFloat = showT9Strip ? (originY + t9StripH)
+            : (originY + (isT9LetterPad ? floor((headerH - baseBarH) / 2) : (headerH - baseBarH)))
         let contentRect = CGRect(x: 0, y: originY, width: b.width, height: contentH)
         lastContentFrame = contentRect
         // landscape on a phone with rounded corners / the Dynamic Island: keys and candidates stay inside the safe
         // area (as on the system keyboard), the glass and tint still run edge to edge
         let insetL = view.safeAreaInsets.left, insetR = view.safeAreaInsets.right
         let w = max(0, b.width - insetL - insetR)
-        let reach: CGFloat = min(14, activeBarH * 0.3)
+        // R132 (九宫格): the keys reach at most 4 pt into the header — the composing strip there is only 30 pt, and a
+        // candidate tapped low must never type 分词 / abc / def; the full keyboard keeps its 14 pt reach
+        let reach: CGFloat = isT9LetterPad ? min(4, activeBarH * 0.3) : min(14, activeBarH * 0.3)
         let ohSpan = keyboard.activeContentSpan(forWidth: w)
         let barX = insetL + ohSpan.originX
         let barW = ohSpan.width
@@ -1711,6 +1721,13 @@ final class KeyboardViewController: UIInputViewController {
         lastInsertedSpace = false
         if !taps.isEmpty {
             beforeDelete = (taps, literalGeneration)
+            // R132 九宫格: once every open key is gone, delete first un-picks the last picked syllable (its letters turn
+            // back into keypad keys), then removes keys again — each step back is one press
+            if taps.last?.locked == true, let seg = t9LockedSegments().last {
+                unlock(seg.range)
+                refresh()
+                return
+            }
             taps.removeLast()
             if taps.isEmpty { clearComposition() } else { refresh() }
             return
@@ -2226,7 +2243,7 @@ final class KeyboardViewController: UIInputViewController {
 
     /// 九宫格: show the horizontal syllable strip above the candidate bar while keypad keys are being composed
     /// (fits inside the locked 258pt / 198pt height; left punctuation column ， 。 ？ stays permanently visible).
-    private func updateSyllablePicker(_ choices: (start: Int, choices: [(text: String, keys: [Character])])) {
+    private func updateSyllablePicker(_ choices: (start: Int, choices: [(text: String, keys: [Character], whole: Bool)])) {
         keyboard.setSideColumnHidden(false)
         let wasHidden = syllablePicker.isHidden
         guard reservesT9PinyinBar, taps.contains(where: { $0.group }) else {
@@ -2237,14 +2254,16 @@ final class KeyboardViewController: UIInputViewController {
             return
         }
         syllableChoices = choices
-        guard !syllableChoices.choices.isEmpty else {
+        // R132: the picked syllables stay on the strip (and keep it up once every key is picked) until the word goes in
+        let locked = t9LockedSegments().map { $0.text }
+        guard !syllableChoices.choices.isEmpty || !locked.isEmpty else {
             syllablePicker.isHidden = true
             if !wasHidden {
                 UIView.performWithoutAnimation { self.view.setNeedsLayout(); self.view.layoutIfNeeded() }
             }
             return
         }
-        syllablePicker.show(syllableChoices.choices.map { $0.text })
+        syllablePicker.show(syllableChoices.choices.map { $0.text }, locked: locked)
         syllablePicker.isHidden = false
         if wasHidden || syllablePicker.bounds.height < 1 {
             UIView.performWithoutAnimation { self.view.setNeedsLayout(); self.view.layoutIfNeeded() }
@@ -2252,12 +2271,53 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     /// The keypad keys of the chosen syllable become its exact letters; the rest decodes around them.
+    /// R132: the picked keys stay keypad taps (`Tap.locked`), so the input keeps reading as 九宫格 全拼 whatever the
+    /// full keyboard's scheme, the picked syllable is a boundary the decoder keeps, and it can be un-picked again.
     func pickSyllable(_ i: Int) {
         let (start, choices) = syllableChoices
-        guard i < choices.count, start + choices[i].keys.count <= taps.count else { return }
+        guard i < choices.count, start + choices[i].keys.count <= taps.count,
+              taps[start..<(start + choices[i].keys.count)].allSatisfy({ $0.group && !$0.locked }) else { return }
         feel(.candidate)
-        taps.replaceSubrange(start..<(start + choices[i].keys.count), with: choices[i].keys.map { Tap.exact($0) })
+        let keys = choices[i].keys
+        let picked = keys.enumerated().map { k, ch in Tap.locked(ch, end: choices[i].whole && k == keys.count - 1) }
+        taps.replaceSubrange(start..<(start + keys.count), with: picked)
         refresh()
+    }
+
+    /// Tapping a picked syllable on the strip: it and every syllable picked after it go back to keypad keys.
+    func unlockSyllable(_ index: Int) {
+        let segs = t9LockedSegments()
+        guard index >= 0, index < segs.count else { return }
+        feel(.candidate)
+        unlock(segs[index].range.lowerBound..<segs[segs.count - 1].range.upperBound)
+        refresh()
+    }
+
+    private func unlock(_ range: Range<Int>) {
+        for j in range where j < taps.count && taps[j].locked { taps[j] = Tap.t9(Tap.t9Digit(taps[j].key)) }
+    }
+
+    /// The picked syllables at the front of the composition: runs of locked keys, each closed by its last letter
+    /// (a single picked letter joins the syllable it starts); separators between them are skipped.
+    private func t9LockedSegments() -> [(text: String, range: Range<Int>)] {
+        var segs: [(text: String, range: Range<Int>)] = []
+        var runStart: Int?
+        var text = ""
+        var end = 0
+        for (i, t) in taps.enumerated() {
+            if t.locked {
+                if runStart == nil { runStart = i; text = "" }
+                text.append(t.key)
+                end = i + 1
+                if t.lockEnd { segs.append((text, runStart!..<end)); runStart = nil }
+            } else if t.key == "'" {
+                continue
+            } else {
+                break
+            }
+        }
+        if let r = runStart { segs.append((text, r..<end)) }
+        return segs
     }
 
     private static func isCJKHanzi(_ ch: Character) -> Bool {

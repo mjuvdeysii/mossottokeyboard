@@ -196,6 +196,7 @@ enum KeyboardTests {
         r127CommercialEngineAccuracyGate(window)
         r128FlagshipNineKeyExperienceGate(window)
         r129T9NativePinyinBarAndNoInitialGuessingGate(window)
+        r132NineKeyPolishGate(window)
         fuzz(window)
         KeyboardSettings.shared.scheme = saved.0; KeyboardSettings.shared.pinyinGrid = saved.1; KeyboardSettings.shared.english = saved.2
         report.insert(failures == 0 ? "ALL PASS (\(report.count) checks)" : "FAILURES \(failures)", at: 0)
@@ -6197,6 +6198,149 @@ enum KeyboardTests {
                 "64646=\(rMing6) 6474=\(rNish) 9694=\(rWozh) tap5=\(firstTapChoices) 65=\(rOk) 467=\(rIos)")
         } else {
             log(false, "r129.T9 decoder setup", "lexicon.bin missing")
+        }
+    }
+
+    /// R132: 九宫格 polish — long-press rows stay on screen, no letter bubble on a plain press, slide-to-neighbour with
+    /// hysteresis, a 4 pt reach into the header, the compact composing strip, picked syllables kept on the pinyin
+    /// strip (un-pick by tap or delete), 小鹤 set for the full keyboard still typing 全拼 on the keypad, the strip's
+    /// touch slack, and the idle header centred with the 258 pt height and key geometry unchanged.
+    static func r132NineKeyPolishGate(_ window: UIWindow) {
+        let ctxIdle = LayoutContext(page: .letters, chinese: true, showGlobe: false, returnLabel: nil, returnIsAccent: false, shifted: false, capsLock: false, keyBorders: true, numberGrid: true, pinyinGrid: true, composing: false)
+        // 1. long-press rows (7 → 7 p q r s, 9 → 9 w x y z) inside the view: portrait, one-handed, landscape
+        var popupDetail: [String] = []
+        var popupOk = true
+        for (w, h, oneHanded) in [(CGFloat(393), CGFloat(216), 0), (CGFloat(393), CGFloat(216), 1), (CGFloat(393), CGFloat(216), 2), (CGFloat(852), CGFloat(160), 0)] {
+            let kv = KeyboardView(spatial: SpatialModel.standard(width: Double(w)))
+            kv.frame = CGRect(x: 0, y: 0, width: w, height: h)
+            kv.oneHandedMode = oneHanded
+            kv.configure(ctxIdle)
+            kv.layoutIfNeeded()
+            for (i, d) in [Character("7"), "9", "2"].enumerated() {
+                guard let cap = kv.keyRectsForTests(.t9(d))?.cap else { popupOk = false; continue }
+                let p = CGPoint(x: cap.midX, y: cap.midY)
+                let id = 1320 + i + oneHanded * 10 + Int(w)
+                kv.feedForTests([
+                    TouchSample(id: id, phase: .began, point: p, time: 0.0),
+                    TouchSample(id: id, phase: .moved, point: p, time: 0.55),
+                ])
+                let f = kv.activeAltPopupFrameForTests ?? .null
+                let inside = !f.isNull && f.minX >= 0 && f.maxX <= kv.bounds.width && f.width <= 5 * 48 + 8 + 0.5
+                let firstOverKey = kv.activeAltPopupSelectedForTests == 0
+                if !(inside && firstOverKey) { popupOk = false; popupDetail.append("\(Int(w))/\(oneHanded)/\(d): \(f)") }
+                kv.feedForTests([TouchSample(id: id, phase: .cancelled, point: p, time: 0.6)])
+            }
+        }
+        log(popupOk, "r132.T9 long-press rows (pqrs / wxyz) stay fully on screen in portrait, one-handed and landscape", popupDetail.joined(separator: " "))
+
+        // 2. a plain press on 2–9 shows no bubble; a flicked digit (idle) still pops; slide-to-neighbour has hysteresis
+        let kv = KeyboardView(spatial: SpatialModel.standard(width: 393))
+        kv.frame = CGRect(x: 0, y: 0, width: 393, height: 216)
+        kv.configure(ctxIdle)
+        kv.layoutIfNeeded()
+        var emitted: [KeyAction] = []
+        kv.onAction = { act, _ in emitted.append(act) }
+        kv.isComposing = { false }
+        var bubbleOk = false, flickOk = false, slideOk = false
+        if let r5 = kv.keyRectsForTests(.t9("5"))?.cap, let r4 = kv.keyRectsForTests(.t9("4"))?.cap, let r2 = kv.keyRectsForTests(.t9("2"))?.cap {
+            let p5 = CGPoint(x: r5.midX, y: r5.midY)
+            kv.feedForTests([TouchSample(id: 1340, phase: .began, point: p5, time: 1.0)])
+            bubbleOk = !kv.lastPreviewShownForTests && !kv.activePreviewFlickedForTests
+            kv.feedForTests([TouchSample(id: 1340, phase: .ended, point: p5, time: 1.05)])
+            let p2 = CGPoint(x: r2.midX, y: r2.midY)
+            kv.feedForTests([
+                TouchSample(id: 1341, phase: .began, point: p2, time: 2.0),
+                TouchSample(id: 1341, phase: .moved, point: CGPoint(x: p2.x, y: p2.y - 26), time: 2.06),
+            ])
+            flickOk = kv.activePreviewFlickedForTests
+            kv.feedForTests([TouchSample(id: 1341, phase: .ended, point: CGPoint(x: p2.x, y: p2.y - 26), time: 2.1)])
+            // a fast thumb on 4 rolling 3 pt over the edge onto 5 still types 4; a real slide to 5's middle types 5
+            let edge = CGPoint(x: r4.maxX - 3, y: r4.midY)
+            let over = CGPoint(x: r5.minX + 3, y: r4.midY)
+            kv.feedForTests([
+                TouchSample(id: 1342, phase: .began, point: edge, time: 3.0),
+                TouchSample(id: 1342, phase: .moved, point: over, time: 3.03),
+                TouchSample(id: 1342, phase: .ended, point: over, time: 3.06),
+            ])
+            kv.feedForTests([
+                TouchSample(id: 1343, phase: .began, point: CGPoint(x: r4.midX, y: r4.midY), time: 4.0),
+                TouchSample(id: 1343, phase: .moved, point: p5, time: 4.05),
+                TouchSample(id: 1343, phase: .ended, point: p5, time: 4.1),
+            ])
+            slideOk = emitted == [.t9("5"), .char("2"), .t9("4"), .t9("5")]
+        }
+        log(bubbleOk && flickOk && slideOk, "r132.T9 plain press has no letter bubble, flicked digit still pops, slide-to-neighbour needs a real slide",
+            "bubble=\(bubbleOk) flick=\(flickOk) emitted=\(emitted)")
+
+        // 3. the pinyin strip's chips and touch slack
+        let bar = SyllablePickerView(frame: CGRect(x: 0, y: 0, width: 390, height: 22))
+        bar.show(["a", "e", "o", "ang"], locked: ["ni", "hao"])
+        bar.layoutIfNeeded()
+        let frames = bar.choiceFramesForTests
+        let wideEnough = frames.count == 4 && frames.allSatisfy { $0.width >= 40 }
+        var slackOk = false
+        if frames.count >= 2 {
+            let gap = CGPoint(x: (frames[0].maxX + frames[1].minX) / 2, y: 11)
+            let t = bar.hitTargetForTests(gap)
+            slackOk = t != nil && t?.locked == false
+        }
+        let chipsOk = bar.lockedCountForTests == 2 && bar.lockedTitlesForTests == ["ni", "hao"]
+            && (frames.first.map { $0.minX > 60 } ?? false)
+        log(wideEnough && slackOk && chipsOk, "r132.T9 pinyin strip shows picked chips first, ≥ 40 pt targets and horizontal touch slack",
+            "frames=\(frames.map { Int($0.width) }) slack=\(slackOk) chips=\(bar.lockedTitlesForTests)")
+
+        // 4. the real controller: header, reach, compact strip, pick / un-pick, delete steps back, 258 pt and keys still
+        if let t9 = makeKeyboard(scheme: 1, grid: true, in: window) {
+            let (vc, h) = t9
+            h.clear()
+            vc.view.layoutIfNeeded()
+            let kbv = vc.keyboardViewForTests
+            let idleBar = vc.candidateBarForTests.frame
+            let idleKey = kbv.keyRectsForTests(.t9("5")).map { kbv.convert($0.cap, to: vc.view) } ?? .null
+            let idleCentred = abs(idleBar.midY - 26) <= 1
+            type(vc, "64426"); settle(vc)
+            vc.view.layoutIfNeeded()
+            let compKey = kbv.keyRectsForTests(.t9("5")).map { kbv.convert($0.cap, to: vc.view) } ?? .null
+            let bar = vc.candidateBarForTests
+            let reachOk = kbv.topReach <= 4.01
+            let compactOk = bar.compactStripForTests && (bar.firstLabelFontSizeForTests ?? 99) <= 19.1
+                && (bar.firstLabelFrameForTests.map { $0.minY >= 1.5 && $0.maxY <= bar.bounds.height - 1.5 } ?? false)
+            let geometryOk = idleKey == compKey && abs(vc.preferredHeightForTests - Metrics.totalHeight(landscape: false)) < 0.5
+            log(idleCentred && reachOk && compactOk && geometryOk, "r132.T9 idle header centred, 4 pt reach, compact 30 pt strip, keys and 258 pt unchanged",
+                "idleBar=\(idleBar) reach=\(kbv.topReach) compact=\(bar.compactStripForTests) font=\(bar.firstLabelFontSizeForTests ?? -1) label=\(bar.firstLabelFrameForTests ?? .null) key \(idleKey)→\(compKey)")
+
+            let firstChoice = vc.syllableChoiceTextsForTests.first
+            vc.pickSyllable(0); settle(vc)
+            let afterOne = (vc.t9LockedSyllablesForTests, vc.syllableChoiceTextsForTests.first, vc.syllablePickerVisibleForTests)
+            vc.pickSyllable(0); settle(vc)
+            let afterTwo = (vc.t9LockedSyllablesForTests, vc.syllablePickerVisibleForTests, vc.testState.candidates.first, vc.syllablePickerForTests.lockedCountForTests)
+            vc.handle(.delete, tap: nil); settle(vc)
+            let afterDelete = vc.t9LockedSyllablesForTests
+            vc.unlockSyllable(0); settle(vc)
+            let afterUnlock = (vc.t9LockedSyllablesForTests, vc.testState.keys)
+            vc.handle(.space, tap: nil)
+            let lockOk = firstChoice == "ni" && afterOne.0 == ["ni"] && afterOne.1 == "hao" && afterOne.2
+                && afterTwo.0 == ["ni", "hao"] && afterTwo.1 && afterTwo.2 == "你好" && afterTwo.3 == 2
+                && afterDelete == ["ni"] && afterUnlock.0.isEmpty && afterUnlock.1 == "64426" && h.string == "你好"
+            log(lockOk, "r132.T9 picked syllables stay on the strip (also all picked), un-pick by tap or delete, then 你好",
+                "first=\(firstChoice ?? "-") one=\(afterOne) two=\(afterTwo) del=\(afterDelete) unlock=\(afterUnlock) text=\(h.string)")
+        } else {
+            log(false, "r132.T9 controller setup", "engine did not load")
+        }
+
+        // 5. 小鹤 chosen for the full keyboard: the keypad still spells 全拼, and the bar leads with the first candidate's pinyin
+        if let xh = makeKeyboard(scheme: 0, grid: true, in: window) {
+            let (vc, h) = xh
+            h.clear()
+            type(vc, "93663"); settle(vc)
+            let bar = vc.syllableChoiceTextsForTests.first
+            let top = vc.testState.candidates.first
+            vc.handle(.space, tap: nil)
+            log(top == "怎么" && bar == "zen" && h.string == "怎么", "r132.小鹤 setting + 九宫格 decodes 全拼 and the pinyin bar leads with the top reading",
+                "top=\(top ?? "-") bar=\(bar ?? "-") text=\(h.string)")
+            KeyboardSettings.shared.scheme = 1
+        } else {
+            log(false, "r132.小鹤 + 九宫格 setup", "engine did not load")
         }
     }
 }

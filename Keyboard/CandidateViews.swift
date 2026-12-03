@@ -114,6 +114,7 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
         let inline: Bool
         let plain: Bool
         let dark: Bool
+        var compact = false
     }
     private struct PoolVisualKey: Equatable {
         let bgKind: UInt8   // 0=clear, 1=pressed, 2=firstRegular, 3=firstAccent
@@ -125,6 +126,7 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
         let caption: String
         let isFirst: Bool
         let inline: Bool
+        var compact = false
     }
     private struct FontMetricsTable {
         let cjk: CGFloat
@@ -176,6 +178,17 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
     static var font: UIFont { Theme.font(Theme.scaledSize(19, maxDelta: 2.5), .regular) }
     static var firstFont: UIFont { Theme.font(Theme.scaledSize(19, maxDelta: 2.5), .medium) }
     static var fixFont: UIFont { Theme.font(10.5, .semibold) }
+    /// R132: the 九宫格 composing strip is 30 pt (52 pt header − 22 pt pinyin bar): 19 pt type in a 22 pt label sat
+    /// against both edges. At 34 pt or less the candidates use 17.5 pt in a 26 pt label, centred with 2 pt above.
+    static let compactHeight: CGFloat = 34
+    static var compactFont: UIFont { Theme.font(Theme.scaledSize(17.5, maxDelta: 1.5), .regular) }
+    static var compactFirstFont: UIFont { Theme.font(Theme.scaledSize(17.5, maxDelta: 1.5), .medium) }
+    /// Whether the strip is in its compact (九宫格 composing) height now.
+    private var compactStrip: Bool { bounds.height > 1 && bounds.height <= Self.compactHeight }
+    private var lastCompactStrip = false
+    var compactStripForTests: Bool { compactStrip }
+    var firstLabelFrameForTests: CGRect? { labels.first?.frame }
+    var firstLabelFontSizeForTests: CGFloat? { labels.first?.font.pointSize }
     /// Below this height (landscape) a caption sits beside its candidate, not under it.
     static let twoLineHeight: CGFloat = 44
 
@@ -1275,21 +1288,21 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
         return t
     }
 
-    private static func attrs(isFirst: Bool) -> [NSAttributedString.Key: Any] {
-        let key = (Theme.plain ? 2 : 0) + (isFirst ? 1 : 0)
+    private static func attrs(isFirst: Bool, compact: Bool = false) -> [NSAttributedString.Key: Any] {
+        let key = (Theme.plain ? 2 : 0) + (isFirst ? 1 : 0) + (compact ? 4 : 0)
         if let cached = fontAttrCache[key] { return cached }
-        let built: [NSAttributedString.Key: Any] = [.font: isFirst ? firstFont : font]
+        let built: [NSAttributedString.Key: Any] = [.font: compact ? (isFirst ? compactFirstFont : compactFont) : (isFirst ? firstFont : font)]
         fontAttrCache[key] = built
         return built
     }
 
-    private static func fastTextWidth(_ text: String, isFirst: Bool, plain: Bool) -> CGFloat? {
-        let tableKey = (plain ? 2 : 0) + (isFirst ? 1 : 0)
+    private static func fastTextWidth(_ text: String, isFirst: Bool, plain: Bool, compact: Bool = false) -> CGFloat? {
+        let tableKey = (plain ? 2 : 0) + (isFirst ? 1 : 0) + (compact ? 4 : 0)
         let table: FontMetricsTable
         if let cached = widthTables[tableKey] {
             table = cached
         } else {
-            let a = attrs(isFirst: isFirst)
+            let a = attrs(isFirst: isFirst, compact: compact)
             let cjk = ("汉" as NSString).size(withAttributes: a).width
             let mid = ("·" as NSString).size(withAttributes: a).width
             var ascii = [CGFloat](repeating: 0, count: 95)
@@ -1321,10 +1334,11 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
         let c = candidates[i]
         let isFirst = i == 0 && !isPrediction
         let capStr = cap?.string ?? ""
-        let key = WidthKey(text: c.text, caption: capStr, isFirst: isFirst, inline: inline)
+        let compact = compactStrip && cap == nil
+        let key = WidthKey(text: c.text, caption: capStr, isFirst: isFirst, inline: inline, compact: compact)
         if let w = widthCache[key] { return w }
-        let textW = Self.fastTextWidth(c.text, isFirst: isFirst, plain: Theme.plain)
-            ?? (c.text as NSString).size(withAttributes: Self.attrs(isFirst: isFirst)).width
+        let textW = Self.fastTextWidth(c.text, isFirst: isFirst, plain: Theme.plain, compact: compact)
+            ?? (c.text as NSString).size(withAttributes: Self.attrs(isFirst: isFirst, compact: compact)).width
         let w: CGFloat
         if let cap {
             let capW = cap.size().width
@@ -1341,8 +1355,10 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
     private func layoutCandidates() {
         let viewW = strip.bounds.width
         let rowH = strip.bounds.height
-        let topY: CGFloat = 4
-        let labelH: CGFloat = max(18, rowH - 8)
+        let compact = compactStrip
+        if compact != lastCompactStrip { lastCompactStrip = compact; widths = [] }   // measured in the other size
+        let topY: CGFloat = compact ? 2 : 4
+        let labelH: CGFloat = compact ? max(18, rowH - 4) : max(18, rowH - 8)
         let inline = bounds.height < Self.twoLineHeight
         let need = strip.contentOffset.x + max(viewW, 1) * 1.6
         let pressed = gesture.highlighted
@@ -1388,11 +1404,11 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
             if l.frame != frame { l.frame = frame }
             let c = candidates[n]
             let isFirst = n == 0 && !isPrediction
-            let slotKey = PoolSlotKey(text: c.text, caption: cap?.string ?? "", isFirst: isFirst, inline: inline, plain: plain, dark: dark)
+            let slotKey = PoolSlotKey(text: c.text, caption: cap?.string ?? "", isFirst: isFirst, inline: inline, plain: plain, dark: dark, compact: compact)
             if poolSlots[n] != slotKey {
                 poolSlots[n] = slotKey
                 l.textColor = Theme.candidateText
-                l.font = isFirst ? Self.firstFont : Self.font
+                l.font = compact && cap == nil ? (isFirst ? Self.compactFirstFont : Self.compactFont) : (isFirst ? Self.firstFont : Self.font)
                 if let cap {
                     l.numberOfLines = inline ? 1 : 2
                     l.attributedText = labelText(c, caption: cap, inline: inline)
@@ -4063,6 +4079,12 @@ final class KeyboardSettings {
 /// keys to its exact letters. Scrolls horizontally with a soft right-edge overflow fade and zero text overlap.
 final class SyllablePickerView: UIView, UIScrollViewDelegate {
     var onPick: ((Int) -> Void)?
+    /// R132: a picked syllable's chip was tapped (its index among the picked ones): un-pick it and those after it.
+    var onUnlock: ((Int) -> Void)?
+    /// R132: the syllables picked so far, shown first as quiet chips (ni ›) before the choices still open.
+    private var lockedButtons: [UIButton] = []
+    private var lockedShown = 0
+    private let lockSeparator = CALayer()
     private let scrollBox = UIView()
     private let scroll = PillScrollView()
     private let bottomFade = CAGradientLayer()
@@ -4108,6 +4130,9 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
         activeBar.isHidden = true
         scroll.addSubview(activeBar)
 
+        lockSeparator.isHidden = true
+        scroll.layer.addSublayer(lockSeparator)
+
         isAccessibilityElement = false
     }
     required init?(coder: NSCoder) { fatalError() }
@@ -4148,6 +4173,19 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
         for (i, b) in buttons.enumerated() {
             styleButton(b, active: i == 0)
         }
+        for b in lockedButtons { styleLocked(b) }
+        lockSeparator.backgroundColor = divCG
+    }
+
+    /// A picked syllable: a soft pill in the strip's own tint, the text at full strength (it is decided).
+    private func styleLocked(_ b: UIButton) {
+        let sz: CGFloat = bounds.height <= 24 ? 13.5 : 15
+        b.titleLabel?.font = Theme.font(sz, .semibold)
+        b.backgroundColor = Theme.firstCandidateTint
+        b.layer.cornerCurve = .continuous
+        b.tintColor = Theme.keyText
+        b.setTitleColor(Theme.keyText, for: .normal)
+        b.accessibilityTraits = [.button, .selected]
     }
 
     private func styleButton(_ b: UIButton, active: Bool) {
@@ -4181,8 +4219,33 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
         }
     }
 
-    /// Buttons are kept and relabelled (this runs on every keypad key), never rebuilt.
-    func show(_ choices: [String]) {
+    /// Buttons are kept and relabelled (this runs on every keypad key), never rebuilt. `locked`: the syllables picked
+    /// so far (R132), shown first; with every key picked the strip keeps showing them, so it never vanishes mid-word.
+    func show(_ choices: [String], locked: [String] = []) {
+        while lockedButtons.count < locked.count {
+            let b = UIButton(type: .system)
+            b.titleLabel?.adjustsFontSizeToFitWidth = true
+            b.titleLabel?.minimumScaleFactor = 0.72
+            b.tag = lockedButtons.count
+            styleLocked(b)
+            b.addTarget(self, action: #selector(unlockTapped(_:)), for: .touchUpInside)
+            scroll.addSubview(b)
+            lockedButtons.append(b)
+        }
+        for (i, b) in lockedButtons.enumerated() {
+            let on = i < locked.count
+            b.isHidden = !on
+            if on {
+                styleLocked(b)
+                UIView.performWithoutAnimation {
+                    b.setTitle(locked[i], for: .normal)
+                    b.layoutIfNeeded()
+                }
+                b.accessibilityLabel = "已选拼音 \(locked[i])"
+                b.accessibilityHint = "点按撤销选择"
+            }
+        }
+        lockedShown = locked.count
         while buttons.count < choices.count {
             let b = UIButton(type: .system)
             b.titleLabel?.adjustsFontSizeToFitWidth = true
@@ -4248,6 +4311,38 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
     }
 
     var shownCountForTests: Int { shown }
+    var lockedCountForTests: Int { lockedShown }
+    var lockedTitlesForTests: [String] { lockedButtons.prefix(lockedShown).map { $0.title(for: .normal) ?? "" } }
+    /// Frames of the open choices (in this view's space), for touch-target checks.
+    var choiceFramesForTests: [CGRect] { buttons.prefix(shown).map { scroll.convert($0.frame, to: self) } }
+    func tapChoiceForTests(_ i: Int) { onPick?(i) }
+    func tapLockedForTests(_ i: Int) { onUnlock?(i) }
+
+    @objc private func unlockTapped(_ b: UIButton) { onUnlock?(b.tag) }
+
+    /// R132: horizontal touch slack — a tap in the strip that falls between two pinyin (or on the short ones: a, e, g)
+    /// goes to the nearest one within 10 pt, so a quick thumb never lands on nothing.
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        guard isHorizontal, !isHidden, alpha > 0.01, isUserInteractionEnabled, bounds.contains(point) else {
+            return super.hitTest(point, with: event)
+        }
+        let p = convert(point, to: scroll)
+        var best: UIButton?
+        var bestD = CGFloat.greatestFiniteMagnitude
+        for b in lockedButtons.prefix(lockedShown) + buttons.prefix(shown) where !b.isHidden {
+            let f = b.frame
+            let d = p.x < f.minX ? f.minX - p.x : (p.x > f.maxX ? p.x - f.maxX : 0)
+            if d < bestD { bestD = d; best = b }
+        }
+        if let best, bestD <= 10 { return best }
+        return super.hitTest(point, with: event)
+    }
+    func hitTargetForTests(_ point: CGPoint) -> (locked: Bool, index: Int)? {
+        guard let b = hitTest(point, with: nil) as? UIButton else { return nil }
+        if let i = lockedButtons.firstIndex(of: b) { return (true, i) }
+        if let i = buttons.firstIndex(of: b) { return (false, i) }
+        return nil
+    }
     var activeBarVisibleForTests: Bool { !activeBar.isHidden && shown > 0 }
     var dividerCountForTests: Int { dividers.filter { !$0.isHidden }.count }
     var isHorizontalForTests: Bool { isHorizontal }
@@ -4269,13 +4364,34 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
             bottomHairline.isHidden = false
             bottomHairline.frame = CGRect(x: 0, y: bounds.height - 0.5, width: bounds.width, height: 0.5)
             var x: CGFloat = 8
+            // R132: the picked syllables first, as chips (tap one to un-pick it), then a hairline, then the choices
+            let chipH = max(0, bounds.height - 6)
+            for i in 0..<lockedShown {
+                let b = lockedButtons[i]
+                let title = b.title(for: .normal) ?? ""
+                let font = b.titleLabel?.font ?? Theme.font(13.5, .semibold)
+                let textW = ceil((title as NSString).size(withAttributes: [.font: font]).width)
+                let chipW = max(30, textW + 16)
+                b.frame = CGRect(x: x, y: 2, width: chipW, height: chipH)
+                b.layer.cornerRadius = chipH / 2
+                x += chipW + 4
+            }
+            if lockedShown > 0 && shown > 0 {
+                let sepH = min(12, max(8, bounds.height * 0.5))
+                lockSeparator.isHidden = false
+                lockSeparator.frame = CGRect(x: x + 2, y: (bounds.height - 2 - sepH) / 2, width: 0.5, height: sepH)
+                x += 7
+            } else {
+                lockSeparator.isHidden = true
+            }
             var firstTextW: CGFloat = 0
             for i in 0..<shown {
                 let b = buttons[i]
                 let title = b.title(for: .normal) ?? ""
                 let font = b.titleLabel?.font ?? Theme.font(15.5, .regular)
                 let textW = ceil((title as NSString).size(withAttributes: [.font: font]).width)
-                let btnW = max(34, textW + 18)
+                // R132: wider, easier targets — at least 40 pt, 11 pt either side of the text (a, e, g, h, i)
+                let btnW = max(40, textW + 22)
                 b.frame = CGRect(x: x, y: 0, width: btnW, height: max(0, bounds.height - 2))
                 if i == 0 { firstTextW = textW }
                 x += btnW + 2
@@ -4299,6 +4415,8 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
         scroll.frame = scrollBox.bounds
         scroll.alwaysBounceHorizontal = false
         scroll.alwaysBounceVertical = true
+        for b in lockedButtons { b.frame = .zero }   // picked chips live in the horizontal strip only
+        lockSeparator.isHidden = true
         let rowH: CGFloat = bounds.height < 135 ? 34 : 44
         let insetX: CGFloat = 3.5
         let btnW = max(0, bounds.width - insetX * 2)

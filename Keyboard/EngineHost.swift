@@ -21,7 +21,7 @@ final class EngineHost {
     struct Output {
         let result: Decoder.Result
         /// 九宫格 拼音选择: where the keypad keys start and the syllables they can spell (empty without keypad keys).
-        let choices: (start: Int, choices: [(text: String, keys: [Character])])
+        let choices: (start: Int, choices: [(text: String, keys: [Character], whole: Bool)])
     }
 
     private let queue = DispatchQueue(label: "mosto.engine", qos: .userInteractive)
@@ -371,8 +371,9 @@ final class EngineHost {
         let renderable = r.candidates.filter { isRenderableCandidateText($0.text) }
         if !renderable.isEmpty { r.candidates = renderable }
 
-        var choices: (start: Int, choices: [(text: String, keys: [Character])]) = (0, [])
-        if taps.contains(where: { $0.group }) { choices = d.t9SyllableChoices(taps) }
+        var choices: (start: Int, choices: [(text: String, keys: [Character], whole: Bool)]) = (0, [])
+        // R132: the first pinyin offered is the one the first candidate (what space types) reads at that point
+        if taps.contains(where: { $0.group }) { choices = d.t9SyllableChoices(taps, top: r.candidates.first) }
         return Output(result: r, choices: choices)
     }
 

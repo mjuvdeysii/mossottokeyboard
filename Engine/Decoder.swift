@@ -148,11 +148,31 @@ public final class Decoder {
     public var longBeam = 12
     /// 九宫格 keeps more partial sentences per position (each key reads several ways; R127 set to 20).
     public var t9Beam = 20
+    /// 九宫格: trie walk states kept per key (all equal-scored, ties broken by the syllables' commonest character).
+    public var t9StatePrune = 64
     /// 模糊音 (全拼 & 九宫格): z/zh, c/ch, s/sh, n/l, f/h, r/l, an/ang, en/eng, in/ing (default off).
     public var fuzzyPinyin = false
     public var fuzzyPenalty = 1.15
     /// iOS System Text Replacements (`UILexicon`, e.g. userInput -> documentText), loaded offline via `requestSupplementaryLexicon`.
-    public var supplementaryShortcuts: [String: String] = [:]
+    public var supplementaryShortcuts: [String: String] = [:] {
+        didSet {
+            // 九宫格: the same shortcuts by the digits of their letters (only shortcuts made of a–z, two or more keys;
+            // when two shortcuts share their keys the first in sorted order is kept, so the choice is stable)
+            var idx: [String: String] = [:]
+            for (k, v) in supplementaryShortcuts.sorted(by: { $0.key < $1.key }) {
+                let key = k.lowercased()
+                guard key.count >= 2, key.allSatisfy({ ("a"..."z").contains($0) }), !v.isEmpty, v.lowercased() != key else { continue }
+                let code = Self.t9Code(key)
+                if idx[code] == nil { idx[code] = v }
+            }
+            t9ShortcutIndex = idx
+        }
+    }
+    private var t9ShortcutIndex: [String: String] = [:]
+    /// The 九宫格 digits that spell `letters` (2 abc … 9 wxyz).
+    static func t9Code(_ letters: String) -> String { String(letters.map { Tap.t9Digit($0) }) }
+    /// First readings whose fully spelled keys bring the live date / time / weekday (九宫格).
+    static let t9LiveWords: [String: String] = ["日期": "riqi", "时间": "shijian", "星期": "xingqi"]
     /// 全拼: cost of a syllable typed as its initial only (简拼), and of a half-typed last syllable.
     public var abbreviationPenalty = 6.0
     public var prefixPenalty = 0.4
@@ -587,9 +607,9 @@ public final class Decoder {
                     }
                 }
                 if t.group {
-                    if next.count > 64 {
+                    if next.count > t9StatePrune {
                         next.sort { $0.score != $1.score ? $0.score > $1.score : $0.node.maxWeight > $1.node.maxWeight }
-                        next = Array(next.prefix(64))
+                        next = Array(next.prefix(t9StatePrune))
                     }
                 } else if next.count > 32 {
                     let plain = next.filter { !$0.skipped }.sorted { $0.score > $1.score }.prefix(20)
@@ -666,6 +686,24 @@ public final class Decoder {
     // MARK: - Decode
 
     public func decode(_ taps: [Tap]) -> Result {
+        // R132 (九宫格 + 双拼): keypad keys always spell 全拼 (abc / def … are letters of a spelled-out syllable, never a
+        // 小鹤 two-key code). The user's saved scheme is untouched: the next 26-key input decodes as 小鹤 again.
+        if scheme == .xiaohe, taps.contains(where: { $0.group }) {
+            scheme = .quanpin
+            defer { scheme = .xiaohe }
+            return decodeInScheme(taps)
+        }
+        return decodeInScheme(taps)
+    }
+
+    /// Syllable boundaries after every picked (locked) 九宫格 syllable, in positions of `taps`.
+    private func lockBoundaries(_ taps: [Tap]) -> Set<Int> {
+        var b = Set<Int>()
+        for (i, t) in taps.enumerated() where t.lockEnd && i + 1 < taps.count { b.insert(i + 1) }
+        return b
+    }
+
+    private func decodeInScheme(_ taps: [Tap]) -> Result {
         // 小鹤双拼, plain: with an odd number of keys the last one is the initial of the next syllable, not yet finished.
         // The candidates first carry the reading on through it — what was decoded so far plus the likeliest syllable
         // that key starts (可以 + l → 可以了, 你好 + m → 你好吗), so a long sentence keeps flowing and space commits all
@@ -700,12 +738,13 @@ public final class Decoder {
         }
         // 分词 (') taps only set syllable boundaries: decode the letters, then count the separators back into each
         // candidate's tapCount so committing a candidate removes them too.
-        guard taps.contains(where: { $0.key == "'" }) else { boundaries = []; return decodeLetters(taps) }
+        guard taps.contains(where: { $0.key == "'" }) else { boundaries = lockBoundaries(taps); return decodeLetters(taps) }
         var letters: [Tap] = []
         var orig = [0]                // orig[k]: original taps consumed once k letters are (with separators right after)
         boundaries = []
         for (i, t) in taps.enumerated() where t.key != "'" {
             if i > 0, taps[i - 1].key == "'", !letters.isEmpty { boundaries.insert(letters.count) }
+            if let last = letters.last, last.lockEnd { boundaries.insert(letters.count) }
             letters.append(t)
             var end = i + 1
             while end < taps.count, taps[end].key == "'" { end += 1 }
@@ -1524,17 +1563,29 @@ public final class Decoder {
                 w.display != w.key ? w.logp - englishPenalty + englishCasedBonus : w.logp - englishPenalty - short
             }
             if keypad {
+                // R132: a picked syllable means Chinese; English never comes in once one is locked.
+                let anyLocked = taps.contains(where: { $0.locked })
                 let groups: [[UInt8]] = taps.map { t in
                     if t.group {
                         return t.alternatives.compactMap { $0.key.lowercased().utf8.first }
                     }
                     return t.key.lowercased().utf8.first.map { [$0] } ?? []
                 }
-                for w in english.t9Exact(groups, limit: 8) {
+                // Whether a Chinese reading covers every key, and whether the best of them is one real word of two or
+                // more syllables (日期 for 7474): a cased English word (Siri) then comes second, not first.
+                let chineseCovers = result.contains { $0.tapCount == n && !$0.isEnglish && !$0.syllables.isEmpty }
+                let chineseWordLeads: Bool = {
+                    guard let first = result.first, !first.isEnglish, first.tapCount == n, first.syllables.count >= 2,
+                          let es = resultEdges.first else { return false }
+                    return es.count == 1
+                }()
+                for w in anyLocked ? [] : english.t9Exact(groups, limit: 8) {
                     let isCased = w.display != w.key
+                    // plain words: common ones (≥ 5.2), or — when no Chinese reading spells all the keys (43556 hello)
+                    // — any everyday word (≥ 4.0)
                     let allow = isCased
                         ? (n == 2 ? w.zipf >= 4.2 : w.zipf >= 3.8)
-                        : (n >= 4 && w.zipf >= 5.2)
+                        : (n >= 4 && (w.zipf >= 5.2 || (!chineseCovers && w.zipf >= 4.0)))
                     guard allow else { continue }
                     var c = Candidate(text: w.display, tapCount: n, syllables: [], corrected: false, score: score(w) - 4.0)
                     c.isEnglish = true
@@ -1547,6 +1598,10 @@ public final class Decoder {
                     var pos = result.prefix(while: { $0.score >= c.score }).count
                     // Plain lowercase T9 English words (e.g. "hello", "good") never displace a #1 Chinese candidate.
                     if !result.isEmpty, c.text == c.text.lowercased() { pos = max(pos, 1) }
+                    // R132: two keys that spell a whole Chinese syllable (24 比/爱) keep it first; so does a real
+                    // Chinese word spelled by all the keys (7474 日期 before Siri). OK / iOS / iPhone / Wi-Fi / WeChat /
+                    // PPT / App still lead: no single Chinese word spells their keys.
+                    if !result.isEmpty, (n == 2 && chineseCovers) || chineseWordLeads { pos = max(pos, 1) }
                     result.insert(c, at: pos)
                     resultEdges.insert([], at: pos)
                 }
@@ -1610,6 +1665,32 @@ public final class Decoder {
             }
         }
 
+        // R132 九宫格: the same two helpers, read from the keypad digits. A text replacement whose shortcut letters sit on
+        // exactly these keys, and today's date / the time / the weekday once 日期 / 时间 / 星期 is the first reading of
+        // their fully spelled keys (riqi 7474, shijian 7445426, xingqi 946474) — always second, never the first choice.
+        if keypad, n >= 2, !taps.contains(where: { $0.locked || !$0.group }) {
+            let digits = String(taps.map { $0.key })
+            var insertAt = min(1, result.count)
+            if let expansion = t9ShortcutIndex[digits], !seen.contains(expansion) {
+                seen.insert(expansion)
+                var sc = Candidate(text: expansion, tapCount: n, syllables: [], corrected: false,
+                                   score: (result.first?.score ?? 0) - 0.05)
+                sc.isEnglish = true
+                result.insert(sc, at: insertAt)
+                resultEdges.insert([], at: insertAt)
+                insertAt += 1
+            }
+            if let first = result.first, let word = Self.t9LiveWords[first.text], Self.t9Code(word) == digits {
+                for txt in Self.liveDateTimeCandidates(for: word) where seen.insert(txt).inserted {
+                    var c = Candidate(text: txt, tapCount: n, syllables: [], corrected: false, score: first.score - 0.1)
+                    c.isEnglish = true
+                    result.insert(c, at: insertAt)
+                    resultEdges.insert([], at: insertAt)
+                    insertAt += 1
+                }
+            }
+        }
+
         // Words covering a shorter prefix of the input, longest first
         if n > 1 {
             for end in stride(from: n - 1, through: 1, by: -1) {
@@ -1663,13 +1744,15 @@ public final class Decoder {
     /// 九宫格 拼音选择: the syllables the next keypad keys can spell (from the first keypad tap on), longest
     /// spelling first, then the most common — as the left column of a phone keypad IME offers. Choosing one turns
     /// those keys into its exact letters, so the rest of the input decodes around it.
-    public func t9SyllableChoices(_ taps: [Tap], limit: Int = 30) -> (start: Int, choices: [(text: String, keys: [Character])]) {
-        guard let start = taps.firstIndex(where: { $0.group }) else { return (0, []) }
+    public func t9SyllableChoices(_ taps: [Tap], limit: Int = 30, top: Candidate? = nil) -> (start: Int, choices: [(text: String, keys: [Character], whole: Bool)]) {
+        // picked (locked) syllables are not offered again: the choices start at the first keypad key still open
+        guard let start = taps.firstIndex(where: { $0.group && !$0.locked }) else { return (taps.count, []) }
         var digits: [Character] = []
-        for t in taps[start...] { if t.group { digits.append(t.key) } else { break } }
+        for t in taps[start...] { if t.group && !t.locked { digits.append(t.key) } else { break } }
         var found: [(text: String, keys: [Character], len: Int, w: Int)] = []
         for (i, syl) in lexicon.syllables.enumerated() {
-            let keys = Array(spelling(of: UInt16(i)))
+            // R132: always the 全拼 spelling (with 小鹤 chosen for the full keyboard, keypad keys still spell 全拼)
+            let keys = Array(syl)
             guard !keys.isEmpty, keys.count <= digits.count else { continue }
             if zip(keys, digits).allSatisfy({ Tap.t9Digit($0.0) == $0.1 }) {
                 found.append((XiaoheScheme.display(syl), keys, keys.count, syllableWeight[i]))
@@ -1677,14 +1760,24 @@ public final class Decoder {
         }
         found.sort { $0.len != $1.len ? $0.len > $1.len : $0.w > $1.w }
         var seen = Set<String>()
-        var list = Array(found.filter { seen.insert($0.text).inserted }.prefix(limit).map { (text: $0.text, keys: $0.keys) })
+        var list = Array(found.filter { seen.insert($0.text).inserted }.prefix(limit).map { (text: $0.text, keys: $0.keys, whole: true) })
+        // R132: the syllable the first candidate reads at this point comes first, so the highlighted pinyin is the
+        // reading of the candidate space would type (怎么 for 93663: zen, not wen). Its index among the candidate's
+        // syllables is the number of syllables picked before `start`.
+        if let top, !top.isEnglish, top.tapCount > start {
+            let k = taps[..<start].filter { $0.lockEnd }.count
+            if k < top.syllables.count {
+                let want = XiaoheScheme.display(lexicon.syllables[Int(top.syllables[k])])
+                if let j = list.firstIndex(where: { $0.text == want }), j > 0 { list.insert(list.remove(at: j), at: 0) }
+            }
+        }
         // R130 (iOS 26 native parity): append the individual letters of the first keypad key (e.g. `j k l` on key 5,
         // `g h` on key 4) so the top horizontal pinyin bar appears immediately on the first tap and lets the user
         // lock a single leading letter cleanly.
         for alt in taps[start].alternatives {
             let s = String(alt.key)
             if list.count < limit, seen.insert(s).inserted {
-                list.append((text: s, keys: [alt.key]))
+                list.append((text: s, keys: [alt.key], whole: false))
             }
         }
         return (start, list)
