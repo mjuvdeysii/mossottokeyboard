@@ -66,6 +66,7 @@ if let v = env["T9PFX"].flatMap(Double.init) { decoder.t9PrefixExtra = v }
 if let v = env["T9MIN"].flatMap(Double.init) { decoder.t9MinWordScore = v }
 if let v = env["T9BEAM"].flatMap(Int.init) { decoder.t9Beam = v }
 if let v = env["T9PRUNE"].flatMap(Int.init) { decoder.t9StatePrune = v }
+if env["T9ACR"] == "0" { decoder.t9InitialAcronymsEnabled = false }
 if let v = env["UW"].flatMap(Double.init) { decoder.userWeight = v }
 // language model: grammar.gram next to the lexicon (GRAMMAR=path overrides, GRAMMAR=0 turns it off; GW weight)
 if env["GRAMMAR"] != "0" {
@@ -450,14 +451,18 @@ func t9Suite(verbose: Bool) -> [String] {
         let top = decoder.decode(taps(d)).candidates.first?.text ?? ""
         check(isChinese(top), "两键整音节 \(d)", "top=\(top)")
     }
-    // 2. no initial-letter guessing: every reading of all the keys spells every key (no 简拼, no 1/2-key completion)
+    // 2. no partial/mixed initial-letter guessing (R130/R133): every reading covering all keys must either spell
+    // every key in full (sum == n) OR be a pure n-char all-initial acronym (n >= 2 && syllables.count == n).
+    // Mixed full+initial guesses (6474 ni+sh -> 你是, 9694 wo+zh -> 我真, 42674 gan+sh -> 感受) and 1-key guesses stay forbidden.
     for d in ["6474", "9694", "42674", "64", "96", "7", "74"] {
         let r = decoder.decode(taps(d))
         let bad = r.candidates.prefix(8).filter { c in
-            c.tapCount == d.count && !c.isEnglish && !c.syllables.isEmpty
-                && c.syllables.map { lex.syllables[Int($0)].count }.reduce(0, +) != d.count
+            guard c.tapCount == d.count && !c.isEnglish && !c.syllables.isEmpty else { return false }
+            let spelledAll = c.syllables.map { lex.syllables[Int($0)].count }.reduce(0, +) == d.count
+            let pureAcronym = d.count >= 2 && c.syllables.count == d.count
+            return !spelledAll && !pureAcronym
         }
-        check(bad.isEmpty, "无首字母乱联想 \(d)", bad.isEmpty ? "top=\(r.candidates.prefix(4).map { $0.text })" : "guessed \(bad.map { $0.text })")
+        check(bad.isEmpty, "无混合首字母乱联想 \(d)", bad.isEmpty ? "top=\(r.candidates.prefix(4).map { $0.text })" : "guessed \(bad.map { $0.text })")
     }
     // 3. 中英混输: wanted English first; rare English never first (nor above a Chinese word)
     for (py, want) in [("ok", "OK"), ("ios", "iOS"), ("iphone", "iPhone"), ("wifi", "Wi-Fi"), ("wechat", "WeChat"), ("ppt", "PPT"), ("app", "App")] {
@@ -546,6 +551,24 @@ func t9Suite(verbose: Bool) -> [String] {
         let r = decoder.decode(taps(code("zhangzixuan")))
         decoder.user = keepUser
         check(r.candidates.first?.text == "张梓萱", "自造词 九宫格 942649498826 → 张梓萱", "top=\(r.candidates.prefix(3).map { $0.text })")
+    }
+    // 7. R133 九宫格独立纯首字母简拼: 2 键不抢全拼单字首位但次选可见，3–4 键无全拼覆盖时高频整词直接上首位
+    do {
+        let keepAcr = decoder.t9InitialAcronymsEnabled
+        decoder.t9InitialAcronymsEnabled = true
+        defer { decoder.t9InitialAcronymsEnabled = keepAcr }
+        for (d, singleLead) in [("64", "你"), ("96", "我")] {
+            let r = decoder.decode(taps(d))
+            let has2CharAcr = r.candidates.dropFirst().prefix(3).contains { $0.tapCount == 2 && $0.syllables.count == 2 && $0.text.count == 2 }
+            check(r.candidates.first?.text == singleLead && has2CharAcr, "R133 两键简拼不抢首位 \(d)",
+                  "top=\(r.candidates.prefix(4).map { $0.text })")
+        }
+        for (d, want) in [("698", "没问题"), ("2497", "不好意思")] {
+            let r = decoder.decode(taps(d))
+            let top3 = r.candidates.prefix(3).map { $0.text }
+            check(r.candidates.first?.syllables.count == d.count && top3.contains(want) && r.preedit != d,
+                  "R133 多键纯简拼 \(d) → \(want)", "preedit=\(r.preedit) top=\(top3)")
+        }
     }
     return fails
 }

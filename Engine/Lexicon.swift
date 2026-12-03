@@ -184,6 +184,20 @@ public final class Lexicon {
         return (a..<b, b..<c)
     }
 
+    /// Sequential scan of every `(second, pairs, longer)` follower block for `first` (zero binary search, zero
+    /// allocations). Used by the isolated T9 pure-initial acronym lookup (R133).
+    public func forEachFollower(first: UInt16, _ body: (_ second: UInt16, _ pairs: Range<Int>, _ longer: Range<Int>) -> Void) {
+        let (start, count) = pairBlock(first)
+        for idx in start..<(start + count) {
+            let o = pairsOff + idx * 16
+            let second = base.loadUnaligned(fromByteOffset: o, as: UInt16.self)
+            let a = Int(base.loadUnaligned(fromByteOffset: o + 4, as: UInt32.self))
+            let b = Int(base.loadUnaligned(fromByteOffset: o + 8, as: UInt32.self))
+            let c = Int(base.loadUnaligned(fromByteOffset: o + 12, as: UInt32.self))
+            body(second, a..<b, b..<c)
+        }
+    }
+
     /// The lexicon's own score for this word (text and syllables), if it has it.
     public func score(of ids: [UInt16], text: String) -> Int16? {
         guard let f = ids.first else { return nil }

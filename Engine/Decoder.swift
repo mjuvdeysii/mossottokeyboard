@@ -150,6 +150,8 @@ public final class Decoder {
     public var t9Beam = 20
     /// 九宫格: trie walk states kept per key (all equal-scored, ties broken by the syllables' commonest character).
     public var t9StatePrune = 64
+    /// R133 九宫格独立纯首字母简拼通道开关: 2–6 键全未锁定时单独查词库高频整词，绝不混入主全拼 Lattice，绝不抢占全拼首选。
+    public var t9InitialAcronymsEnabled = true
     /// 模糊音 (全拼 & 九宫格): z/zh, c/ch, s/sh, n/l, f/h, r/l, an/ang, en/eng, in/ing (default off).
     public var fuzzyPinyin = false
     public var fuzzyPenalty = 1.15
@@ -1691,6 +1693,47 @@ public final class Decoder {
             }
         }
 
+        // R133 九宫格独立纯首字母简拼通道: 2–6 键全未锁定时单独检索词库高频 n 字整词，绝不混入主全拼 Lattice。
+        // 让位红线：只要已有覆盖全串的中文全拼读法，或首位是高频大写英文（OK / iOS / PPT / App），简拼绝不抢占首位；
+        // 若次选位已有文本替换/实时日期等助手项，简拼顺延其后；仅当无全拼覆盖且首位非英文时，最高频简拼整词上首位。
+        var t9AcronymLeadsPreedit: String? = nil
+        if keypad, t9InitialAcronymsEnabled, (2...6).contains(n),
+           taps.allSatisfy({ $0.group && !$0.locked && $0.key >= "2" && $0.key <= "9" }) {
+            let digits = String(taps.map { $0.key })
+            let acronyms = t9PureInitialAcronyms(digits: digits)
+            if !acronyms.isEmpty {
+                let firstIsFullChinese = result.first.map { $0.tapCount == n && !$0.isEnglish && !$0.syllables.isEmpty } ?? false
+                let firstIsSingleWord = (resultEdges.first?.count ?? 0) == 1
+                let bestAcronymScore = Double(acronyms[0].score) / 100 - wordPenalty
+                // Single full-pinyin word/syllable always keeps #1; a multi-word full-pinyin fallback (e.g. 698 `o+yu`
+                // "哦于" at -42.25) only keeps #1 when it is competitive with the single-word acronym (within 12 pt).
+                let fullChineseProtectsTop = firstIsFullChinese && (
+                    n == 2 || firstIsSingleWord || (result.first?.score ?? -.infinity) >= bestAcronymScore - 12.0
+                )
+                let topProtected = fullChineseProtectsTop || (result.first?.isEnglish == true)
+                var insertAt = topProtected ? min(1, result.count) : 0
+                if topProtected {
+                    while insertAt < result.count && result[insertAt].isEnglish { insertAt += 1 }
+                }
+                let baseScore = result.first?.score ?? 0
+                for (rank, a) in acronyms.enumerated() where seen.insert(a.text).inserted {
+                    let c = Candidate(
+                        text: a.text,
+                        tapCount: n,
+                        syllables: a.ids,
+                        corrected: false,
+                        score: topProtected ? (baseScore - 0.15 - Double(rank) * 0.05) : (Double(a.score) / 100 - wordPenalty)
+                    )
+                    result.insert(c, at: insertAt)
+                    resultEdges.insert([], at: insertAt)
+                    if insertAt == 0 {
+                        t9AcronymLeadsPreedit = a.ids.compactMap { lexicon.syllables[Int($0)].first.map(String.init) }.joined(separator: " ")
+                    }
+                    insertAt += 1
+                }
+            }
+        }
+
         // Words covering a shorter prefix of the input, longest first
         if n > 1 {
             for end in stride(from: n - 1, through: 1, by: -1) {
@@ -1709,7 +1752,9 @@ public final class Decoder {
 
         // Preedit: the top candidate's pinyin; abbreviations and a half-typed syllable shown as typed.
         var preedit = raw
-        if let es = resultEdges.first, !es.isEmpty {
+        if let acrPreedit = t9AcronymLeadsPreedit {
+            preedit = acrPreedit
+        } else if let es = resultEdges.first, !es.isEmpty {
             var parts: [String] = []
             var cursor = 0
             for e in es {
@@ -1739,6 +1784,100 @@ public final class Decoder {
     /// How common a syllable is: its most frequent single character's score (built on first use).
     private lazy var syllableWeight: [Int] = (0..<lexicon.syllables.count).map { sid in
         lexicon.singles(UInt16(sid)).map { Int(lexicon.entry($0).score) }.max() ?? Int(Int16.min)
+    }
+
+    /// R133: T9 digit index ('2'...'9' -> 0...7, else 255) of each syllable's first letter (lazy, ~414 bytes).
+    private lazy var syllableInitialT9Index: [UInt8] = lexicon.syllables.map { syl in
+        guard let first = syl.first else { return 255 }
+        let d = Tap.t9Digit(first)
+        guard let v = d.asciiValue, v >= 50, v <= 57 else { return 255 }
+        return v - 50
+    }
+
+    /// R133: Syllable IDs grouped by initial-letter T9 digit (0...7 for '2'...'9'), sorted by syllableWeight descending.
+    private lazy var t9SyllablesByInitialDigit: [[UInt16]] = {
+        var buckets = [[UInt16]](repeating: [], count: 8)
+        for (i, idx) in syllableInitialT9Index.enumerated() where idx < 8 {
+            buckets[Int(idx)].append(UInt16(i))
+        }
+        for b in 0..<8 {
+            buckets[b].sort { syllableWeight[Int($0)] > syllableWeight[Int($1)] }
+        }
+        return buckets
+    }()
+
+    private var t9AcronymCache: [String: [(text: String, ids: [UInt16], score: Int16)]] = [:]
+
+    /// R133 独立九宫格纯首字母简拼检索: strictly matches `n`-syllable whole lexicon words whose initial letters sit on
+    /// `digits[0..<n]` (2...6). Never mixes full-pinyin + initials, never fabricates multi-word strings, memoized.
+    private func t9PureInitialAcronyms(digits: String) -> [(text: String, ids: [UInt16], score: Int16)] {
+        if let cached = t9AcronymCache[digits] { return cached }
+        let n = digits.count
+        guard (2...6).contains(n) else { return [] }
+        var dIdx: [UInt8] = []
+        dIdx.reserveCapacity(n)
+        for ch in digits {
+            guard let v = ch.asciiValue, v >= 50, v <= 57 else { return [] }
+            dIdx.append(v - 50)
+        }
+        let minScore: Int16 = n == 2 ? 1200 : (n == 3 ? 1050 : (n == 4 ? 900 : 800))
+        let maxKeep = n == 2 ? 2 : 3
+        let d0 = Int(dIdx[0]), d1 = dIdx[1]
+        let initTab = syllableInitialT9Index
+        var top: [(text: String, ids: [UInt16], score: Int16)] = []
+        top.reserveCapacity(maxKeep + 1)
+        var floorScore = minScore
+
+        func consider(entryIdx: Int, s1: UInt16, s2: UInt16) {
+            let e = lexicon.entry(entryIdx)
+            guard e.score >= floorScore else { return }
+            let txt = lexicon.text(e)
+            if let existing = top.firstIndex(where: { $0.text == txt }) {
+                if e.score > top[existing].score {
+                    top[existing] = (txt, n == 2 ? [s1, s2] : lexicon.syllableIDs(e), e.score)
+                    top.sort { $0.score > $1.score }
+                }
+                return
+            }
+            let ids = n == 2 ? [s1, s2] : lexicon.syllableIDs(e)
+            top.append((txt, ids, e.score))
+            top.sort { $0.score > $1.score }
+            if top.count > maxKeep { top.removeLast() }
+            if top.count == maxKeep { floorScore = max(minScore, top[maxKeep - 1].score) }
+        }
+
+        for s1 in t9SyllablesByInitialDigit[d0] {
+            lexicon.forEachFollower(first: s1) { s2, pairs, longer in
+                guard initTab[Int(s2)] == d1 else { return }
+                if n == 2 {
+                    guard !pairs.isEmpty else { return }
+                    var checked = 0
+                    for i in pairs {
+                        let sc = lexicon.entry(i).score
+                        if sc < floorScore { break }
+                        consider(entryIdx: i, s1: s1, s2: s2)
+                        checked += 1
+                        if checked >= 2 { break }
+                    }
+                } else {
+                    guard !longer.isEmpty else { return }
+                    for i in longer {
+                        let e = lexicon.entry(i)
+                        if e.sylCount > n { break }
+                        guard e.sylCount == n else { continue }
+                        if e.score < floorScore { break }
+                        var ok = true
+                        for k in 2..<n {
+                            if initTab[Int(lexicon.syllable(e, k))] != dIdx[k] { ok = false; break }
+                        }
+                        if ok { consider(entryIdx: i, s1: s1, s2: s2) }
+                    }
+                }
+            }
+        }
+        if t9AcronymCache.count >= 512 { t9AcronymCache.removeAll(keepingCapacity: true) }
+        t9AcronymCache[digits] = top
+        return top
     }
 
     /// 九宫格 拼音选择: the syllables the next keypad keys can spell (from the first keypad tap on), longest
