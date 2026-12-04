@@ -746,26 +746,27 @@ final class KeyboardViewController: UIInputViewController {
         let contentH = isExploded ? min(b.height, ceilingH) : b.height
         let originY = isExploded ? max(0, b.height - contentH) : 0
         let baseBarH = Metrics.toolbarHeight(landscape: actualLand)
-        let isT9LetterPad = reservesT9PinyinBar && page == .letters && !symbolPanelShown && !emojiShown && (settingsPanelIfLoaded?.isHidden ?? true)
+        let isMainKeyDeck = !symbolPanelShown && !emojiShown && (settingsPanelIfLoaded?.isHidden ?? true)
+        let isT9LetterPad = reservesT9PinyinBar && page == .letters && isMainKeyDeck
         let showT9Strip = isT9LetterPad && !syllablePicker.isHidden
         candidateBar.showsPreedit = !showT9Strip
         let showTopPreedit = !isT9LetterPad && usesStackedTopPreeditHeader
         lastStackedTopPreedit = showTopPreedit
-        // R131/R135: T9 keeps constant 52pt (48pt landscape) header; 26-key Chinese composing uses a tight 50pt (46pt landscape)
-        // two-tier header inside the locked 258pt (198pt) height so live preedit sits directly above Candidate #1 with 0 container bounce.
-        let headerH: CGFloat = isT9LetterPad ? (actualLand ? 48 : 52) : (showTopPreedit ? (actualLand ? 46 : 50) : baseBarH)
-        let t9StripH: CGFloat = showT9Strip ? (actualLand ? 18 : 22) : 0
+        // R135: Hold a rock-steady 52pt (48pt landscape) header across ALL key decks (idle, 26-key composing,
+        // English, T9, and 123/symbols) so keycap height and positions NEVER shift by 0.1pt across states.
+        let headerH: CGFloat = isMainKeyDeck ? (actualLand ? 48 : 52) : baseBarH
+        let t9StripH: CGFloat = showT9Strip ? (actualLand ? 20 : 24) : 0
         let activeBarH: CGFloat = showT9Strip ? (headerH - t9StripH) : (showTopPreedit ? headerH : baseBarH)
         let barOriginY: CGFloat = showT9Strip ? (originY + t9StripH)
-            : (showTopPreedit ? originY : (originY + (isT9LetterPad ? floor((headerH - baseBarH) / 2) : (headerH - baseBarH))))
+            : (showTopPreedit ? originY : (originY + (isMainKeyDeck ? floor((headerH - baseBarH) / 2) : (headerH - baseBarH))))
         let contentRect = CGRect(x: 0, y: originY, width: b.width, height: contentH)
         lastContentFrame = contentRect
         // landscape on a phone with rounded corners / the Dynamic Island: keys and candidates stay inside the safe
         // area (as on the system keyboard), the glass and tint still run edge to edge
         let insetL = view.safeAreaInsets.left, insetR = view.safeAreaInsets.right
         let w = max(0, b.width - insetL - insetR)
-        // When compact lower candidate row is active (九宫格 or two-tier top preedit), cap top key reach to 4pt.
-        let reach: CGFloat = (isT9LetterPad || showTopPreedit) ? min(4, activeBarH * 0.3) : min(14, activeBarH * 0.3)
+        // Cap top key reach to 4pt across key decks so keyboard.frame is 100% invariant and candidate taps never hit q/w.
+        let reach: CGFloat = isMainKeyDeck ? min(4, activeBarH * 0.3) : min(14, activeBarH * 0.3)
         let ohSpan = keyboard.activeContentSpan(forWidth: w)
         let barX = insetL + ohSpan.originX
         let barW = ohSpan.width

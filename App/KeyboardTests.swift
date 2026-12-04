@@ -3865,13 +3865,13 @@ enum KeyboardTests {
         vc.view.layoutIfNeeded()
         let zeroPostAppearJump = vc.heightSyncMutationsForTests == 0
 
-        // 4. Native 258 pt Spotlight/Notes container preserves exact 258 pt geometry and ~43 pt keycap height
+        // 4. Native 258 pt Spotlight/Notes container preserves exact 258 pt geometry and constant-header ~40.5 pt keycap height
         vc.view.frame = CGRect(x: 0, y: 0, width: 402, height: 258)
         vc.view.setNeedsLayout()
         vc.view.layoutIfNeeded()
         let notesStandardOk = vc.contentFrameForTests.minY == 0
             && abs(vc.contentFrameForTests.height - 258) < 0.5
-            && vc.maxKeycapHeightForTests >= 42
+            && vc.maxKeycapHeightForTests >= 40
             && vc.maxKeycapHeightForTests <= 44
 
         log(wechat402Ok && wechat393Ok && wechat326Ok && zeroSettingsConstraints && afterSettingsClean && zeroPostAppearJump && notesStandardOk,
@@ -6414,26 +6414,33 @@ enum KeyboardTests {
             "r135.UserDictionary blocks >4-char entries and records bigrams without synthetic phrase coinage",
             "count=\(ud.count) cont=\(ud.continuations(after: Array("今天"), limit: 3))")
 
-        // 4. Mainstream commercial two-tier header: live input characters directly above Candidate #1 inside locked 258pt
+        // 4. Mainstream commercial two-tier header: live input characters directly above Candidate #1 with 0 key-area shift
         if let pair = makeKeyboard(scheme: 1, grid: false, in: window) {
             let (vc, h) = pair
             h.clear()
             vc.view.frame = CGRect(x: 0, y: 0, width: 393, height: 258)
             vc.view.setNeedsLayout(); vc.view.layoutIfNeeded()
+            let kbv = vc.keyboardViewForTests
+            let idleQ = kbv.keyRectsForTests(.char("q")).map { kbv.convert($0.cap, to: vc.view) } ?? .null
+            let idleSpace = kbv.keyRectsForTests(.space).map { kbv.convert($0.cap, to: vc.view) } ?? .null
             vc.resetHeightSyncMutationsForTests()
             type(vc, "nihao"); settle(vc)
             vc.view.layoutIfNeeded()
+            let compQ = kbv.keyRectsForTests(.char("q")).map { kbv.convert($0.cap, to: vc.view) } ?? .null
+            let compSpace = kbv.keyRectsForTests(.space).map { kbv.convert($0.cap, to: vc.view) } ?? .null
             let bar = vc.candidateBarForTests
             let dock = bar.preeditDockFrameForTests
             let stripRect = bar.stripFrameForTests
             let stackedOk = bar.isStackedTopPreeditForTests
-                && dock.width >= 30 && dock.minY >= 1 && dock.maxY <= stripRect.minY + 0.5
-                && abs(dock.minX - stripRect.minX) <= 4
+                && !bar.preeditOverflowFadeForTests
+                && dock.minX >= 16 && dock.minY >= 3 && dock.maxY <= stripRect.minY + 0.5
+                && abs(dock.minX - stripRect.minX) <= 10
+                && idleQ == compQ && idleSpace == compSpace
                 && vc.heightSyncMutationsForTests == 0
                 && abs(vc.preferredHeightForTests - 258) < 0.5
             log(stackedOk,
-                "r135.Live input characters sit directly above Candidate #1 in a two-tier 50pt header with zero height bounce",
-                "stacked=\(bar.isStackedTopPreeditForTests) dock=\(dock) strip=\(stripRect) mut=\(vc.heightSyncMutationsForTests)")
+                "r135.Live input characters sit unoccluded above Candidate #1 with 0.0pt key-area shift between idle and composing",
+                "stacked=\(bar.isStackedTopPreeditForTests) fade=\(bar.preeditOverflowFadeForTests) dock=\(dock) strip=\(stripRect) q=\(idleQ)->\(compQ)")
         } else {
             log(false, "r135.top-preedit controller setup", "engine did not load")
         }

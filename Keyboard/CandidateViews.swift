@@ -457,6 +457,11 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
 
     private func updatePreeditChrome() {
         let resolvedMark = Theme.correctedMark.resolvedColor(with: traitCollection)
+        if isStackedTopPreedit {
+            preeditDock.backgroundColor = .clear
+            preeditCaret.backgroundColor = resolvedMark.withAlphaComponent(!activePinpoint.isEmpty ? 0.95 : 0.82).cgColor
+            return
+        }
         if !activePinpoint.isEmpty {
             preeditDock.backgroundColor = Theme.correctedTint
             preeditCaret.backgroundColor = resolvedMark.withAlphaComponent(0.95).cgColor
@@ -542,8 +547,8 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
     override func traitCollectionDidChange(_ previous: UITraitCollection?) {
         super.traitCollectionDidChange(previous)
         if previous?.userInterfaceStyle != traitCollection.userInterfaceStyle {
-            preeditDock.backgroundColor = Theme.preeditPillBg
             applyPreeditText(preeditRaw, fixes: activeFixes)
+            updatePreeditChrome()
             let divColor = Theme.candidateDivider.resolvedColor(with: traitCollection).cgColor
             for d in dividerPool { d.backgroundColor = divColor }
             correctionBar.backgroundColor = Theme.correctedMark.resolvedColor(with: traitCollection).cgColor
@@ -567,8 +572,8 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
         expandButton.tintColor = Theme.secondaryText
         preedit.textColor = Theme.secondaryText
         preedit.font = Theme.font(11.5, .medium)
-        preeditDock.backgroundColor = Theme.preeditPillBg
         applyPreeditText(preeditRaw, fixes: activeFixes)
+        updatePreeditChrome()
         correctionBar.backgroundColor = Theme.correctedMark.resolvedColor(with: traitCollection).cgColor
         if let cancelBtn = forgetCancelButton {
             var c = cancelBtn.configuration
@@ -1194,46 +1199,48 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
         mosto.isHidden = !mostoWanted || hideChromeForHud
         let stackedTopPreedit = !preeditDock.isHidden && !preeditRaw.isEmpty && !gridExpanded && undoChip.isHidden && !hideChromeForHud && h >= 46
         isStackedTopPreedit = stackedTopPreedit
-        let stripY: CGFloat = stackedTopPreedit ? (h >= 50 ? 18 : 16) : 0
+        let stripY: CGFloat = stackedTopPreedit ? (h >= 50 ? 21 : 19) : 0
         let expandW: CGFloat = 34
-        expandButton.frame = CGRect(x: bounds.width - edgeAlign - expandW + 3, y: stripY, width: expandW, height: max(0, h - stripY))
+        expandButton.frame = CGRect(x: bounds.width - edgeAlign - expandW, y: stripY, width: expandW, height: max(0, h - stripY))
         let mSize = min(28, max(24, h - 12))
         let mostoSlotW: CGFloat = 38
         let mostoSlotX = expandButton.frame.minX - 6 - mostoSlotW
         mosto.frame = CGRect(x: floor(mostoSlotX + (mostoSlotW - mSize) / 2), y: floor((h - mSize) / 2), width: mSize, height: mSize)
         layoutIdleControls(height: h, edgeAlign: edgeAlign)
-        // Start at 10pt so Candidate #1 cleanly clears iOS 26/27 Liquid Glass top-left corner radius.
-        var lead: CGFloat = 10
+        // Start at 12pt so Candidate #1 cleanly clears iOS 26/27 Liquid Glass rounded corners.
+        var lead: CGFloat = 12
         if !undoChip.isHidden {
             let sz = undoChip.sizeThatFits(CGSize(width: 200, height: h))
-            undoChip.frame = CGRect(x: 10, y: (h - sz.height) / 2, width: sz.width, height: sz.height)
+            undoChip.frame = CGRect(x: 12, y: (h - sz.height) / 2, width: sz.width, height: sz.height)
             lead = undoChip.frame.maxX + 6
             preeditDock.frame = .zero
         } else if !preeditDock.isHidden, !preeditRaw.isEmpty {
-            let textW: CGFloat
+            let measuredW: CGFloat
             if let attr = preedit.attributedText, attr.length > 0 {
-                textW = ceil(attr.size().width)
+                measuredW = ceil(attr.size().width) + 2
             } else {
-                textW = ceil((preeditRaw as NSString).size(withAttributes: [.font: preedit.font ?? Theme.font(11.5, .medium)]).width)
+                measuredW = ceil((preeditRaw as NSString).size(withAttributes: [.font: preedit.font ?? Theme.font(11.5, .medium)]).width) + 2
             }
+            let textW = measuredW
             if stackedTopPreedit {
-                // Mainstream commercial two-tier layout: live input characters sit directly above Candidate #1.
+                // Mainstream commercial borderless top preedit: clears iOS 26 28pt top-left Liquid Glass bezel
+                // at (x = 18, y = 4), aligning first letter optically with Candidate #1 text directly below.
                 let dockH: CGFloat = h >= 50 ? 16 : 15
-                let dockY: CGFloat = h >= 50 ? 2 : 1
-                let maxPillW = max(72, bounds.width - edgeAlign - 22)
-                let pillW = min(max(30, textW + 14), maxPillW)
-                preeditDock.layer.cornerRadius = dockH / 2
-                preeditDock.frame = CGRect(x: 12, y: dockY, width: pillW, height: dockH)
-                // Candidate #1 starts at lead = 10 directly underneath preeditDock, preserving full horizontal width.
-                let caretW: CGFloat = 1.5, caretGap: CGFloat = 2.0, padH: CGFloat = 6
+                let dockY: CGFloat = h >= 50 ? 4 : 3
+                let caretW: CGFloat = 1.5, caretGap: CGFloat = 2.5, padH: CGFloat = 2
                 let caretH: CGFloat = 10
-                let maxInner = max(8, pillW - padH * 2 - caretW - caretGap)
+                let maxPillW = max(80, bounds.width - edgeAlign - 38)
+                let neededW = textW + padH * 2 + caretW + caretGap + 4
+                let pillW = min(max(36, neededW), maxPillW)
+                preeditDock.layer.cornerRadius = 0
+                preeditDock.frame = CGRect(x: 18, y: dockY, width: pillW, height: dockH)
+                let maxInner = max(12, pillW - padH * 2 - caretW - caretGap)
                 CATransaction.begin(); CATransaction.setDisableActions(true)
                 if textW > maxInner {
                     preeditClip.frame = CGRect(x: padH, y: 0, width: maxInner, height: dockH)
                     preedit.frame = CGRect(x: maxInner - textW, y: 0, width: textW, height: dockH)
                     preeditFade.frame = preeditClip.bounds
-                    preeditFade.locations = [0, NSNumber(value: Double(min(0.30, 12 / maxInner))), 1]
+                    preeditFade.locations = [0, NSNumber(value: Double(min(0.22, 16 / maxInner))), 1]
                     if preeditClip.layer.mask !== preeditFade { preeditClip.layer.mask = preeditFade }
                     preeditCaret.frame = CGRect(x: preeditClip.frame.maxX + caretGap, y: (dockH - caretH) / 2, width: caretW, height: caretH)
                 } else {
@@ -1282,7 +1289,7 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
             preeditDock.frame = .zero
         }
         layoutClearFilament()
-        let expandMinX = expandButton.frame.minX
+        let expandMinX = expandButton.isHidden ? (bounds.width - edgeAlign) : (expandButton.frame.minX - 4)
         let rightLimit = clearArmedPill.isHidden ? expandMinX : min(expandMinX, clearArmedPill.frame.minX - 6)
         let box = CGRect(x: lead, y: stripY, width: max(0, rightLimit - lead), height: max(0, h - stripY))
         if stripBox.frame != box { stripBox.frame = box }
@@ -1556,8 +1563,9 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
         }
         CATransaction.begin(); CATransaction.setDisableActions(true)
         fade.frame = stripBox.bounds
-        let e = Double(12 / w)
-        fade.locations = [0, NSNumber(value: left ? e : 0), NSNumber(value: right ? 1 - e : 1), 1]
+        let eLeft = Double(min(0.16, 14 / w))
+        let eRight = Double(min(0.22, 22 / w))
+        fade.locations = [0, NSNumber(value: left ? eLeft : 0), NSNumber(value: right ? 1 - eRight : 1), 1]
         if stripBox.layer.mask !== fade { stripBox.layer.mask = fade }
         CATransaction.commit()
     }
@@ -4429,21 +4437,26 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
         let horiz = isHorizontal
         refreshAppearance()
         if horiz {
+            // Clear iOS 26/27 curved top-left & top-right Liquid Glass corners (R ~ 26-28pt) with symmetrical 18pt horizontal & 3pt top inset.
+            let cornerInset: CGFloat = bounds.width >= 300 ? 18 : 10
+            let rightSafeInset: CGFloat = bounds.width >= 300 ? 18 : 6
+            let topPad: CGFloat = bounds.height >= 22 ? 3 : 1
+            let rowContentH = max(0, bounds.height - topPad - 1.5)
             let showPreedit = showsFullPreedit && bounds.width >= 180
             if showPreedit {
                 let font = Theme.font(bounds.height <= 20 ? 11.5 : 12.5, .medium)
                 preeditLabel.font = font
-                let textW = ceil((fullPreedit as NSString).size(withAttributes: [.font: font]).width)
-                let maxPreW = max(96, floor(bounds.width * 0.56))
-                let clipW = min(maxPreW, max(44, textW + 4))
+                let textW = ceil((fullPreedit as NSString).size(withAttributes: [.font: font]).width) + 2
+                let maxPreW = max(96, floor(bounds.width * 0.52))
+                let clipW = min(maxPreW, max(44, textW + 6))
                 preeditClip.isHidden = false
-                preeditClip.frame = CGRect(x: 10, y: 0, width: clipW, height: max(0, bounds.height - 2))
+                preeditClip.frame = CGRect(x: cornerInset, y: topPad, width: clipW, height: rowContentH)
                 if textW > clipW {
                     preeditLabel.frame = CGRect(x: clipW - textW, y: 0, width: textW, height: preeditClip.bounds.height)
                     CATransaction.begin()
                     CATransaction.setDisableActions(true)
                     preeditLeftFade.frame = preeditClip.bounds
-                    let frac = Double(min(0.18, 18.0 / max(1, clipW)))
+                    let frac = Double(min(0.18, 16.0 / max(1, clipW)))
                     preeditLeftFade.locations = [0, NSNumber(value: frac), 1]
                     if preeditClip.layer.mask !== preeditLeftFade { preeditClip.layer.mask = preeditLeftFade }
                     CATransaction.commit()
@@ -4452,18 +4465,19 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
                     if preeditClip.layer.mask != nil { preeditClip.layer.mask = nil }
                 }
                 let divX = preeditClip.frame.maxX + 6
-                let sepH = min(12, max(8, bounds.height * 0.52))
+                let sepH = min(12, max(8, rowContentH * 0.56))
                 CATransaction.begin()
                 CATransaction.setDisableActions(true)
                 preeditDivider.isHidden = false
-                preeditDivider.frame = CGRect(x: divX, y: (bounds.height - 2 - sepH) / 2, width: 0.5, height: sepH)
+                preeditDivider.frame = CGRect(x: divX, y: topPad + (rowContentH - sepH) / 2, width: 0.5, height: sepH)
                 CATransaction.commit()
                 let rightX = divX + 2
-                scrollBox.frame = CGRect(x: rightX, y: 0, width: max(0, bounds.width - rightX), height: bounds.height)
+                scrollBox.frame = CGRect(x: rightX, y: 0, width: max(0, bounds.width - rightX - rightSafeInset), height: bounds.height)
             } else {
                 preeditClip.isHidden = true
                 preeditDivider.isHidden = true
-                scrollBox.frame = bounds
+                let leftIn: CGFloat = bounds.width >= 300 ? 12 : 0
+                scrollBox.frame = CGRect(x: leftIn, y: 0, width: max(0, bounds.width - leftIn - rightSafeInset), height: bounds.height)
             }
             scroll.frame = scrollBox.bounds
             scroll.alwaysBounceHorizontal = true
@@ -4472,24 +4486,24 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
             CATransaction.setDisableActions(true)
             for d in dividers { d.isHidden = true }
             bottomHairline.isHidden = false
-            bottomHairline.frame = CGRect(x: 0, y: bounds.height - 0.5, width: bounds.width, height: 0.5)
+            bottomHairline.frame = CGRect(x: 12, y: bounds.height - 0.5, width: max(0, bounds.width - 24), height: 0.5)
             var x: CGFloat = 8
             // R132: the picked syllables first, as chips (tap one to un-pick it), then a hairline, then the choices
-            let chipH = max(0, bounds.height - 6)
+            let chipH = max(0, rowContentH - 3)
             for i in 0..<lockedShown {
                 let b = lockedButtons[i]
                 let title = b.title(for: .normal) ?? ""
                 let font = b.titleLabel?.font ?? Theme.font(13.5, .semibold)
                 let textW = ceil((title as NSString).size(withAttributes: [.font: font]).width)
                 let chipW = max(30, textW + 16)
-                b.frame = CGRect(x: x, y: 2, width: chipW, height: chipH)
+                b.frame = CGRect(x: x, y: topPad + floor((rowContentH - chipH) / 2), width: chipW, height: chipH)
                 b.layer.cornerRadius = chipH / 2
                 x += chipW + 4
             }
             if lockedShown > 0 && shown > 0 {
-                let sepH = min(12, max(8, bounds.height * 0.5))
+                let sepH = min(12, max(8, rowContentH * 0.56))
                 lockSeparator.isHidden = false
-                lockSeparator.frame = CGRect(x: x + 2, y: (bounds.height - 2 - sepH) / 2, width: 0.5, height: sepH)
+                lockSeparator.frame = CGRect(x: x + 2, y: topPad + (rowContentH - sepH) / 2, width: 0.5, height: sepH)
                 x += 7
             } else {
                 lockSeparator.isHidden = true
@@ -4500,9 +4514,8 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
                 let title = b.title(for: .normal) ?? ""
                 let font = b.titleLabel?.font ?? Theme.font(15.5, .regular)
                 let textW = ceil((title as NSString).size(withAttributes: [.font: font]).width)
-                // R132: wider, easier targets — at least 40 pt, 11 pt either side of the text (a, e, g, h, i)
                 let btnW = max(40, textW + 22)
-                b.frame = CGRect(x: x, y: 0, width: btnW, height: max(0, bounds.height - 2))
+                b.frame = CGRect(x: x, y: topPad, width: btnW, height: rowContentH)
                 if i == 0 { firstTextW = textW }
                 x += btnW + 2
             }
@@ -4510,7 +4523,7 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
                 activeBar.isHidden = false
                 activeBar.backgroundColor = Theme.selection
                 let barW = max(14, min(first.frame.width - 10, firstTextW))
-                activeBar.frame = CGRect(x: first.frame.midX - barW / 2, y: max(0, bounds.height - 3.2), width: barW, height: 2.2)
+                activeBar.frame = CGRect(x: first.frame.midX - barW / 2, y: max(0, bounds.height - 2.8), width: barW, height: 2.2)
                 scroll.bringSubviewToFront(activeBar)
             } else {
                 activeBar.isHidden = true
