@@ -1840,7 +1840,7 @@ struct LegalDocumentContent: View {
 
                 if doc.id == "notices" {
                     HStack(spacing: 6) {
-                        metaChip("6 项宽松许可开放数据")
+                        metaChip("\(LegalText.noticeComponents.count) 项宽松许可开放数据")
                         metaChip("0 传染性开源协议")
                     }
                 }

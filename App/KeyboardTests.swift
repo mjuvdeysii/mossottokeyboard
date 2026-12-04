@@ -5286,7 +5286,7 @@ enum KeyboardTests {
         let recencyOk = abs(rNow - 1.0) < 1e-6 && abs(r30 - 0.625) < 1e-6 && r180 > 0.25 && r180 < 0.30
 
         let brandOk = LegalText.site == "https://mostoworks.com/keyboard"
-            && MosslingLink.websiteURL.absoluteString == "https://mostoworks.com/mossling.html"
+            && MosslingLink.websiteURL.absoluteString == "https://mostoworks.com/mossotto.html"
             && GuideSection.xiaohe.title == "双拼练习"
 
         log(colloquialOk && recencyOk && brandOk,

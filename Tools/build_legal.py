@@ -100,7 +100,7 @@ DOCS = [
             (
                 "一、适用范围与运营主体",
                 [
-                    "本隐私政策适用于 iOS 应用「Mosto键盘」及其配套系统键盘扩展（以下合称“本应用”）。本应用由独立厂牌磨石工坊 · Mosto Works（独立开发者：温树垚，以 Apple App Store 商品页公示主体为准）开发与维护，官方网站为 https://mostoworks.com/keyboard/，官方联系与隐私支持邮箱为 support@mostoworks.com、privacy@mostoworks.com。",
+                    "本隐私政策适用于 iOS 应用「Mosto键盘」及其配套系统键盘扩展（以下合称“本应用”）。本应用由独立厂牌「磨石工坊 · Mosto Works」（具体运营与开发者主体以 Apple App Store 商品页公示信息为准）开发与维护，官方联系邮箱为 support@mostoworks.com，隐私合规专席邮箱为 privacy@mostoworks.com（官方网站与支持入口见文末卡片）。",
                     "本应用无需注册账号，不包含广告、数据统计分析、崩溃上报或任何第三方追踪 SDK。依据《中华人民共和国个人信息保护法》及《常见类型移动互联网应用程序必要个人信息范围规定》，输入法类基本功能服务无需提供任何个人信息即可完整使用。",
                 ],
             ),
@@ -155,13 +155,14 @@ DOCS = [
                 "七、未成年人保护与支持渠道",
                 [
                     "本应用不收集任何人的个人信息，包括未满 14 周岁儿童及未成年人的个人信息。",
-                    "当你通过 support@mostoworks.com、privacy@mostoworks.com 或官网支持中心 https://mostoworks.com/support.html 主动向我们提交咨询、权利请求或投诉建议时，相关描述仅用于核实并答复你的诉求，我们将在收到后 15 个工作日内予以答复。",
+                    "当你通过 support@mostoworks.com、privacy@mostoworks.com 或文末“隐私合规与官方支持”入口主动向我们提交咨询、权利请求或投诉建议时，相关描述仅用于核实并答复你的诉求，我们将在收到后 15 个工作日内予以答复。",
                     "本政策如有更新，将在官方支持页面与本应用内同步公布并更新生效日期。",
                 ],
             ),
         ],
         [
-            ("隐私合规与官方支持", "privacy@mostoworks.com · 或前往官网支持中心", SUPPORT_URL),
+            ("隐私合规与官方支持", "privacy@mostoworks.com · support@mostoworks.com", SUPPORT_URL),
+            ("磨石工坊总站支持中心", "前往官方支持与合规联络页", MOSSLING_SITE + "support.html"),
             ("在浏览器中查看隐私政策", "打开独立网页版本", SITE + "/privacy.html"),
         ],
     ),
@@ -267,6 +268,7 @@ DOCS = [
         [
             ("访问 Mosto键盘 官网与支持", "support@mostoworks.com · 商务 hello@mostoworks.com", SUPPORT_URL),
             ("在 App Store 查看《摸索台灯》", "磨石工坊 · Mosto Works 同门亲子陪伴应用", MOSSLING_STORE),
+            ("查看通用规范汉字表官方公报", "国务院国发〔2013〕23号公开文件", "https://www.gov.cn/zwgk/2013-08/19/content_2469793.htm"),
             ("查看 CC-BY-3.0 许可协议", "Google Books Ngram 上游许可", "https://creativecommons.org/licenses/by/3.0/"),
             ("查看 MIT 许可协议", "Open Source Initiative 官方条款", "https://opensource.org/license/mit"),
             ("查看 Unicode-3.0 许可协议", "Unicode Consortium 官方条款", "https://www.unicode.org/license.txt"),
