@@ -33,8 +33,8 @@ enum HapticProfile: Int, CaseIterable, Equatable {
 
     var intensities: (letter: CGFloat, firm: CGFloat) {
         switch self {
-        case .crisp: return (0.66, 0.78)
-        case .mechanical: return (0.84, 1.00)
+        case .crisp: return (0.80, 0.92)
+        case .mechanical: return (0.90, 1.00)
         case .quiet: return (0.52, 0.68)
         }
     }
@@ -141,7 +141,7 @@ final class SystemFeedbackPlayer: FeedbackPlayer {
     var profile: HapticProfile = .crisp
     private var lastImpactTime: CFTimeInterval = 0
     private var lastPrepareTime: CFTimeInterval = 0
-    private static let minImpactInterval: CFTimeInterval = 0.032
+    private static let minImpactInterval: CFTimeInterval = 0.012
     /// Serialized high-priority sound queue prevents rapid-typing AudioServices contention.
     private static let soundQueue = DispatchQueue(label: "mosto.keysound", qos: .userInteractive)
 
@@ -192,19 +192,20 @@ final class SystemFeedbackPlayer: FeedbackPlayer {
             }
             if #available(iOS 17.5, *), onView, let point = point ?? centre { g.impactOccurred(intensity: tuning.intensity, at: point) }
             else { g.impactOccurred(intensity: tuning.intensity) }
-            if onView && now - lastPrepareTime > 0.40 { lastPrepareTime = now; g.prepare() }
+            if now - lastPrepareTime > 0.024 { lastPrepareTime = now; g.prepare() }
         case .soft:
             played += 1
             let g = onView ? soft : plainSoft
             if #available(iOS 17.5, *), onView, let point = point ?? centre { g.impactOccurred(intensity: intensity, at: point) }
             else { g.impactOccurred(intensity: intensity) }
+            g.prepare()
         case .selection:
             played += 1
             let g = onView ? tick : plainTick
             if #available(iOS 17.5, *), onView, let point = point ?? centre { g.selectionChanged(at: point) }
             else { g.selectionChanged() }
             let now = CACurrentMediaTime()
-            if onView && now - lastPrepareTime > 0.40 { lastPrepareTime = now; g.prepare() }
+            if now - lastPrepareTime > 0.024 { lastPrepareTime = now; g.prepare() }
         }
     }
 

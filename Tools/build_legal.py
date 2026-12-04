@@ -10,7 +10,7 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MOSSLING_SITE = "https://mostoworks.com/"
-MOSSLING_PAGE = "https://mostoworks.com/mossling.html"
+MOSSLING_PAGE = "https://mostoworks.com/mossotto.html"
 SITE = MOSSLING_SITE.rstrip("/") + "/keyboard"
 SUPPORT_URL = SITE + "/#support"
 MOSSLING_STORE = "https://apps.apple.com/app/id6825856138"
@@ -100,8 +100,8 @@ DOCS = [
             (
                 "一、适用范围与运营主体",
                 [
-                    "本隐私政策适用于 iOS 应用「Mosto键盘」及其配套系统键盘扩展（以下合称“本应用”）。本应用的开发者与运营主体以 Apple App Store 商品页公示的磨石工坊 · Mosto Works 为准。",
-                    "本应用无需注册账号，不包含广告、数据统计分析、崩溃上报或任何第三方追踪 SDK。依据《常见类型移动互联网应用程序必要个人信息范围规定》，输入法类基本功能服务无需提供任何个人信息即可完整使用。",
+                    "本隐私政策适用于 iOS 应用「Mosto键盘」及其配套系统键盘扩展（以下合称“本应用”）。本应用由独立厂牌磨石工坊 · Mosto Works（独立开发者：温树垚，以 Apple App Store 商品页公示主体为准）开发与维护，官方网站为 https://mostoworks.com/keyboard/，官方联系与隐私支持邮箱为 support@mostoworks.com、privacy@mostoworks.com。",
+                    "本应用无需注册账号，不包含广告、数据统计分析、崩溃上报或任何第三方追踪 SDK。依据《中华人民共和国个人信息保护法》及《常见类型移动互联网应用程序必要个人信息范围规定》，输入法类基本功能服务无需提供任何个人信息即可完整使用。",
                 ],
             ),
             (
@@ -155,7 +155,7 @@ DOCS = [
                 "七、未成年人保护与支持渠道",
                 [
                     "本应用不收集任何人的个人信息，包括未满 14 周岁儿童及未成年人的个人信息。",
-                    "当你通过 support@mostoworks.com、privacy@mostoworks.com 或 App Store 官方支持渠道主动向我们提交产品反馈时，相关描述仅用于排查问题和改善产品体验。",
+                    "当你通过 support@mostoworks.com、privacy@mostoworks.com 或官网支持中心 https://mostoworks.com/support.html 主动向我们提交咨询、权利请求或投诉建议时，相关描述仅用于核实并答复你的诉求，我们将在收到后 15 个工作日内予以答复。",
                     "本政策如有更新，将在官方支持页面与本应用内同步公布并更新生效日期。",
                 ],
             ),
@@ -259,8 +259,8 @@ DOCS = [
             (
                 "四、同门产品与官方支持",
                 [
-                    "同门系列作品：《摸索台灯》（Mossling）与《Mosto键盘》均属独立厂牌「磨石工坊 · Mosto Works」，Moss、Otto 与 Mosto 均由同一独立开发者创作。",
-                    "如需获取使用帮助、查阅最新说明或提交意见反馈，请发送邮件至 support@mostoworks.com 或通过下方官方支持中心联系我们。",
+                    "同门系列作品：《摸索台灯》（Mossling，官网：https://mostoworks.com/mossotto.html）与《Mosto键盘》（官网：https://mostoworks.com/keyboard/）均属独立厂牌「磨石工坊 · Mosto Works」，Moss、Otto 与 Mosto 均由同一独立开发者创作。",
+                    "如需获取使用帮助、查阅最新说明或提交意见反馈，请发送邮件至 support@mostoworks.com（隐私事务：privacy@mostoworks.com，商务联络：hello@mostoworks.com）或通过下方官方支持中心联系我们。",
                 ],
             ),
         ],
@@ -670,7 +670,7 @@ def render_index_html():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mosto键盘 · 纯离线全拼九宫格精准中文输入法</title>
-<meta name="description" content="Mosto键盘是磨石工坊 · Mosto Works 出品的纯离线 iOS 中英文输入法，以全拼与单手九宫格为主、内置可选双拼方案，64 MB 本机离线引擎，零联网、零读剪贴板。">
+<meta name="description" content="Mosto键盘是磨石工坊 · Mosto Works 出品的纯离线 iOS 中英文输入法，支持全拼、单手九宫格与可选双拼方案，内置国标 8,105 全量字库与 29.6 万+ 规范词典，零联网、零读剪贴板。">
 <link rel="canonical" href="https://mostoworks.com/keyboard/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="磨石工坊 · Mosto Works">
@@ -780,15 +780,15 @@ details p{{margin:8px 0 0;color:var(--sub);font-size:14.5px}}
         <span class="pill">全拼 · 九宫格 · 可选双拼方案 · 免完全访问</span>
       </div>
       <h1>把每天触碰最多次的屏幕，打磨到硬件级准度</h1>
-      <p>Mosto键盘由磨石工坊 · Mosto Works 打造，是一款 100% 本机离线的 iOS 输入法。开箱即用标准 26 键全拼与单手九宫格，内置 40.2 万+ 地基词库（覆盖 1.9 万新华字典级汉字、3 万+ 完整成语与真实职场生活词汇）与 48.2 MB 双段语言模型，支持触点纠错、候选下拉按音节筛选与长按以词定字，零联网、零读取剪贴板。</p>
+      <p>Mosto键盘由磨石工坊 · Mosto Works 打造，是一款 100% 本机离线的 iOS 输入法。开箱即用标准 26 键全拼与单手九宫格，严格采用国家标准《通用规范汉字表》全量 8,105 字三级字库、29.6 万+ 严选规范词典词目与成语及 16.0 MB 双段语言模型，支持触点纠错、候选下拉按音节筛选与长按以词定字，零联网、零读取剪贴板。</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="#support">三步启用指引与支持</a>
         <a class="btn btn-secondary" href="#features">查看核心能力</a>
         <a class="btn btn-secondary" href="privacy.html">隐私承诺</a>
       </div>
       <div class="spec-strip" aria-label="离线引擎规格">
-        <div class="spec-cell"><div class="spec-val">40.2 万+</div><div class="spec-lbl">本机离线词库</div></div>
-        <div class="spec-cell"><div class="spec-val">48.2 MB</div><div class="spec-lbl">端侧双段模型</div></div>
+        <div class="spec-cell"><div class="spec-val">8,105 字</div><div class="spec-lbl">国标全量字库</div></div>
+        <div class="spec-cell"><div class="spec-val">29.6 万+</div><div class="spec-lbl">严选规范词典</div></div>
         <div class="spec-cell"><div class="spec-val">0 KB</div><div class="spec-lbl">云端联网上传</div></div>
       </div>
     </div>

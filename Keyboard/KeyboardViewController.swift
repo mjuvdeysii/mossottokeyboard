@@ -581,6 +581,7 @@ final class KeyboardViewController: UIInputViewController {
             didConfigureSelfSizing = true
         }
         syncHeightConstraint(allowImmediateLayout: false)
+        if feedbackAllowed && hapticsOn { feedbackPlayer.prepare() }
         // R131: Refresh host keyboardAppearance & field traits on every appearance (prevents stale .dark from Spotlight
         // causing white-on-white when the extension process is reused in a Light-mode app).
         refreshCachedFieldTraits()
@@ -683,12 +684,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func syncTopPreeditHeaderLayoutIfNeeded() {
-        if usesStackedTopPreeditHeader != lastStackedTopPreedit {
-            UIView.performWithoutAnimation {
-                self.view.setNeedsLayout()
-                if self.view.window != nil { self.view.layoutIfNeeded() }
-            }
-        }
+        lastStackedTopPreedit = usesStackedTopPreeditHeader
     }
 
     private func preferredHeight(landscape: Bool? = nil) -> CGFloat {
@@ -752,13 +748,14 @@ final class KeyboardViewController: UIInputViewController {
         candidateBar.showsPreedit = !showT9Strip
         let showTopPreedit = !isT9LetterPad && usesStackedTopPreeditHeader
         lastStackedTopPreedit = showTopPreedit
-        // R135: Hold a rock-steady 52pt (48pt landscape) header across ALL key decks (idle, 26-key composing,
-        // English, T9, and 123/symbols) so keycap height and positions NEVER shift by 0.1pt across states.
+        // R135/R136: Hold a rock-steady 52pt (48pt landscape) header across ALL key decks (idle, 26-key composing,
+        // English, T9, and 123/symbols) so keycap height, candidateBar frame, and positions NEVER shift across states.
         let headerH: CGFloat = isMainKeyDeck ? (actualLand ? 48 : 52) : baseBarH
-        let t9StripH: CGFloat = showT9Strip ? (actualLand ? 20 : 24) : 0
-        let activeBarH: CGFloat = showT9Strip ? (headerH - t9StripH) : (showTopPreedit ? headerH : baseBarH)
+        let t9StripH: CGFloat = showT9Strip ? (actualLand ? 19 : 22) : 0
+        let gridOpen = !(gridIfLoaded?.isHidden ?? true)
+        let activeBarH: CGFloat = showT9Strip ? (headerH - t9StripH) : ((isMainKeyDeck && !gridOpen) ? headerH : baseBarH)
         let barOriginY: CGFloat = showT9Strip ? (originY + t9StripH)
-            : (showTopPreedit ? originY : (originY + (isMainKeyDeck ? floor((headerH - baseBarH) / 2) : (headerH - baseBarH))))
+            : ((isMainKeyDeck && !gridOpen) ? originY : (originY + (isMainKeyDeck ? floor((headerH - baseBarH) / 2) : (headerH - baseBarH))))
         let contentRect = CGRect(x: 0, y: originY, width: b.width, height: contentH)
         lastContentFrame = contentRect
         // landscape on a phone with rounded corners / the Dynamic Island: keys and candidates stay inside the safe
@@ -1285,6 +1282,10 @@ final class KeyboardViewController: UIInputViewController {
         let spaceSchemeLabel: String? = isSecureField
             ? "password"
             : (!chinese ? (enPureLettersOn ? "ABC" : "English") : (pinyinGridOn ? (taps.isEmpty ? "九宫格" : "选定") : (scheme == .xiaohe ? "双拼" : "全拼")))
+        let idleTitle: String = isSecureField
+            ? "Mosto · 安全输入"
+            : (page == .numbers || page == .numpad ? "Mosto · 数字" : (page == .symbols ? "Mosto · 符号" : (!chinese ? (enPureLettersOn ? "Mosto · ABC" : "Mosto · English") : (pinyinGridOn ? "Mosto · 九宫格" : (scheme == .xiaohe ? "Mosto · 双拼" : "Mosto · 全拼")))))
+        candidateBar.setIdleStatusTitle(idleTitle)
         let ctx = LayoutContext(page: page, chinese: chinese, showGlobe: cachedShowGlobe,
                                          returnLabel: label, returnIsAccent: accent,
                                          shifted: shifted, capsLock: capsLock,
@@ -2130,7 +2131,7 @@ final class KeyboardViewController: UIInputViewController {
     private func currentResult() -> Decoder.Result? {
         if resultGeneration == generation, let r = result { return r }
         let startGen = generation
-        guard !taps.isEmpty, let out = engine.decodeWithTimeout(taps, literal: literalGeneration, hasCommittedParts: !committedParts.isEmpty, generation: startGen, timeout: Bundle.main.bundlePath.hasSuffix(".appex") ? 0.025 : 0.5) else { return nil }
+        guard !taps.isEmpty, let out = engine.decodeWithTimeout(taps, literal: literalGeneration, hasCommittedParts: !committedParts.isEmpty, generation: startGen, timeout: Bundle.main.bundlePath.hasSuffix(".appex") ? 0.18 : 0.5) else { return nil }
         show(out, generation: startGen)
         guard generation == startGen else { return nil }
         return out.result

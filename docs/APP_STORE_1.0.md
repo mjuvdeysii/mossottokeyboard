@@ -1,6 +1,6 @@
 # Mosto键盘 v1.0 App Store Connect 逐项合规上架资料包
 
-> 核对日期：2026-12-01 · 适用版本：iOS 1.0（R124 终版提审基线） · 开发者：磨石工坊 · Mosto Works
+> 核对日期：2026-12-04 · 适用版本：iOS 1.0 RC（R135 上架预演基线） · 开发者：磨石工坊 · Mosto Works（独立开发者：温树垚）
 > 规范依据：[Apple App Store Connect App Information](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/)、[Platform Version Information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)、[Screenshot Specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)。
 > 商业法务原则：严格遵循商用收敛规范，应用名、副标题、宣传文本、关键词、应用描述、审核备注与商店截图均**不出现**第三方方案商标词，仅以「可选双拼方案」中性呈现。
 
@@ -13,7 +13,7 @@
 | **套装 ID（Bundle ID）** | — | `app.mossling.keyboard` | `app.mossling.keyboard` | 与 Xcode 工程一致 |
 | **主要类别（Primary Category）** | 必选 | `效率`（Productivity） | `Productivity` | 推荐主类 |
 | **次要类别（Secondary Category）** | 可选 | `工具`（Utilities） | `Utilities` | 推荐副类 |
-| **内容版权（Content Rights）** | 必选 | 选「是，且我拥有必要的使用权利」（已按 CC-BY-4.0 / MIT / Unicode-3.0 完整署名内置开放语料与版权原文） | Yes, and I have the necessary rights | 零 Copyleft / 完整署名原文已内置于 App 与官网 |
+| **内容版权（Content Rights）** | 必选 | 选「是，且我拥有必要的使用权利」（基于《通用规范汉字表》公开标准与 MIT / CC-BY-3.0 / Unicode-3.0 完整署名原文） | Yes, and I have the necessary rights | 零 Copyleft / 完整署名原文已内置于 App 与官网 |
 | **年龄分级（Age Rating）** | 必选 | `4+`（全部内容问卷均选「无 / 否」） | `4+` | 预计 4+ |
 | **隐私政策网址（Privacy Policy URL）** | 必填 | `https://mostoworks.com/keyboard/privacy.html` | 同左 | 实测 HTTP 200 |
 | **中国大陆 App 备案号** | 中国区必填 | 取得后填写；未取得前先不勾选中国大陆店面 | — | 不阻断海外首发 |
@@ -25,7 +25,7 @@
 **宣传文本（Promotional Text，上限 170 字符）**
 
 ```
-每天触碰最多次的键盘，值得安静与准确。开箱即用标准全拼与单手九宫格，40.2 万+ 离线真词库（含 1.9 万新华字典单字、3 万+ 完整成语）与 48.2 MB 双段模型本机运算；原生超扁平简洁皮肤，零联网零广告。
+每天触碰最多次的键盘，值得安静与准确。开箱即用标准全拼与单手九宫格，内置国家标准《通用规范汉字表》全量 8,105 字、29.6 万+ 规范词典与 16.0 MB 双段语言模型本机运算；原生超扁平简洁皮肤，零联网零广告。
 ```
 
 **关键词（Keywords，上限 100 字符，英文逗号分隔无空格，不重复名称与副标题词）**
@@ -48,8 +48,8 @@
 【触点几何自动纠错与成熟英文】
 结合手指在屏幕上的落点偏移与中文上下文统计模型，自动扶正邻键误触、漏按、多按与顺手换位，空格上屏后提供一键撤回；英文模式支持句首自动大写、离线下一词联想与纯字母 ABC 零干预模式。
 
-【64 MB 纯本机离线厚底词库与语言引擎】
-内置 64 MB 离线资源包，包含 40.2 万+ 地基中文词库（414 音节 / 19,003 唯一单字覆盖《新华字典》级全集 / 30,304 条完整汉语成语与大学职场社会真词）、48.2 MB 双段量化语言模型（整句解码与上下文联想）以及 3.7 MB 英文词表，毫秒级本机响应，不依赖云端，也不接入第三方大模型。
+【28 MB 零脏页本机离线国标词库与语言引擎】
+内置 28 MB 精炼离线资源包（MAP_SHARED 零脏页映射），单字 100% 遵循国家标准《通用规范汉字表》全量 8,105 字三级字表，收录 29.6 万+ 严选 1–4 字规范词典词目、完整成语与 2024–2026 年度新词，配合 16.0 MB 双段量化语言模型与 3.7 MB 英文词表，毫秒级本机响应，不依赖云端，也不接入第三方大模型。
 
 【不开「完全访问」也能完整打字】
 iOS 的「允许完全访问」仅用于启用按键震动与系统按键音。即使保持关闭，全拼、九宫格、可选双拼方案、触点纠错、词语联想与符号表情仍可完整使用。键盘扩展零联网、零读取剪贴板、零广告与追踪 SDK。
@@ -86,7 +86,7 @@ The surface you touch most often every day deserves hardware-grade precision, ca
 Key Features
 - Full Pinyin & 9-Key T9 First: Fast whole-sentence Full Pinyin decoding, initials shorthand, inline mixed Chinese-English typing, 84% portrait one-handed alignment, and an 8-tile hardware control deck.
 - Pull-Down Candidate Grid & Char Extraction: Pull down the candidate strip to browse all matches with syllable-prefix filtering, an equal-width single-character grid (exact readings first), multi-step segment undo, and long-press word-to-character extraction.
-- Touch-Geometry Autocorrect & Mature English: Combines spatial touch-offset modeling with a 64 MB on-device asset pack (402k+ curated Chinese entries with 19k Xinhua-grade single characters and 30,304 full idioms, a 48.2 MB dual-section quantized language model, and a 3.7 MB English lexicon) to correct adjacent-key slips, missed or extra taps, and transpositions, with one-tap undo right after Space. English mode adds sentence-start auto-capitalization, offline next-word prediction, and Pure Letter ABC mode.
+- Touch-Geometry Autocorrect & Mature English: Combines spatial touch-offset modeling with a 28 MB zero-dirty-page on-device asset pack (full 8,105-character National Standard Table of General Standard Chinese Characters, 296k+ curated 1-to-4-character dictionary entries and idioms, a 16.0 MB dual-section quantized language model, and a 3.7 MB English lexicon) to correct adjacent-key slips, missed or extra taps, and transpositions, with one-tap undo right after Space. English mode adds sentence-start auto-capitalization, offline next-word prediction, and Pure Letter ABC mode.
 - 100% Offline, No Full Access Required: All typing, autocorrect, prediction, candidate lookup, and emoji/kaomoji decks work completely without enabling "Allow Full Access". Enabling Full Access is strictly optional and only activates haptics and key clicks. Zero network requests, zero clipboard reads, zero tracking SDKs.
 - Tactile Craft & Expressive Gestures: Switch between a crisp iOS-native ultra-flat Plain skin (zero drop shadow, pure flat keycaps, restrained accent) and sculpted Day Ceramic / Night Charcoal Mosto materials, slide Space to move the cursor, flick punctuation or top-row keys for symbols and digits, and swipe left from Delete to clear or remove whole words with undo.
 
@@ -119,7 +119,7 @@ Every character you type stays strictly on your device. Mosto Keyboard never con
 | 字段 | 填写内容 |
 | ----- | ----- |
 | **登录要求** | 取消勾选「需要登录」（无需账号） |
-| **联系人** | 磨石工坊 · Mosto Works 支持团队 |
+| **联系人** | 温树垚（磨石工坊 · Mosto Works） |
 | **电话** | 填写负责人有效手机号（含国家区号，如 `+61 ...`） |
 | **电子邮件** | `support@mostoworks.com` |
 
@@ -129,7 +129,7 @@ Every character you type stays strictly on your device. Mosto Keyboard never con
 Thank you for reviewing Mosto Keyboard (Mosto键盘).
 
 1. No Account & 100% Offline Architecture:
-   Neither the companion app nor the keyboard extension requires an account or internet connection. The keyboard extension (.appex) contains a 64 MB on-device asset pack (402k+ Chinese entries including 19k Xinhua-grade characters and 30k+ idioms, 48.2 MB quantized language model, 3.7 MB English lexicon), makes zero network requests, performs zero clipboard reads, and contains zero third-party analytics or advertising SDKs.
+   Neither the companion app nor the keyboard extension requires an account or internet connection. The keyboard extension (.appex) uses a 28 MB read-only MAP_SHARED on-device asset pack (full 8,105-character National Standard Chinese inventory, 296k+ curated 1–4 char dictionary entries and idioms, 16.0 MB quantized language model, 3.7 MB English lexicon), makes zero network requests, performs zero clipboard reads, and contains zero third-party analytics or advertising SDKs.
 
 2. No "Allow Full Access" Required:
    All core features—Full Pinyin (QWERTY), 9-key T9, optional Shuangpin layout, touch-offset autocorrect, pull-down candidate grid with syllable-prefix filter and long-press character extraction, 8-tile control deck, one-handed mode, and Emoji/Kaomoji panels—work completely without enabling "Allow Full Access". Enabling Full Access is strictly optional and only enables tactile haptics and system key click sounds.
@@ -142,7 +142,7 @@ Thank you for reviewing Mosto Keyboard (Mosto键盘).
    - Tap the top-right gear icon inside the keyboard to open the 8-tile control deck and toggle 9-key T9, one-handed mode, Plain/Mosto skins, and optional Shuangpin.
 
 4. Open-Data Licensing:
-   All bundled offline dictionaries and language models are derived strictly from permissive/attribution open datasets (CC-BY-4.0, MIT, Unicode-3.0) with zero copyleft/GPL dependencies. Full attributions are visible in the companion app's About tab and at https://mostoworks.com/keyboard/notices.html.
+   All bundled offline dictionaries and language models are derived strictly from public national standards and permissive open datasets (Public Standard TGHZ-2013, MIT, CC-BY-3.0, Unicode-3.0) with zero copyleft/GPL dependencies. Full attributions are visible in the companion app's About tab and at https://mostoworks.com/keyboard/notices.html.
 ```
 
 ## 五、苹果官方最大尺寸市场宣传图规范（Apple Official Maximum Specs）

@@ -1552,9 +1552,11 @@ final class KeyboardView: UIView {
         default:
             break
         }
+        let immediateLetterWhileComposing = kv.spec.isLetter && (isComposing?() ?? false) && !tr.shiftGlided && tr.pageGlideReturn == nil
         switch kv.spec.action {
-        case .char(let s) where kv.spec.alt == nil:
+        case .char(let s) where kv.spec.alt == nil || immediateLetterWhileComposing:
             // Velocity-adaptive zero-ghost feedback: suppress occluding popup during rapid burst typing (<130ms).
+            // While actively composing Pinyin, top-row letter keys (even with topRowDigits `1..0` hints) emit immediately on touch-down (0ms).
             let rapid = adaptivePreviewEnabled && lastCharDownTime > 0 && (time - lastCharDownTime) < Self.rapidPreviewThreshold
             lastCharDownTime = time
             if !rapid {

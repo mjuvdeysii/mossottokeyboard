@@ -67,6 +67,8 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
         return img
     }
 
+    private let idleStatusLabel = UILabel()
+    private let idleBottomHairline = CALayer()
     private let preeditDock = UIView()
     private let preeditClip = UIView()
     private let preedit = UILabel()
@@ -175,18 +177,18 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
     var xiaoheRhythm = false { didSet { if xiaoheRhythm != oldValue { applyPreeditText(preeditRaw) } } }
     private var preeditRaw = ""
 
-    static var font: UIFont { Theme.font(Theme.scaledSize(19, maxDelta: 2.5), .regular) }
-    static var firstFont: UIFont { Theme.font(Theme.scaledSize(19, maxDelta: 2.5), .medium) }
-    static var fixFont: UIFont { Theme.font(10.5, .semibold) }
-    /// R132: the 九宫格 composing strip is 30 pt (52 pt header − 22 pt pinyin bar): 19 pt type in a 22 pt label sat
-    /// against both edges. At 34 pt or less the candidates use 17.5 pt in a 26 pt label, centred with 2 pt above.
-    static let compactHeight: CGFloat = 34
-    static var compactFont: UIFont { Theme.font(Theme.scaledSize(17.5, maxDelta: 1.5), .regular) }
-    static var compactFirstFont: UIFont { Theme.font(Theme.scaledSize(17.5, maxDelta: 1.5), .medium) }
+    static var font: UIFont { Theme.font(Theme.scaledSize(20.5, maxDelta: 2.5), .regular) }
+    static var firstFont: UIFont { Theme.font(Theme.scaledSize(20.5, maxDelta: 2.5), .medium) }
+    static var fixFont: UIFont { Theme.font(11.0, .semibold) }
+    /// Elder-friendly sizing: 26-key composing gets a 33pt candidate row using full 20.5pt type; T9 30pt composing
+    /// uses 19.0pt type (up from 17.5pt) centred cleanly inside a 26pt label.
+    static let compactHeight: CGFloat = 32
+    static var compactFont: UIFont { Theme.font(min(19.0, Theme.scaledSize(19.0, maxDelta: 0)), .regular) }
+    static var compactFirstFont: UIFont { Theme.font(min(19.0, Theme.scaledSize(19.0, maxDelta: 0)), .medium) }
     private(set) var isStackedTopPreedit = false
     var isStackedTopPreeditForTests: Bool { isStackedTopPreedit }
-    /// Whether the candidate row is in its compact height (九宫格 composing or two-tier top-preedit mode).
-    private var compactStrip: Bool { bounds.height > 1 && (bounds.height <= Self.compactHeight || isStackedTopPreedit) }
+    /// Whether the candidate row is in its compact height (九宫格 <= 32 pt composing row).
+    private var compactStrip: Bool { bounds.height > 1 && bounds.height <= Self.compactHeight }
     private var lastCompactStrip = false
     var compactStripForTests: Bool { compactStrip }
     var firstLabelFrameForTests: CGRect? { labels.first?.frame }
@@ -216,6 +218,15 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .clear   // root provides single uniform hit-test backing
+        idleStatusLabel.font = Theme.font(12.5, .medium)
+        idleStatusLabel.textColor = Theme.secondaryText
+        idleStatusLabel.alpha = 0.72
+        idleStatusLabel.isUserInteractionEnabled = false
+        idleStatusLabel.isAccessibilityElement = false
+        idleStatusLabel.isHidden = true
+        addSubview(idleStatusLabel)
+        idleBottomHairline.isHidden = true
+        layer.addSublayer(idleBottomHairline)
         preeditDock.backgroundColor = Theme.preeditPillBg
         preeditDock.layer.borderWidth = 0
         preeditDock.layer.cornerCurve = .continuous
@@ -231,7 +242,7 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
         preeditClip.isUserInteractionEnabled = false
         preeditClip.clipsToBounds = true
         preeditDock.addSubview(preeditClip)
-        preedit.font = Theme.font(11.5, .medium)
+        preedit.font = Theme.font(12.5, .medium)
         preedit.textColor = Theme.secondaryText
         preedit.textAlignment = .left
         preedit.lineBreakMode = .byClipping
@@ -471,8 +482,8 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
         }
     }
 
-    private static let preeditFont = Theme.font(11.5, .medium)
-    private static let preeditBoldFont = Theme.font(11.5, .semibold)
+    private static let preeditFont = Theme.font(12.5, .medium)
+    private static let preeditBoldFont = Theme.font(12.5, .semibold)
     private var lastPreeditRhythm = false
     private var lastPreeditDark = false
 
@@ -570,8 +581,10 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
     /// The style changed (Mosto / 简洁): the colours set once at creation follow.
     func themeChanged() {
         expandButton.tintColor = Theme.secondaryText
+        idleStatusLabel.textColor = Theme.secondaryText
+        idleStatusLabel.font = Theme.font(12.5, .medium)
         preedit.textColor = Theme.secondaryText
-        preedit.font = Theme.font(11.5, .medium)
+        preedit.font = Theme.font(12.5, .medium)
         applyPreeditText(preeditRaw, fixes: activeFixes)
         updatePreeditChrome()
         correctionBar.backgroundColor = Theme.correctedMark.resolvedColor(with: traitCollection).cgColor
@@ -904,7 +917,17 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
         override func accessibilityActivate() -> Bool { activate?(); return true }
     }
 
+    func setIdleStatusTitle(_ title: String) {
+        guard idleStatusLabel.text != title else { return }
+        idleStatusLabel.text = title
+        if !idleStatusLabel.isHidden { setNeedsLayout() }
+    }
+
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        if isStackedTopPreedit, !stripBox.isHidden, point.y >= 0, point.y < stripBox.frame.minY,
+           point.x >= stripBox.frame.minX - 12, point.x <= stripBox.frame.maxX {
+            return strip
+        }
         if let hit = super.hitTest(point, with: event), hit !== self { return hit }
         if !lightToggleButton.isHidden, lightToggleButton.isUserInteractionEnabled, lightToggleButton.frame.width > 0 {
             let expanded = CGRect(x: lightToggleButton.frame.minX - 2, y: 0, width: lightToggleButton.frame.width + 4, height: bounds.height)
@@ -914,10 +937,8 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
             let expanded = CGRect(x: kaomojiButton.frame.minX - 4, y: 0, width: kaomojiButton.frame.width + 8, height: bounds.height)
             if expanded.contains(point) { return kaomojiButton }
         }
-        if !preeditDock.isHidden && !preeditRaw.isEmpty && preeditDock.frame.width > 0 {
-            let expanded = isStackedTopPreedit
-                ? preeditDock.frame.insetBy(dx: -4, dy: -2)
-                : CGRect(x: preeditDock.frame.minX, y: 0, width: preeditDock.frame.width, height: bounds.height)
+        if !isStackedTopPreedit, preeditDock.isUserInteractionEnabled, !preeditDock.isHidden, !preeditRaw.isEmpty, preeditDock.frame.width > 0 {
+            let expanded = CGRect(x: preeditDock.frame.minX, y: 0, width: preeditDock.frame.width, height: bounds.height)
             if expanded.contains(point) { return preeditDock }
         }
         return super.hitTest(point, with: event)
@@ -1175,6 +1196,10 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
             mosto.isHidden = true
             clearArmedPill.isHidden = true
             deletePreviewPill.isHidden = true
+            idleStatusLabel.isHidden = true
+            CATransaction.begin(); CATransaction.setDisableActions(true)
+            idleBottomHairline.isHidden = true
+            CATransaction.commit()
             layoutIdleControls(height: h, edgeAlign: edgeAlign)
             let pillH = min(30, max(24, h - 10))
             let y = floor((h - pillH) / 2)
@@ -1199,9 +1224,24 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
         mosto.isHidden = !mostoWanted || hideChromeForHud
         let stackedTopPreedit = !preeditDock.isHidden && !preeditRaw.isEmpty && !gridExpanded && undoChip.isHidden && !hideChromeForHud && h >= 46
         isStackedTopPreedit = stackedTopPreedit
-        let stripY: CGFloat = stackedTopPreedit ? (h >= 50 ? 21 : 19) : 0
+        preeditDock.isUserInteractionEnabled = !stackedTopPreedit
+        preeditDock.isAccessibilityElement = !stackedTopPreedit
+        let stripY: CGFloat = stackedTopPreedit ? (h >= 50 ? 19 : 17) : 0
         let expandW: CGFloat = 34
         expandButton.frame = CGRect(x: bounds.width - edgeAlign - expandW, y: stripY, width: expandW, height: max(0, h - stripY))
+        let showIdleAnchor = window != nil && candidates.isEmpty && !typing && undoChip.isHidden && !gridExpanded && !isTelemetryOverlayActive && forgetOverlay == nil && bounds.width > 200 && !(idleStatusLabel.text ?? "").isEmpty
+        idleStatusLabel.isHidden = !showIdleAnchor
+        if showIdleAnchor {
+            idleStatusLabel.textColor = Theme.secondaryText
+            idleStatusLabel.frame = CGRect(x: 18, y: floor((h - 18) / 2), width: max(0, expandButton.frame.minX - 26), height: 18)
+        }
+        CATransaction.begin(); CATransaction.setDisableActions(true)
+        idleBottomHairline.isHidden = !showIdleAnchor
+        if showIdleAnchor {
+            idleBottomHairline.backgroundColor = Theme.candidateDivider.resolvedColor(with: traitCollection).withAlphaComponent(0.55).cgColor
+            idleBottomHairline.frame = CGRect(x: 16, y: max(0, h - 0.5), width: max(0, bounds.width - 32), height: 0.5)
+        }
+        CATransaction.commit()
         let mSize = min(28, max(24, h - 12))
         let mostoSlotW: CGFloat = 38
         let mostoSlotX = expandButton.frame.minX - 6 - mostoSlotW
@@ -1219,14 +1259,14 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
             if let attr = preedit.attributedText, attr.length > 0 {
                 measuredW = ceil(attr.size().width) + 2
             } else {
-                measuredW = ceil((preeditRaw as NSString).size(withAttributes: [.font: preedit.font ?? Theme.font(11.5, .medium)]).width) + 2
+                measuredW = ceil((preeditRaw as NSString).size(withAttributes: [.font: preedit.font ?? Theme.font(12.5, .medium)]).width) + 2
             }
             let textW = measuredW
             if stackedTopPreedit {
                 // Mainstream commercial borderless top preedit: clears iOS 26 28pt top-left Liquid Glass bezel
-                // at (x = 18, y = 4), aligning first letter optically with Candidate #1 text directly below.
+                // at (x = 18, y = 3), aligning first letter optically with Candidate #1 text directly below.
                 let dockH: CGFloat = h >= 50 ? 16 : 15
-                let dockY: CGFloat = h >= 50 ? 4 : 3
+                let dockY: CGFloat = h >= 50 ? 3 : 2
                 let caretW: CGFloat = 1.5, caretGap: CGFloat = 2.5, padH: CGFloat = 2
                 let caretH: CGFloat = 10
                 let maxPillW = max(80, bounds.width - edgeAlign - 38)
@@ -1402,8 +1442,9 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
         let rowH = strip.bounds.height
         let compact = compactStrip
         if compact != lastCompactStrip { lastCompactStrip = compact; widths = [] }   // measured in the other size
-        let topY: CGFloat = compact ? 2 : 4
-        let labelH: CGFloat = compact ? max(18, rowH - 4) : max(18, rowH - 8)
+        let tightVertical = compact || isStackedTopPreedit
+        let topY: CGFloat = tightVertical ? 2 : 4
+        let labelH: CGFloat = tightVertical ? max(18, rowH - 4) : max(18, rowH - 8)
         let inline = rowH < Self.twoLineHeight
         let need = strip.contentOffset.x + max(viewW, 1) * 1.6
         let pressed = gesture.highlighted
@@ -1636,7 +1677,7 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
     private func candidateIndex(at p: CGPoint) -> Int? {
         let q = convert(p, to: strip)
         let leftSlop: CGFloat = (showsPreedit && !preeditDock.isHidden && !isStackedTopPreedit) ? 4 : 12
-        let minY: CGFloat = isStackedTopPreedit ? -1 : -16
+        let minY: CGFloat = isStackedTopPreedit ? -(stripBox.frame.minY + 2) : -16
         guard q.y >= minY, q.x >= strip.bounds.minX - leftSlop, q.x < strip.bounds.maxX else { return nil }
         if let exact = labels.firstIndex(where: { ($0.frame.minX - 6) <= q.x && q.x < ($0.frame.maxX + 6) }) {
             return exact
@@ -1651,7 +1692,7 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
             }
             if let best { return best.idx }
         }
-        return typing && labels.isEmpty && p.x < 120 ? 0 : nil
+        return typing && labels.isEmpty && p.x < 180 ? 0 : nil
     }
 
     func stripTouch(_ phase: TouchSample.Phase, at p: CGPoint, time: CFTimeInterval) {
@@ -4267,7 +4308,7 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
 
     private func styleButton(_ b: UIButton, active: Bool) {
         if isHorizontal {
-            let sz: CGFloat = bounds.height <= 24 ? (active ? 14.5 : 14.0) : (active ? 16 : 15.5)
+            let sz: CGFloat = bounds.height <= 24 ? (active ? 15.0 : 14.5) : (active ? 16.5 : 16.0)
             b.titleLabel?.font = Theme.font(sz, active ? .semibold : .regular)
             b.backgroundColor = .clear
             b.layer.cornerRadius = 0
@@ -4440,11 +4481,11 @@ final class SyllablePickerView: UIView, UIScrollViewDelegate {
             // Clear iOS 26/27 curved top-left & top-right Liquid Glass corners (R ~ 26-28pt) with symmetrical 18pt horizontal & 3pt top inset.
             let cornerInset: CGFloat = bounds.width >= 300 ? 18 : 10
             let rightSafeInset: CGFloat = bounds.width >= 300 ? 18 : 6
-            let topPad: CGFloat = bounds.height >= 22 ? 3 : 1
+            let topPad: CGFloat = bounds.height >= 22 ? 2.5 : 1
             let rowContentH = max(0, bounds.height - topPad - 1.5)
             let showPreedit = showsFullPreedit && bounds.width >= 180
             if showPreedit {
-                let font = Theme.font(bounds.height <= 20 ? 11.5 : 12.5, .medium)
+                let font = Theme.font(bounds.height <= 20 ? 12.0 : 13.0, .medium)
                 preeditLabel.font = font
                 let textW = ceil((fullPreedit as NSString).size(withAttributes: [.font: font]).width) + 2
                 let maxPreW = max(96, floor(bounds.width * 0.52))

@@ -6431,16 +6431,24 @@ enum KeyboardTests {
             let bar = vc.candidateBarForTests
             let dock = bar.preeditDockFrameForTests
             let stripRect = bar.stripFrameForTests
+            let elderFontOk = (bar.firstLabelFontSizeForTests ?? 0) >= 20.0
             let stackedOk = bar.isStackedTopPreeditForTests
                 && !bar.preeditOverflowFadeForTests
+                && elderFontOk
                 && dock.minX >= 16 && dock.minY >= 3 && dock.maxY <= stripRect.minY + 0.5
                 && abs(dock.minX - stripRect.minX) <= 10
                 && idleQ == compQ && idleSpace == compSpace
                 && vc.heightSyncMutationsForTests == 0
                 && abs(vc.preferredHeightForTests - 258) < 0.5
-            log(stackedOk,
-                "r135.Live input characters sit unoccluded above Candidate #1 with 0.0pt key-area shift between idle and composing",
-                "stacked=\(bar.isStackedTopPreeditForTests) fade=\(bar.preeditOverflowFadeForTests) dock=\(dock) strip=\(stripRect) q=\(idleQ)->\(compQ)")
+            // Tapping the upper preedit zone above Candidate #1 must select Candidate #1 ("你好"), never raw Pinyin ("nihao")
+            bar.tapForTests(at: CGPoint(x: 28, y: 10), time: nextTime())
+            drain(0.02)
+            let topTapCommitsChinese = h.string == "你好" && !vc.testState.composing
+            let complianceUrlsOk = MosslingLink.websiteURL.absoluteString == "https://mostoworks.com/mossotto.html"
+                && LegalText.site == "https://mostoworks.com/keyboard"
+            log(stackedOk && topTapCommitsChinese && complianceUrlsOk,
+                "r135.Elder-friendly 20.5pt candidates, zero key shift, anti-raw-pinyin top tap, and verified compliance URLs hold",
+                "stacked=\(stackedOk) font=\(bar.firstLabelFontSizeForTests ?? -1) topTap=\(h.string) urls=\(complianceUrlsOk) dock=\(dock) strip=\(stripRect)")
         } else {
             log(false, "r135.top-preedit controller setup", "engine did not load")
         }

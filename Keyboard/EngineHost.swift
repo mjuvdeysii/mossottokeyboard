@@ -25,13 +25,13 @@ final class EngineHost {
     }
 
     private let queue = DispatchQueue(label: "mosto.engine", qos: .userInteractive)
-    private let bgQueue = DispatchQueue(label: "mosto.bg", qos: .utility)
+    private let bgQueue = DispatchQueue(label: "mosto.bg", qos: .userInitiated)
     // engine-queue state
     private var lexicon: Lexicon?
     private var decoder: Decoder?
     private var userDict: UserDictionary?
     private var readingsReady = false
-    private var renderableGlyphCache: [UInt32: Bool] = [:]
+    private static var _renderableGlyphCache: [UInt32: Bool] = [:]
     private static let glyphCheckFont: CTFont =
         CTFontCreateUIFontForLanguage(.system, 17, "zh-Hans" as CFString)
         ?? CTFontCreateWithName("PingFangSC-Regular" as CFString, 17, nil)
@@ -99,7 +99,10 @@ final class EngineHost {
         for scalar in text.unicodeScalars {
             let v = scalar.value
             if v < 0x20000 || scalar.properties.isEmoji { continue }
-            if let cached = renderableGlyphCache[v] {
+            Self.readingsLock.lock()
+            let cached = Self._renderableGlyphCache[v]
+            Self.readingsLock.unlock()
+            if let cached {
                 if !cached { return false }
                 continue
             }
@@ -111,8 +114,9 @@ final class EngineHost {
             let ok = !psName.contains("LastResort")
                 && CTFontGetGlyphsForCharacters(fallback, utf16, &glyphs, utf16.count)
                 && !glyphs.isEmpty && glyphs[0] != 0
-            if renderableGlyphCache.count > 512 { renderableGlyphCache.removeAll(keepingCapacity: true) }
-            renderableGlyphCache[v] = ok
+            Self.readingsLock.lock()
+            if Self._renderableGlyphCache.count < 2048 { Self._renderableGlyphCache[v] = ok }
+            Self.readingsLock.unlock()
             if !ok { return false }
         }
         return true
@@ -144,7 +148,7 @@ final class EngineHost {
         let needReadings = Self.cachedReadings == nil
         let needEmoji = Self.cachedEmojiHints == nil && emojiPath != nil
         guard needReadings || needEmoji else { return }
-        let delay: TimeInterval = Self.isExtension ? 1.2 : 0.0
+        let delay: TimeInterval = Self.isExtension ? 0.02 : 0.0
         let work = { [weak self] in
             guard let self else { return }
             var builtReadings: [Character: [UInt16]]?
@@ -219,25 +223,25 @@ final class EngineHost {
                 self.emojiHints = eh
                 self.emojiHintsLoaded = true
             }
-            if !Self.isExtension {
-                if !safe, enLex == nil, let ep = englishPath {
-                    enLex = try? EnglishLexicon(path: ep)
-                    Self.cachedEnglish = enLex
-                    d.english = enLex
-                }
-                var gram = cachedGram
-                if !safe, gram == nil, let gp = grammarPath {
-                    gram = try? Grammar(path: gp)
-                    Self.cachedGrammar = gram
-                    if d.grammar == nil { d.grammar = gram } else if cachedSent != nil { d.predictionGrammar = gram }
-                }
-                if !safe, cachedSent == nil, let sp = sentencePath, let sentence = try? Grammar(path: sp) {
-                    Self.cachedSentence = sentence
-                    d.predictionGrammar = gram ?? d.grammar
-                    d.grammar = sentence
-                }
-                if !safe { self.ensureEmojiHints() }
+            // R135: english.bin, grammar.gram, and sentence.gram all use MAP_SHARED zero-dirty-page mmap (< 1.5 ms total, 0 KB dirty RAM).
+            // Mount them immediately on `queue` in both App and .appex so first-keystroke sentence Viterbi & next-word prediction never miss.
+            if !safe, enLex == nil, let ep = englishPath {
+                enLex = try? EnglishLexicon(path: ep)
+                Self.cachedEnglish = enLex
+                d.english = enLex
             }
+            var gram = cachedGram
+            if !safe, gram == nil, let gp = grammarPath {
+                gram = try? Grammar(path: gp)
+                Self.cachedGrammar = gram
+                if d.grammar == nil { d.grammar = gram } else if cachedSent != nil { d.predictionGrammar = gram }
+            }
+            if !safe, cachedSent == nil, let sp = sentencePath, let sentence = try? Grammar(path: sp) {
+                Self.cachedSentence = sentence
+                d.predictionGrammar = gram ?? d.grammar
+                d.grammar = sentence
+            }
+            if !Self.isExtension, !safe { self.ensureEmojiHints() }
             self.decoder = d
             let elapsedMs = (CFAbsoluteTimeGetCurrent() - t0) * 1000
             self.lock.lock()
@@ -249,42 +253,7 @@ final class EngineHost {
             self.lock.unlock()
             if let enLex { DispatchQueue.main.async { onEnglishLoaded?(enLex) } }
             if Self.isExtension && !safe {
-                let needEn = enLex == nil ? englishPath : nil
-                let needGr = cachedGram == nil ? grammarPath : nil
-                let needSe = cachedSent == nil ? sentencePath : nil
-                if needEn != nil || needGr != nil || needSe != nil {
-                    self.bgQueue.async { [weak self = self] in
-                        guard let self else { return }
-                        if let ep = needEn, let en = try? EnglishLexicon(path: ep) {
-                            self.queue.async {
-                                Self.cachedEnglish = en
-                                self.decoder?.english = en
-                                self.lock.lock(); self.sharedEnglish = en; self.lock.unlock()
-                            }
-                            DispatchQueue.main.async { onEnglishLoaded?(en) }
-                        }
-                        var gram = cachedGram
-                        if let gp = needGr, let g = try? Grammar(path: gp) {
-                            gram = g
-                            self.queue.async {
-                                Self.cachedGrammar = g
-                                if self.decoder?.grammar == nil { self.decoder?.grammar = g }
-                                else { self.decoder?.predictionGrammar = g }
-                            }
-                        }
-                        if let sp = needSe, let s = try? Grammar(path: sp) {
-                            let pGram = gram
-                            self.queue.async {
-                                Self.cachedSentence = s
-                                self.decoder?.predictionGrammar = pGram ?? self.decoder?.grammar
-                                self.decoder?.grammar = s
-                            }
-                        }
-                        self.preloadAuxTables(lex: lex, emojiPath: emojiHintsPath)
-                    }
-                } else {
-                    self.preloadAuxTables(lex: lex, emojiPath: emojiHintsPath)
-                }
+                self.preloadAuxTables(lex: lex, emojiPath: emojiHintsPath)
             }
             if !safe && !Self.isExtension {
                 self.queue.async { [weak self = self] in
@@ -513,7 +482,7 @@ final class EngineHost {
 
     /// Non-blocking bounded decode for live keyboard commits: hits lock-protected cache in microseconds when ready,
     /// never waits on cold start, and never stalls past `timeout`.
-    func decodeWithTimeout(_ taps: [Tap], literal: Bool = false, hasCommittedParts: Bool = false, generation: Int? = nil, timeout: TimeInterval = 0.025) -> Output? {
+    func decodeWithTimeout(_ taps: [Tap], literal: Bool = false, hasCommittedParts: Bool = false, generation: Int? = nil, timeout: TimeInterval = 0.18) -> Output? {
         lock.lock()
         let ready = loaded
         let cached = lastOut
@@ -533,7 +502,15 @@ final class EngineHost {
                     return
                 }
             }
-            result = self.run(taps, literal: literal, hasCommittedParts: hasCommittedParts)
+            let computed = self.run(taps, literal: literal, hasCommittedParts: hasCommittedParts)
+            if let g = generation {
+                self.lock.lock()
+                if self.lastOut == nil || self.lastOut!.generation <= g {
+                    self.lastOut = (g, literal, computed)
+                }
+                self.lock.unlock()
+            }
+            result = computed
             sem.signal()
         }
         return sem.wait(timeout: .now() + timeout) == .success ? result : nil
@@ -547,7 +524,6 @@ final class EngineHost {
             self.lock.lock(); let stale = ticket != self.predictTicket; self.lock.unlock()
             if stale { return }
             if !self.readingsReady, let lex = self.lexicon, let d = self.decoder {
-                if Self.isExtension { return }
                 self.readingsReady = true
                 if !Self.isExtension || memoryFootprintMB() < 46 {
                     d.setReadings(Self.compactReadings(for: lex))

@@ -589,8 +589,8 @@ struct CompanionSpecStrip: View {
     @Environment(\.colorScheme) private var colorScheme
 
     private let metrics: [(value: String, label: String)] = [
-        ("40.2 万+", "本机离线词库"),
-        ("48.2 MB", "端侧语言模型"),
+        ("8,105 字", "国标全量字库"),
+        ("29.6 万+", "严选规范词典"),
         ("0 KB", "云端联网上传"),
     ]
 
@@ -1463,8 +1463,8 @@ struct AboutCompanionContent: View {
                     aboutRow(
                         icon: "questionmark.circle",
                         iconColor: MossOttoStyle.violet,
-                        title: "官方支持与反馈",
-                        subtitle: "启用帮助、常见问题与问题反馈"
+                        title: "官方支持与联系我们",
+                        subtitle: "mostoworks.com/keyboard · support@mostoworks.com"
                     )
                 }
                 .buttonStyle(.plain)
@@ -1545,13 +1545,13 @@ private struct MostoStoryCard: View {
                 Text("为什么从零重写一把纯离线键盘")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(MossOttoStyle.inkPrimary)
-                Text("手机上陪伴时间最长的界面，是每天升起数百次的键盘。我们从零打磨触点几何纠错与 48.2 MB 本机离线语言模型，只为把安静、准确与零联网边界还给每一次敲击。")
+                Text("手机上陪伴时间最长的界面，是每天升起数百次的键盘。我们从零打磨触点几何纠错与 28 MB 零脏页本机离线引擎，只为把安静、准确与零联网边界还给每一次敲击。")
                     .font(.caption)
                     .foregroundStyle(MossOttoStyle.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if expanded {
-                    Text("住在键盘左下角的紫色小魔王 Mosto，白天安静守在你的指尖扶正偏键；夜晚回到书桌旁，与同属「磨石工坊 · Mosto Works」的《摸索台灯》一起温柔陪伴。")
+                    Text("守在空格键旁的紫色小魔王 Mosto，白天安静守在你的指尖扶正偏键；夜晚回到书桌旁，与同属「磨石工坊 · Mosto Works」的《摸索台灯》一起温柔陪伴。")
                         .font(.caption)
                         .foregroundStyle(MossOttoStyle.inkSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1661,6 +1661,9 @@ private struct StudioVersionFooter: View {
             }
             Text(versionLine)
                 .font(.caption2.weight(.medium).monospacedDigit())
+                .foregroundStyle(MossOttoStyle.inkSecondary)
+            Text("mostoworks.com · support@mostoworks.com")
+                .font(.caption2)
                 .foregroundStyle(MossOttoStyle.inkSecondary)
             Text("© 2026 磨石工坊 · Mosto Works")
                 .font(.caption2)
@@ -2154,7 +2157,7 @@ enum MosslingLink {
     static let bundleID: String = "app.mossling"
     static let appStoreURL = URL(string: "https://apps.apple.com/app/id6825856138")!
     static let studioURL = URL(string: "https://mostoworks.com/")!
-    static let websiteURL = URL(string: "https://mostoworks.com/mossling.html")!
+    static let websiteURL = URL(string: "https://mostoworks.com/mossotto.html")!
 }
 
 /// Restrained, editorial sister-app card for 摸索台灯 (Moss & Otto 0-3y parenting companion).
