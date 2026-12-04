@@ -139,9 +139,62 @@ public final class UserDictionary {
         return list.compactMap { e in items[e.key].map { (e.ids, $0.t, $0.c, lexScore(e.key, e.ids, $0.t), $0.u) } }
     }
 
+    /// Decompose a `> 4`-syllable whole-sentence candidate into its exact `1..4`-character dictionary segments
+    /// via DP over `lexicon` so zero `> 4`-char entries or fake non-dictionary phrases are ever coined.
+    private func decomposeIntoLexiconWords(syllables ids: [UInt16], text: String) -> [(text: String, ids: [UInt16], inLexicon: Bool)] {
+        let chars = Array(text)
+        let m = chars.count
+        guard m == ids.count, m > 4, m <= 40 else { return [] }
+        var bestScore = [Double](repeating: -.infinity, count: m + 1)
+        var backStart = [Int](repeating: 0, count: m + 1)
+        var backInLex = [Bool](repeating: false, count: m + 1)
+        bestScore[0] = 0.0
+        for i in 0..<m where bestScore[i] > -.infinity {
+            let maxLen = min(4, m - i)
+            for len in 1...maxLen {
+                let subIds = Array(ids[i..<(i + len)])
+                let subText = String(chars[i..<(i + len)])
+                if let sc = lexicon.score(of: subIds, text: subText) {
+                    let cand = bestScore[i] + Double(sc) / 100.0 - 20.0
+                    if cand > bestScore[i + len] {
+                        bestScore[i + len] = cand
+                        backStart[i + len] = i
+                        backInLex[i + len] = true
+                    }
+                } else if len == 1 {
+                    let cand = bestScore[i] - 35.0
+                    if cand > bestScore[i + 1] {
+                        bestScore[i + 1] = cand
+                        backStart[i + 1] = i
+                        backInLex[i + 1] = false
+                    }
+                }
+            }
+        }
+        guard bestScore[m] > -.infinity else { return [] }
+        var out: [(text: String, ids: [UInt16], inLexicon: Bool)] = []
+        var cur = m
+        while cur > 0 {
+            let prev = backStart[cur]
+            out.append((String(chars[prev..<cur]), Array(ids[prev..<cur]), backInLex[cur]))
+            cur = prev
+        }
+        out.reverse()
+        return out
+    }
+
     public func learn(syllables ids: [UInt16], text: String) {
-        // Strictly cap user-learned lexical entries to 1..4 characters; longer sentences are modeled via bigrams.
-        guard !ids.isEmpty, !text.isEmpty, ids.count <= 4, text.count == ids.count else { return }
+        guard !ids.isEmpty, !text.isEmpty, text.count == ids.count else { return }
+        if ids.count > 4 {
+            // Whole-sentence pick (> 4 chars): split into 1..4-char dictionary words and record bigram transitions ONLY.
+            let segs = decomposeIntoLexiconWords(syllables: ids, text: text)
+            guard !segs.isEmpty else { return }
+            for seg in segs where seg.inLexicon {
+                learn(syllables: seg.ids, text: seg.text)
+            }
+            learn(parts: segs.map { (text: $0.text, ids: $0.ids) })
+            return
+        }
         let p = ids.map { lexicon.syllables[Int($0)] }
         let k = Self.key(p, text)
         let now = Date().timeIntervalSince1970
@@ -237,21 +290,45 @@ public final class UserDictionary {
               let list = byNext[String(word)] else { return 0 }
         let now = Date().timeIntervalSince1970
         var best = 0.0
+        let wLen = word.count
         for entry in list where context.count >= entry.prev.count && context.suffix(entry.prev.count).elementsEqual(entry.prev) {
-            let scale = (entry.prev.count == 1 || word.count == 1) ? 0.5 : 1.0
-            let effCount = Double(entry.c) * Self.recencyFactor(lastUsed: entry.u, now: now)
-            let bonus = min(cap, weight * log(1.0 + effCount)) * scale
+            let decay = Self.recencyFactor(lastUsed: entry.u, now: now)
+            let effCount = Double(entry.c) * decay
+            let pLen = entry.prev.count
+            let bonus: Double
+            if pLen >= 3 {
+                bonus = min(cap, (6.2 + weight * log(1.0 + effCount)) * decay)
+            } else if pLen == 2 {
+                let base = wLen >= 2 ? 3.2 : 2.8
+                bonus = min(cap, (base + 2.0 * log(1.0 + effCount)) * decay)
+            } else if wLen >= 2 {
+                bonus = min(cap * 0.5, (1.5 + 1.5 * log(1.0 + effCount)) * decay)
+            } else {
+                bonus = min(cap * 0.3, 1.2 * log(1.0 + effCount))
+            }
             if bonus > best { best = bonus }
         }
         return best
     }
 
-    /// A sentence committed in several picks: record adjacent word-pair bigram transitions ONLY.
-    /// Never concatenate multi-part picks into synthetic phrases, preventing user-dictionary garbage coinage.
+    /// A sentence committed in several picks: record adjacent word-pair transitions and rolling 2..4-char
+    /// sentence-context anchors ONLY. Never concatenate multi-part picks into synthetic lexicon entries.
     public func learn(parts: [(text: String, ids: [UInt16])]) {
         guard parts.count > 1 else { return }
-        for (a, b) in zip(parts, parts.dropFirst()) {
-            learnBigram(prev: a.text, next: b.text)
+        var rolling: [Character] = []
+        var prevSeg = ""
+        for part in parts where !part.text.isEmpty {
+            if !prevSeg.isEmpty {
+                learnBigram(prev: prevSeg, next: part.text)
+                if rolling.count >= 2 {
+                    let ctxAnchor = String(rolling.suffix(4))
+                    if ctxAnchor != prevSeg {
+                        learnBigram(prev: ctxAnchor, next: part.text)
+                    }
+                }
+            }
+            prevSeg = part.text
+            rolling.append(contentsOf: part.text)
         }
     }
 

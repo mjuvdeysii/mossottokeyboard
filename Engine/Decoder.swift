@@ -67,8 +67,8 @@ public final class Decoder {
     /// time; homophone words rarely collide the way single characters do).
     public var userWordBoost = 3.0
     public var userPhraseScore = 11.0
-    public var userBigramWeight = 2.4
-    public var userBigramCap = 6.0
+    public var userBigramWeight = 2.6
+    public var userBigramCap = 10.5
     /// 中英混输: English words for the typed letters, ranked against the Chinese readings by frequency.
     public var english: EnglishLexicon?
     public var englishEnabled = true

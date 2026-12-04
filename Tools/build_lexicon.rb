@@ -101,7 +101,7 @@ HOMOPHONE_SCORE_CAPS = {
   "一哥" => 700, "量词" => 720, "白帝" => 680, "不乏" => 780,
   "薏米" => 740, "万州" => 720, "棠梨" => 650, "王座" => 760,
   "疏解" => 720, "是革" => 520, "天池" => 760, "武功" => 780,
-  "握把" => 680, "五六" => 920, "田七" => 760, "这倒" => 760, "分量" => 880,
+  "握把" => 680, "五六" => 920, "田七" => 760, "这倒" => 760, "分量" => 880, "意思" => 1365,
 }.freeze
 
 LEXICALIZED_PARTICLE_WORDS = %w[
@@ -400,7 +400,7 @@ ref_word_scores.each do |(w, py_str), ref_sc|
     end
   next if ref_sc < min_sc && !LEXICALIZED_PARTICLE_WORDS.include?(w)
 
-  sc = ref_sc.clamp(380, 1380)
+  sc = ref_sc.clamp(380, 1500)
   sc = [sc, HOMOPHONE_SCORE_CAPS[w]].min if HOMOPHONE_SCORE_CAPS.key?(w)
   sids = pys.map { |p| SYL_TO_ID.fetch(p) }
   old = entries_map[[w, sids]]
@@ -470,7 +470,7 @@ ESSENTIAL_HEADWORDS = [
   ["汽车", "qi che", 1310], ["所得税", "suo de shui", 1180], ["负债表", "fu zhai biao", 1160],
   ["流量表", "liu liang biao", 1150], ["工程师", "gong cheng shi", 1240], ["公积金", "gong ji jin", 1220],
   ["不动产", "bu dong chan", 1190], ["权证", "quan zheng", 1080], ["委员会", "wei yuan hui", 1240],
-  ["螺杆菌", "luo gan jun", 1150], ["幽门", "you men", 1225], ["一下", "yi xia", 1355], ["把握", "ba wo", 1295],
+  ["一起", "yi qi", 1465], ["螺杆菌", "luo gan jun", 1150], ["幽门", "you men", 1225], ["一下", "yi xia", 1355], ["把握", "ba wo", 1295],
   ["物流", "wu liu", 1290], ["排名", "pai ming", 1275], ["价格", "jia ge", 1325], ["有点", "you dian", 1315],
   ["随时", "sui shi", 1305], ["任务", "ren wu", 1310], ["天气", "tian qi", 1325], ["认识", "ren shi", 1315],
   ["布置", "bu zhi", 1245], ["接口", "jie kou", 1245], ["文件夹", "wen jian jia", 1225], ["收到", "shou dao", 1310],
