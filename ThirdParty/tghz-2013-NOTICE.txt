@@ -1,0 +1,18 @@
+Standard: 《通用规范汉字表》(Table of General Standard Chinese Characters, GF 0011-2013)
+Promulgated by: State Council of the People's Republic of China (国发〔2013〕23号),
+Ministry of Education & State Language Commission (教育部、国家语言文字工作委员会)
+Official Publication: https://www.gov.cn/zwgk/2013-08/19/content_2469793.htm
+Status: Public National Language & Script Standard (公有领域国家规范标准)
+
+Structure and Usage in Mosto键盘:
+- Full 8,105-character graded national standard inventory embedded in `Keyboard/Resources/lexicon.bin`
+  (`XHLX v4` with 4-byte-aligned `"TGHZ"` metadata table):
+  * Level 1 (一级字表 · 常用字): 3,500 characters (#0001–#3500)
+  * Level 2 (二级字表 · 次常用字): 3,000 characters (#3501–#6500)
+  * Level 3 (三级字表 · 专门用字): 1,605 characters (#6501–#8105)
+  * Syllable-completeness anchors: 5 characters (〇, 𰻝, 𤭢, 覅, 挼) covering all 414 canonical syllables.
+- Multi-character lexicon (`2..4` characters only, zero >= 5-character entries) strictly composed
+  100% of 《通用规范汉字表》 characters from normative dictionary headwords, established four-character
+  idioms, and verified 2024–2026 annual characters & lexicalized terms.
+- Longer phrases and sentences are segmented dynamically on-device via `1..4`-character Viterbi
+  decoding with the compact 8-bit quantized `Mosto::GramV2` language model (`Keyboard/Resources/grammar.gram`).

@@ -35,8 +35,9 @@ public final class EnglishLexicon {
         var st = stat()
         guard fstat(fd, &st) == 0 else { throw LoadError.open }
         let size = Int(st.st_size)
-        guard size > 24, let p = mmap(nil, size, PROT_READ, MAP_PRIVATE, fd, 0),
+        guard size > 24, let p = mmap(nil, size, PROT_READ, MAP_SHARED, fd, 0),
               p != UnsafeMutableRawPointer(bitPattern: -1) else { throw LoadError.map }
+        _ = posix_madvise(p, size, POSIX_MADV_RANDOM)
         let b = UnsafeRawPointer(p)
         func u32(_ o: Int) -> Int { Int(b.loadUnaligned(fromByteOffset: o, as: UInt32.self)) }
         guard b.load(fromByteOffset: 0, as: UInt8.self) == UInt8(ascii: "X"),

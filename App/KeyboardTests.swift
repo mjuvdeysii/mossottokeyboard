@@ -197,6 +197,7 @@ enum KeyboardTests {
         r128FlagshipNineKeyExperienceGate(window)
         r129T9NativePinyinBarAndNoInitialGuessingGate(window)
         r132NineKeyPolishGate(window)
+        r135SkeletonLexiconAndTopPreeditGate(window)
         fuzz(window)
         KeyboardSettings.shared.scheme = saved.0; KeyboardSettings.shared.pinyinGrid = saved.1; KeyboardSettings.shared.english = saved.2
         report.insert(failures == 0 ? "ALL PASS (\(report.count) checks)" : "FAILURES \(failures)", at: 0)
@@ -5199,8 +5200,8 @@ enum KeyboardTests {
                 }
             }
         }
-        let attributionOk = noticesJoined.contains("rime-wanxiang-data")
-            && noticesJoined.contains("CC-BY-4.0")
+        let attributionOk = noticesJoined.contains("通用规范汉字表")
+            && noticesJoined.contains("mozillazg")
             && noticesJoined.contains("SymSpell")
             && noticesJoined.contains("MIT")
 
@@ -5209,7 +5210,7 @@ enum KeyboardTests {
         let lp = bundle.path(forResource: "lexicon", ofType: "bin")
         let ep = bundle.path(forResource: "english", ofType: "bin")
         let gramBytes = gp.flatMap { (try? FileManager.default.attributesOfItem(atPath: $0)[.size] as? NSNumber)?.intValue } ?? 0
-        let sizeOk = gramBytes > 0 && gramBytes <= 50_855_936
+        let sizeOk = gramBytes > 0 && gramBytes <= 18_874_368
 
         var dataOk = false
         var englishOk = false
@@ -5734,19 +5735,21 @@ enum KeyboardTests {
         }
         dec.scheme = .quanpin
 
-        // 1. Full Xinhua Zidian single-character foundation (>= 18,000 unique single chars + rare Xinhua probes)
+        // 1. Official National Standard 《通用规范汉字表》 full 8,105-character 3-tier inventory (3,500 / 3,000 / 1,605)
         var uniqueSingles = Set<String>()
         for s in 0..<lex.syllables.count {
             for idx in lex.singles(UInt16(s)) {
                 uniqueSingles.insert(lex.text(lex.entry(idx)))
             }
         }
-        let rareXinhuaProbes = ["龘", "靐", "饕", "餮", "耄", "耋", "龃", "龉", "旖", "旎", "璀", "璨", "氤", "氲", "羁", "绊", "魑", "魅", "魍", "魉"]
-        let rareMisses = rareXinhuaProbes.filter { !uniqueSingles.contains($0) }
-        let singlesOk = uniqueSingles.count >= 18_000 && rareMisses.isEmpty
+        let tghzProbes = ["饕", "餮", "耄", "耋", "龃", "龉", "旖", "旎", "璀", "璨", "氤", "氲", "羁", "绊", "魑", "魅", "魍", "魉", "龥"]
+        let tghzMisses = tghzProbes.filter { !uniqueSingles.contains($0) }
+        let tiers = lex.standardCharCountsByTier
+        let singlesOk = tiers.level1 == 3500 && tiers.level2 == 3000 && tiers.level3 == 1605
+            && uniqueSingles.count >= 8105 && uniqueSingles.count <= 8120 && tghzMisses.isEmpty
         log(singlesOk,
-            "r124.Lexicon includes full Xinhua Zidian single-character foundation (>=18k chars)",
-            "uniqueSingles=\(uniqueSingles.count) rareMisses=\(rareMisses)")
+            "r124.Lexicon enforces full national standard TGHZ-8105 3-tier inventory (3500/3000/1605)",
+            "tiers=\(tiers) uniqueSingles=\(uniqueSingles.count) misses=\(tghzMisses)")
 
         // 2. Compulsory-education idioms & adult/workplace/life genuine 2/3/4/5-char words hit Top-1
         func taps(_ s: String) -> [Tap] { s.map { Tap(key: $0, alternatives: [($0, 0)]) } }
@@ -5989,7 +5992,7 @@ enum KeyboardTests {
 
         // 4. Structured open-source notices components & executive LegalView rendering
         let comps = LegalText.noticeComponents
-        let compsValid = comps.count == 6
+        let compsValid = comps.count == 5
             && comps.allSatisfy { c in
                 !c.name.isEmpty && !c.packageName.isEmpty && !c.licenseTag.isEmpty
                     && c.sourceURL.hasPrefix("https://") && c.licenseURL.hasPrefix("https://")
@@ -6341,6 +6344,98 @@ enum KeyboardTests {
             KeyboardSettings.shared.scheme = 1
         } else {
             log(false, "r132.小鹤 + 九宫格 setup", "engine did not load")
+        }
+    }
+
+    // MARK: - R135: TGHZ-8105 3-Tier Standard, Strict 1..4-Char Dictionary Viterbi, 2024-2026 Vocab & Top-Preedit Layout
+
+    static func r135SkeletonLexiconAndTopPreeditGate(_ window: UIWindow) {
+        let bundle = KeyboardViewController.resourceBundle
+        guard let lexPath = bundle.path(forResource: "lexicon", ofType: "bin"),
+              let lex = try? Lexicon(path: lexPath) else {
+            log(false, "r135.setup", "lexicon load failed")
+            return
+        }
+        let dec = Decoder(lexicon: lex)
+        if let gPath = bundle.path(forResource: "grammar", ofType: "gram") {
+            dec.grammar = try? Grammar(path: gPath)
+        }
+        dec.scheme = .quanpin
+
+        // 1. TGHZ-8105 3-tier lookup & strict 1..4-char dictionary invariant (zero >=5-char entries)
+        let tiers = lex.standardCharCountsByTier
+        var overFourCount = 0
+        for idx in 0..<lex.entryCount {
+            if lex.entry(idx).sylCount > 4 { overFourCount += 1 }
+        }
+        let tierLookupOk = tiers == (3500, 3000, 1605)
+            && lex.standardTier(of: "一") == 1 && lex.standardIndex(of: "一") == 1
+            && lex.standardTier(of: "龥") == 3 && lex.standardIndex(of: "龥") == 8105
+            && overFourCount == 0
+        log(tierLookupOk,
+            "r135.TGHZ-8105 3-tier binary lookup & zero >=5-char lexicon entries",
+            "tiers=\(tiers) overFour=\(overFourCount)")
+
+        // 2. 2024-2026 annual buzzwords & anti-garbage purity
+        func taps(_ s: String) -> [Tap] { s.map { Tap.exact($0) } }
+        let annualCases: [(String, String)] = [
+            ("ciyuanjingji", "词元经济"), ("jushenzhineng", "具身智能"), ("shenduqiusuo", "深度求索"),
+            ("piaogenjingji", "票根经济"), ("guzijingji", "谷子经济"), ("huorengan", "活人感"),
+            ("shoucuo", "手搓"), ("yirengongsi", "一人公司"), ("hangbaole", "夯爆了"),
+        ]
+        let annualMisses = annualCases.compactMap { py, want -> String? in
+            let got = dec.decode(taps(py)).candidates.first?.text ?? ""
+            return got == want ? nil : "\(py)->\(got)"
+        }
+        let sylId = Dictionary(uniqueKeysWithValues: lex.syllables.enumerated().map { ($1, UInt16($0)) })
+        let purgedGlue: [(String, [String])] = [
+            ("都是", ["dou", "shi"]), ("这是", ["zhe", "shi"]), ("你的", ["ni", "de"]),
+            ("作为一个", ["zuo", "wei", "yi", "ge"]), ("一辈子打", ["yi", "bei", "zi", "da"]),
+        ]
+        let glueLeaks = purgedGlue.filter { w, pys in
+            let ids = pys.compactMap { sylId[$0] }
+            return ids.count == pys.count && lex.score(of: ids, text: w) != nil
+        }.map(\.0)
+        log(annualMisses.isEmpty && glueLeaks.isEmpty,
+            "r135.2024-2026 annual vocabulary hits Top-1 and glue fragments stay purged",
+            "annualMiss=\(annualMisses) glueLeaks=\(glueLeaks)")
+
+        // 3. UserDictionary enforces 1..4-char cap and bigram-only multi-part learning
+        let ud = UserDictionary(lexicon: lex, url: nil)
+        let fiveIds = ["xin", "neng", "yuan", "qi", "che"].compactMap { sylId[$0] }
+        ud.learn(syllables: fiveIds, text: "新能源汽车")
+        let partA = ("今天", ["jin", "tian"].compactMap { sylId[$0] })
+        let partB = ("开会", ["kai", "hui"].compactMap { sylId[$0] })
+        ud.learn(parts: [partA, partB])
+        let noSyntheticConcat = !ud.contains(syllables: fiveIds, text: "新能源汽车")
+            && !ud.contains(syllables: partA.1 + partB.1, text: "今天开会")
+            && ud.continuations(after: Array("今天"), limit: 3).contains("开会")
+        log(noSyntheticConcat,
+            "r135.UserDictionary blocks >4-char entries and records bigrams without synthetic phrase coinage",
+            "count=\(ud.count) cont=\(ud.continuations(after: Array("今天"), limit: 3))")
+
+        // 4. Mainstream commercial two-tier header: live input characters directly above Candidate #1 inside locked 258pt
+        if let pair = makeKeyboard(scheme: 1, grid: false, in: window) {
+            let (vc, h) = pair
+            h.clear()
+            vc.view.frame = CGRect(x: 0, y: 0, width: 393, height: 258)
+            vc.view.setNeedsLayout(); vc.view.layoutIfNeeded()
+            vc.resetHeightSyncMutationsForTests()
+            type(vc, "nihao"); settle(vc)
+            vc.view.layoutIfNeeded()
+            let bar = vc.candidateBarForTests
+            let dock = bar.preeditDockFrameForTests
+            let stripRect = bar.stripFrameForTests
+            let stackedOk = bar.isStackedTopPreeditForTests
+                && dock.width >= 30 && dock.minY >= 1 && dock.maxY <= stripRect.minY + 0.5
+                && abs(dock.minX - stripRect.minX) <= 4
+                && vc.heightSyncMutationsForTests == 0
+                && abs(vc.preferredHeightForTests - 258) < 0.5
+            log(stackedOk,
+                "r135.Live input characters sit directly above Candidate #1 in a two-tier 50pt header with zero height bounce",
+                "stacked=\(bar.isStackedTopPreeditForTests) dock=\(dock) strip=\(stripRect) mut=\(vc.heightSyncMutationsForTests)")
+        } else {
+            log(false, "r135.top-preedit controller setup", "engine did not load")
         }
     }
 }

@@ -25,8 +25,7 @@ def _read_third_party_license(filename):
 
 
 VERBATIM_THIRD_PARTY_TEXTS = [
-    _read_third_party_license("rime-wanxiang-data-LICENSE.txt"),
-    _read_third_party_license("chinese-xinhua-LICENSE.txt"),
+    _read_third_party_license("tghz-2013-NOTICE.txt"),
     _read_third_party_license("mozillazg-pinyin-LICENSE.txt"),
     _read_third_party_license("symspell-LICENSE.txt"),
     _read_third_party_license("emojibase-LICENSE.txt"),
@@ -36,26 +35,15 @@ VERBATIM_THIRD_PARTY_TEXTS = [
 # Structured metadata for executive card & collapsible verbatim drawer rendering in both LegalView and docs/notices.html.
 NOTICE_COMPONENTS = [
     {
-        "id": "rime-wanxiang",
-        "name": "万象开放词库与语法模型",
-        "package_name": "rime-wanxiang-data",
-        "author": "amzxyz",
-        "license_tag": "CC-BY-4.0",
-        "summary": "提供基础中文单字词库、现代社会行业词表与整句联想统计语料，经本机离线筛选、去碎话净化与 8-bit 量化蒸馏后使用。依据 CC-BY-4.0 第 3(a) 条注明：数据已作裁剪与格式改编，按“现状”提供，不作任何担保。",
-        "source_url": "https://github.com/amzxyz/rime-wanxiang-data",
-        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "id": "tghz-2013",
+        "name": "通用规范汉字表（国家标准全量分级字库）",
+        "package_name": "GF 0011-2013 · 8,105 字三级字表",
+        "author": "国务院 · 教育部 · 国家语言文字工作委员会",
+        "license_tag": "Public Standard",
+        "summary": "采用国家正式颁布的《通用规范汉字表》全量 8,105 字（一级 3,500 字、二级 3,000 字、三级 1,605 字）构建分级单字底座，并严格以规范词典 2 至 4 字词目及成语构建词库。",
+        "source_url": "https://www.moe.gov.cn/",
+        "license_url": "https://www.gov.cn/zwgk/2013-08/19/content_2469793.htm",
         "verbatim_license": VERBATIM_THIRD_PARTY_TEXTS[0],
-    },
-    {
-        "id": "chinese-xinhua",
-        "name": "中华新华字典数据库",
-        "package_name": "chinese-xinhua",
-        "author": "PWXCOO",
-        "license_tag": "MIT",
-        "summary": "提供新华字典级单字全集、标准汉语双音节与多字词语，以及三万余条中华成语基础校核词目。",
-        "source_url": "https://github.com/pwxcoo/chinese-xinhua",
-        "license_url": "https://opensource.org/license/mit",
-        "verbatim_license": VERBATIM_THIRD_PARTY_TEXTS[1],
     },
     {
         "id": "mozillazg-pinyin",
@@ -66,7 +54,7 @@ NOTICE_COMPONENTS = [
         "summary": "提供标准单字与多音词组普通话读音校核数据，用于全拼、九宫格与双拼多音字消歧。",
         "source_url": "https://github.com/mozillazg/pinyin-data",
         "license_url": "https://opensource.org/license/mit",
-        "verbatim_license": VERBATIM_THIRD_PARTY_TEXTS[2],
+        "verbatim_license": VERBATIM_THIRD_PARTY_TEXTS[1],
     },
     {
         "id": "symspell",
@@ -77,7 +65,7 @@ NOTICE_COMPONENTS = [
         "summary": "提供英文基础词频统计（上游结合 Google Books Ngram CC-BY-3.0 与 SCOWL 宽松词表），用于英文拼写纠错与中英混输排序。",
         "source_url": "https://github.com/wolfgarbe/SymSpell",
         "license_url": "https://creativecommons.org/licenses/by/3.0/",
-        "verbatim_license": VERBATIM_THIRD_PARTY_TEXTS[3],
+        "verbatim_license": VERBATIM_THIRD_PARTY_TEXTS[2],
     },
     {
         "id": "emojibase",
@@ -88,7 +76,7 @@ NOTICE_COMPONENTS = [
         "summary": "提供标准 Unicode 表情列表、分类分组与系统版本兼容元数据。",
         "source_url": "https://github.com/milesj/emojibase",
         "license_url": "https://opensource.org/license/mit",
-        "verbatim_license": VERBATIM_THIRD_PARTY_TEXTS[4],
+        "verbatim_license": VERBATIM_THIRD_PARTY_TEXTS[3],
     },
     {
         "id": "unicode-cldr",
@@ -99,7 +87,7 @@ NOTICE_COMPONENTS = [
         "summary": "提供标准中文表情名称与语义检索关键词，用于本机离线表情候选联想。",
         "source_url": "https://github.com/unicode-org/cldr",
         "license_url": "https://www.unicode.org/license.txt",
-        "verbatim_license": VERBATIM_THIRD_PARTY_TEXTS[5],
+        "verbatim_license": VERBATIM_THIRD_PARTY_TEXTS[4],
     },
 ]
 
@@ -241,8 +229,7 @@ DOCS = [
                 [
                     "Mosto键盘坚持完全本机计算、不依赖云端词库。本应用的核心解码器、触点纠错模型与交互视觉为开发者原创作品；离线词库、语言统计与表情元数据基于以下宽松许可的开放数据项目合规整理与署名致谢（不含任何传染性开源许可数据）：",
                     [
-                        "万象开放词库与语法模型（rime-wanxiang-data，作者 amzxyz，源码：https://github.com/amzxyz/rime-wanxiang-data）：提供基础中文单字词库、现代社会/行业词表与整句/联想语言统计语料，经本机离线筛选、去碎话净化与 8-bit 量化蒸馏后使用（CC-BY-4.0：https://creativecommons.org/licenses/by/4.0/）。依据 CC-BY-4.0 第 3(a) 条注明：数据已作裁剪与格式改编，按“现状”提供，不作任何担保。",
-                        "中华新华字典数据库（chinese-xinhua，作者 PWXCOO，源码：https://github.com/pwxcoo/chinese-xinhua）：提供新华字典级单字全集、标准汉语词语与三万余条中华成语基础校核词目（MIT）。",
+                                                "通用规范汉字表（国发〔2013〕23号 / GF 0011-2013，官方公报：https://www.gov.cn/zwgk/2013-08/19/content_2469793.htm）：提供全量 8,105 字三级国家标准规范汉字底座（一级常用字 3,500 字、二级次常用字 3,000 字、三级专门用字 1,605 字），词库严格收敛于 1 至 4 字规范词典词目与成语，配合 16.0 MB 8-bit 量化双段语言模型实现整句维特比切分。",
                         "汉字与词语拼音数据（pinyin-data / phrase-pinyin-data，作者 mozillazg，源码：https://github.com/mozillazg/pinyin-data、https://github.com/mozillazg/phrase-pinyin-data）：提供标准单字与多音词组普通话拼音校核数据（MIT）。",
                         "SymSpell 英文词频表（frequency_dictionary_en_82_765，作者 Wolf Garbe，源码：https://github.com/wolfgarbe/SymSpell）：提供英文基础词频统计（MIT），其上游结合 Google Books Ngram（CC-BY-3.0：https://creativecommons.org/licenses/by/3.0/）与 SCOWL 词表（宽松许可），用于英文纠错与中英混输候选排序。",
                         "Emojibase（作者 Miles Johnson，源码：https://github.com/milesj/emojibase）：提供标准 Unicode Emoji 列表、分组与版本元数据（MIT）。",
@@ -280,7 +267,6 @@ DOCS = [
         [
             ("访问 Mosto键盘 官网与支持", "support@mostoworks.com · 商务 hello@mostoworks.com", SUPPORT_URL),
             ("在 App Store 查看《摸索台灯》", "磨石工坊 · Mosto Works 同门亲子陪伴应用", MOSSLING_STORE),
-            ("查看 CC-BY-4.0 许可协议", "Creative Commons 官方条款", "https://creativecommons.org/licenses/by/4.0/"),
             ("查看 CC-BY-3.0 许可协议", "Google Books Ngram 上游许可", "https://creativecommons.org/licenses/by/3.0/"),
             ("查看 MIT 许可协议", "Open Source Initiative 官方条款", "https://opensource.org/license/mit"),
             ("查看 Unicode-3.0 许可协议", "Unicode Consortium 官方条款", "https://www.unicode.org/license.txt"),
@@ -866,7 +852,7 @@ details p{{margin:8px 0 0;color:var(--sub);font-size:14.5px}}
     <article class="card">
       <div class="icon-box">纠</div>
       <h3>触点几何自动纠错</h3>
-      <p>结合真实落点偏移与 64 MB 离线语言资源（40.2 万+ 真词与 3 万+ 成语词库 + 48.2 MB 双段量化模型），扶正邻键误触、多按、漏按与换位，空格后一键撤回。</p>
+      <p>结合真实落点偏移与 28 MB 精炼离线语言资源（国标 8,105 字三级全量字表、29.6 万条 1–4 字规范词典词库与 16.0 MB 双段量化模型），扶正邻键误触、多按、漏按与换位，空格后一键撤回。</p>
     </article>
     <article class="card">
       <div class="icon-box">隐</div>

@@ -42,7 +42,13 @@ public final class UserDictionary {
         self.bigramURL = url.map { $0.appendingPathExtension("bigrams") }
         if let url, let data = try? Data(contentsOf: url) {
             if let list = try? JSONDecoder().decode([Item].self, from: data) {
-                for it in list { items[Self.key(it.p, it.t)] = it }
+                for it in list {
+                    let validEnglish = it.p.count == 1 && it.p[0] == "_en" && !it.t.isEmpty
+                    let validChinese = (1...4).contains(it.p.count) && it.t.count == it.p.count
+                    if validEnglish || validChinese {
+                        items[Self.key(it.p, it.t)] = it
+                    }
+                }
             } else {
                 // unreadable (cut off, or written by something else): keep it aside rather than overwrite it later
                 let aside = url.appendingPathExtension("corrupt")
@@ -134,8 +140,8 @@ public final class UserDictionary {
     }
 
     public func learn(syllables ids: [UInt16], text: String) {
-        // one syllable per character: a reading with an English word in it (我用iPhone) is not a learnable word
-        guard !ids.isEmpty, !text.isEmpty, ids.count <= 8, text.count == ids.count else { return }
+        // Strictly cap user-learned lexical entries to 1..4 characters; longer sentences are modeled via bigrams.
+        guard !ids.isEmpty, !text.isEmpty, ids.count <= 4, text.count == ids.count else { return }
         let p = ids.map { lexicon.syllables[Int($0)] }
         let k = Self.key(p, text)
         let now = Date().timeIntervalSince1970
@@ -240,20 +246,12 @@ public final class UserDictionary {
         return best
     }
 
-    /// A sentence committed in several picks: remember how its pieces go together — the whole of it when it is short
-    /// enough (≤ 8 syllables), else each neighbouring pair of pieces — so it comes out in one go next time.
+    /// A sentence committed in several picks: record adjacent word-pair bigram transitions ONLY.
+    /// Never concatenate multi-part picks into synthetic phrases, preventing user-dictionary garbage coinage.
     public func learn(parts: [(text: String, ids: [UInt16])]) {
         guard parts.count > 1 else { return }
         for (a, b) in zip(parts, parts.dropFirst()) {
             learnBigram(prev: a.text, next: b.text)
-        }
-        let all = parts.flatMap { $0.ids }
-        if all.count <= 8 {
-            learn(syllables: all, text: parts.map { $0.text }.joined())
-            return
-        }
-        for (a, b) in zip(parts, parts.dropFirst()) where a.ids.count + b.ids.count <= 8 {
-            learn(syllables: a.ids + b.ids, text: a.text + b.text)
         }
     }
 

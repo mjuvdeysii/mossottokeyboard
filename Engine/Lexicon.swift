@@ -5,9 +5,9 @@ import Darwin
 import Glibc
 #endif
 
-/// Read-only, memory-mapped lexicon produced by Tools/build_lexicon.py.
-/// The file is mmapped so its pages stay clean and do not count toward the
-/// keyboard extension's memory limit.
+/// Read-only, memory-mapped lexicon produced by Tools/build_lexicon.rb.
+/// Mapped with MAP_SHARED so kernel file-backed pages stay clean (zero dirty memory)
+/// and never count toward the keyboard extension's memory limit.
 public final class Lexicon {
     public enum LoadError: Error { case open, map, format }
 
@@ -26,9 +26,13 @@ public final class Lexicon {
     private let entriesOff: Int
     private let sylBlobOff: Int
     private let textOff: Int
-    /// Version 3 trailer: the follower table (see followers).
+    /// Version 3/4 trailer: the follower table (see followers).
     private let pairStartsOff: Int
     private let pairsOff: Int
+    /// Embedded 《通用规范汉字表》(8,105 chars across Level 1/2/3 + syllable anchors) binary lookup table.
+    private let tghzTableOff: Int
+    private let tghzEntryCount: Int
+    public let standardCharCountsByTier: (level1: Int, level2: Int, level3: Int)
 
     public struct Entry {
         public let textOffset: Int
@@ -45,8 +49,9 @@ public final class Lexicon {
         var st = stat()
         guard fstat(fd, &st) == 0 else { throw LoadError.open }
         let size = Int(st.st_size)
-        guard let p = mmap(nil, size, PROT_READ, MAP_PRIVATE, fd, 0),
+        guard let p = mmap(nil, size, PROT_READ, MAP_SHARED, fd, 0),
               p != UnsafeMutableRawPointer(bitPattern: -1) else { throw LoadError.map }
+        _ = posix_madvise(p, size, POSIX_MADV_RANDOM)
         let b = UnsafeRawPointer(p)
         base = b
         length = size
@@ -88,6 +93,34 @@ public final class Lexicon {
         pairsOff = size - 8 - pairCount * 16
         pairStartsOff = pairsOff - sylCount * 8
         guard textOff + textLen <= pairStartsOff else { munmap(p, size); throw LoadError.format }
+
+        let alignedTghz = (textOff + textLen + 3) & ~3
+        if alignedTghz + 8 <= pairStartsOff,
+           b.load(fromByteOffset: alignedTghz, as: UInt8.self) == UInt8(ascii: "T"),
+           b.load(fromByteOffset: alignedTghz + 1, as: UInt8.self) == UInt8(ascii: "G"),
+           b.load(fromByteOffset: alignedTghz + 2, as: UInt8.self) == UInt8(ascii: "H"),
+           b.load(fromByteOffset: alignedTghz + 3, as: UInt8.self) == UInt8(ascii: "Z") {
+            let tCount = u32(alignedTghz + 4)
+            let tblStart = alignedTghz + 8
+            guard tblStart + tCount * 8 <= pairStartsOff else { munmap(p, size); throw LoadError.format }
+            tghzTableOff = tblStart
+            tghzEntryCount = tCount
+            var l1 = 0, l2 = 0, l3 = 0
+            for idx in 0..<tCount {
+                let tier = b.load(fromByteOffset: tblStart + idx * 8 + 4, as: UInt8.self)
+                switch tier {
+                case 1: l1 += 1
+                case 2: l2 += 1
+                case 3: l3 += 1
+                default: break
+                }
+            }
+            standardCharCountsByTier = (l1, l2, l3)
+        } else {
+            tghzTableOff = 0
+            tghzEntryCount = 0
+            standardCharCountsByTier = (0, 0, 0)
+        }
 
         var c2s: [String: [UInt16]] = [:]
         var f2s: [Character: [UInt16]] = [:]
@@ -217,5 +250,35 @@ public final class Lexicon {
 
     public func id(of syllable: String) -> UInt16? {
         syllables.firstIndex(of: syllable).map { UInt16($0) }
+    }
+
+    private func lookupTGHZRecord(_ scalarValue: UInt32) -> Int? {
+        guard tghzEntryCount > 0, tghzTableOff > 0 else { return nil }
+        var lo = 0
+        var hi = tghzEntryCount - 1
+        while lo <= hi {
+            let mid = (lo + hi) >> 1
+            let recOff = tghzTableOff + mid * 8
+            let cp = UInt32(littleEndian: base.loadUnaligned(fromByteOffset: recOff, as: UInt32.self))
+            if cp == scalarValue { return recOff }
+            if cp < scalarValue { lo = mid + 1 } else { hi = mid - 1 }
+        }
+        return nil
+    }
+
+    /// Returns the 《通用规范汉字表》 tier (1 = 一级常用字 3500, 2 = 二级次常用字 3000, 3 = 三级专门用字 1605; 0 = syllable anchor),
+    /// or nil if the character is outside the national standard table.
+    public func standardTier(of char: Character) -> Int? {
+        guard char.unicodeScalars.count == 1, let s = char.unicodeScalars.first,
+              let recOff = lookupTGHZRecord(s.value) else { return nil }
+        return Int(base.load(fromByteOffset: recOff + 4, as: UInt8.self))
+    }
+
+    /// Returns the official 1-based 《通用规范汉字表》 serial index (1...8105), or nil if not in the 8,105 table.
+    public func standardIndex(of char: Character) -> Int? {
+        guard char.unicodeScalars.count == 1, let s = char.unicodeScalars.first,
+              let recOff = lookupTGHZRecord(s.value) else { return nil }
+        let idx = UInt16(littleEndian: base.loadUnaligned(fromByteOffset: recOff + 5, as: UInt16.self))
+        return idx > 0 ? Int(idx) : nil
     }
 }

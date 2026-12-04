@@ -67,8 +67,8 @@ public final class Decoder {
     /// time; homophone words rarely collide the way single characters do).
     public var userWordBoost = 3.0
     public var userPhraseScore = 11.0
-    public var userBigramWeight = 1.6
-    public var userBigramCap = 4.5
+    public var userBigramWeight = 2.4
+    public var userBigramCap = 6.0
     /// 中英混输: English words for the typed letters, ranked against the Chinese readings by frequency.
     public var english: EnglishLexicon?
     public var englishEnabled = true
@@ -1545,46 +1545,6 @@ public final class Decoder {
             }
         }
         for c in fullCands.dropFirst() { addWhole(c.0, corrected: c.1, score: c.2) }
-
-        // R111 zero-regression 2-syllable tail fallback: bounded strictly to 2-syllable spans so multi-word
-        // sentences never pay hundreds of extra grammar.query() calls per keystroke.
-        let tailMaxTaps = scheme == .xiaohe ? 4 : 8
-        if !keypad, n >= 2, n <= tailMaxTaps, result.count < 12 {
-            var tailPairs: [([Edge], Double)] = []
-            for mid in 1..<n {
-                let firstSingles = ending[mid].filter {
-                    let e = edges[$0]
-                    return e.start == 0 && !e.corrected && text(e).count == 1 && !e.kinds.contains(3) && !e.kinds.contains(4)
-                }.sorted { edges[$0].score > edges[$1].score }.prefix(6)
-                if firstSingles.isEmpty { continue }
-                let secondSingles = ending[n].filter {
-                    let e = edges[$0]
-                    return e.start == mid && !e.corrected && text(e).count == 1 && !e.kinds.contains(3) && !e.kinds.contains(4)
-                }.sorted { edges[$0].score > edges[$1].score }.prefix(4)
-                if secondSingles.isEmpty { continue }
-                for i1 in firstSingles {
-                    for i2 in secondSingles {
-                        let e1 = edges[i1], e2 = edges[i2]
-                        let combined = text(e1) + text(e2)
-                        if !seen.contains(combined) {
-                            tailPairs.append(([e1, e2], e1.score + e2.score + link([i1], i2)))
-                        }
-                    }
-                }
-            }
-            if !tailPairs.isEmpty {
-                tailPairs.sort { $0.1 > $1.1 }
-                var addedTail = 0
-                for (es, sc) in tailPairs {
-                    let before = result.count
-                    add(candidate(es, tapCount: n, corrected: false, score: sc), es)
-                    if result.count > before {
-                        addedTail += 1
-                        if addedTail >= 12 || result.count >= 20 { break }
-                    }
-                }
-            }
-        }
 
         // 中英混输: the letters as an English word (exact, then the likeliest completion), placed by score among
         // the readings that cover all the input — so "ok" leads with OK, while "de" still leads with 的.

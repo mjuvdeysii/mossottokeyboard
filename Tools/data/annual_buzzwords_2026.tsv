@@ -1,0 +1,378 @@
+# Mosto Keyboard — 2024–2026 年度字词、时代流行语与现代规范百科词表（严格 2~4 字，100% 落在《通用规范汉字表》8,105 字内）
+# 格式：词条<TAB>标准拼音（空格分隔）<TAB>校准分值（Int16, 100 * ln 尺度）<TAB>分类
+#
+# 一、2025–2026 年度词与十大流行语（汉语盘点 / 咬文嚼字 / 语言文字周报）
+词元	ci yuan	1120	annual_2026
+词元经济	ci yuan jing ji	1110	annual_2026
+手搓	shou cuo	1135	annual_2026
+友好型	you hao xing	1125	annual_2026
+新大众	xin da zhong	1105	annual_2026
+夯爆	hang bao	1115	annual_2026
+夯爆了	hang bao le	1125	annual_2026
+不烧心	bu shao xin	1105	annual_2026
+开箱	kai xiang	1145	annual_2026
+购物开箱	gou wu kai xiang	1110	annual_2026
+大结果	da jie guo	1100	annual_2026
+一人公司	yi ren gong si	1125	annual_2026
+微短剧	wei duan ju	1150	annual_2026
+漫剧	man ju	1120	annual_2026
+深度求索	shen du qiu suo	1145	annual_2026
+具身智能	ju shen zhi neng	1155	annual_2026
+苏超	su chao	1110	annual_2026
+票根经济	piao gen jing ji	1115	annual_2026
+育儿补贴	yu er bu tie	1140	annual_2026
+拉布布	la bu bu	1130	annual_2026
+谷子	gu zi	1140	annual_2026
+谷子经济	gu zi jing ji	1135	annual_2026
+活人感	huo ren gan	1135	annual_2026
+情绪价值	qing xu jia zhi	1175	annual_2026
+村咖	cun ka	1110	annual_2026
+来财	lai cai	1130	annual_2026
+主理人	zhu li ren	1135	annual_2026
+邪修	xie xiu	1105	annual_2026
+魔丸	mo wan	1125	annual_2026
+灵珠	ling zhu	1125	annual_2026
+高雅人士	gao ya ren shi	1105	annual_2026
+误闯天家	wu chuang tian jia	1105	annual_2026
+拼好饭	pin hao fan	1130	annual_2026
+#
+# 二、2024–2025 年度新质科技与社会热词
+新质	xin zhi	1140	annual_2025
+生产力	sheng chan li	1195	annual_2025
+低空经济	di kong jing ji	1155	annual_2025
+首发经济	shou fa jing ji	1130	annual_2025
+银发经济	yin fa jing ji	1135	annual_2025
+冰雪经济	bing xue jing ji	1125	annual_2025
+夜间经济	ye jian jing ji	1115	annual_2025
+数智化	shu zhi hua	1140	annual_2025
+智能向善	zhi neng xiang shan	1120	annual_2025
+未来产业	wei lai chan ye	1130	annual_2025
+水灵灵	shui ling ling	1135	annual_2025
+班味	ban wei	1145	annual_2025
+去班味	qu ban wei	1125	annual_2025
+松弛感	song chi gan	1165	annual_2025
+硬控	ying kong	1130	annual_2025
+偷感	tou gan	1120	annual_2025
+小孩哥	xiao hai ge	1135	annual_2025
+小孩姐	xiao hai jie	1135	annual_2025
+淡人	dan ren	1110	annual_2025
+浓人	nong ren	1110	annual_2025
+脆皮	cui pi	1120	annual_2025
+智驾	zhi jia	1155	annual_2025
+超充	chao chong	1130	annual_2025
+大模型	da mo xing	1185	annual_2025
+大语言	da yu yan	1145	annual_2025
+智能体	zhi neng ti	1170	annual_2025
+多模态	duo mo tai	1155	annual_2025
+算力	suan li	1165	annual_2025
+提示词	ti shi ci	1160	annual_2025
+生成式	sheng cheng shi	1140	annual_2025
+端到端	duan dao duan	1135	annual_2025
+数字人	shu zi ren	1135	annual_2025
+脑机接口	nao ji jie kou	1135	annual_2025
+量子计算	liang zi ji suan	1130	annual_2025
+商业航天	shang ye hang tian	1130	annual_2025
+固态电池	gu tai dian chi	1135	annual_2025
+人形	ren xing	1130	annual_2025
+机器人	ji qi ren	1210	annual_2025
+搭子	da zi	1155	annual_2025
+饭搭子	fan da zi	1150	annual_2025
+旅游搭子	lv you da zi	1120	annual_2025
+特种兵	te zhong bing	1135	annual_2025
+显眼包	xian yan bao	1135	annual_2025
+纯爱战神	chun ai zhan shen	1110	annual_2025
+尊嘟假嘟	zun du jia du	1105	annual_2025
+遥遥领先	yao yao ling xian	1145	annual_2025
+配享太庙	pei xiang tai miao	1110	annual_2025
+草台班子	cao tai ban zi	1130	annual_2025
+祛魅	qu mei	1125	annual_2025
+颗粒度	ke li du	1130	annual_2025
+对齐	dui qi	1150	annual_2025
+闭环	bi huan	1150	annual_2025
+抓手	zhua shou	1125	annual_2025
+复盘	fu pan	1165	annual_2025
+内卷	nei juan	1160	annual_2025
+躺平	tang ping	1155	annual_2025
+破防	po fang	1150	annual_2025
+逆袭	ni xi	1145	annual_2025
+种草	zhong cao	1145	annual_2025
+拔草	ba cao	1125	annual_2025
+性价比	xing jia bi	1205	annual_2025
+质价比	zhi jia bi	1130	annual_2025
+心价比	xin jia bi	1120	annual_2025
+平替	ping ti	1140	annual_2025
+电子榨菜	dian zi zha cai	1135	annual_2025
+预制菜	yu zhi cai	1155	annual_2025
+#
+# 三、现代职场、法律、财经、学术规范词与复合词干（严格 2~4 字）
+绩效考核	ji xiao kao he	1160	workplace
+劳动仲裁	lao dong zhong cai	1150	workplace
+五险一金	wu xian yi jin	1165	workplace
+体检报告	ti jian bao gao	1160	workplace
+体检表	ti jian biao	1130	workplace
+营业执照	ying ye zhi zhao	1165	workplace
+增值税	zeng zhi shui	1155	workplace
+财务报表	cai wu bao biao	1155	workplace
+负债表	fu zhai biao	1135	workplace
+流量表	liu liang biao	1130	workplace
+知识产权	zhi shi chan quan	1175	workplace
+商业机密	shang ye ji mi	1145	workplace
+竞业协议	jing ye xie yi	1135	workplace
+劳务合同	lao wu he tong	1145	workplace
+离职证明	li zhi zheng ming	1145	workplace
+社保断缴	she bao duan jiao	1130	workplace
+所得税	suo de shui	1160	workplace
+公积金	gong ji jin	1185	workplace
+按揭贷款	an jie dai kuan	1145	workplace
+年终奖	nian zhong jiang	1165	workplace
+加班费	jia ban fei	1150	workplace
+试用期	shi yong qi	1155	workplace
+转正申请	zhuan zheng shen qing	1135	workplace
+述职报告	shu zhi bao gao	1145	workplace
+复盘总结	fu pan zong jie	1145	workplace
+项目排期	xiang mu pai qi	1140	workplace
+需求评审	xu qiu ping shen	1145	workplace
+技术方案	ji shu fang an	1155	workplace
+人工智能	ren gong zhi neng	1215	tech
+机器学习	ji qi xue xi	1165	tech
+深度学习	shen du xue xi	1165	tech
+云计算	yun ji suan	1160	tech
+微服务	wei fu wu	1140	tech
+数据库	shu ju ku	1175	tech
+操作系统	cao zuo xi tong	1175	tech
+网络安全	wang luo an quan	1170	tech
+工程师	gong cheng shi	1195	tech
+新能源	xin neng yuan	1195	tech
+汽车	qi che	1265	tech
+充电桩	chong dian zhuang	1165	tech
+自动驾驶	zi dong jia shi	1175	tech
+半导体	ban dao ti	1170	tech
+芯片制造	xin pian zhi zao	1150	tech
+光伏发电	guang fu fa dian	1150	tech
+碳中和	tan zhong he	1155	tech
+碳达峰	tan da feng	1145	tech
+供应链	gong ying lian	1180	workplace
+跨境电商	kua jing dian shang	1175	workplace
+双清包税	shuang qing bao shui	1135	workplace
+包税	bao shui	1090	workplace
+宏观调控	hong guan tiao kong	1145	workplace
+通货膨胀	tong huo peng zhang	1155	workplace
+货币政策	huo bi zheng ce	1155	workplace
+财政政策	cai zheng zheng ce	1150	workplace
+股票市场	gu piao shi chang	1150	workplace
+基金定投	ji jin ding tou	1140	workplace
+风险评估	feng xian ping gu	1150	workplace
+尽职调查	jin zhi diao cha	1140	workplace
+民事诉讼	min shi su song	1150	workplace
+行政复议	xing zheng fu yi	1145	workplace
+法律援助	fa lv yuan zhu	1150	workplace
+公证处	gong zheng chu	1140	workplace
+不动产	bu dong chan	1160	workplace
+权证	quan zheng	1120	workplace
+购房合同	gou fang he tong	1145	workplace
+房屋租赁	fang wu zu lin	1145	workplace
+物业费	wu ye fei	1155	workplace
+业主	ye zhu	1175	workplace
+委员会	wei yuan hui	1205	workplace
+毕业论文	bi ye lun wen	1165	academic
+开题报告	kai ti bao gao	1150	academic
+文献综述	wen xian zong shu	1145	academic
+奖学金	jiang xue jin	1160	academic
+辅修专业	fu xiu zhuan ye	1135	academic
+学术不端	xue shu bu duan	1135	academic
+报销单	bao xiao dan	1150	workplace
+保修卡	bao xiu ka	1140	daily
+报价单	bao jia dan	1150	workplace
+#
+# 四、医疗健康、居家电器、都市出行与粤港澳大湾区规范词（2~4 字）
+高血压	gao xue ya	1165	medical
+糖尿病	tang niao bing	1165	medical
+心肌梗死	xin ji geng si	1145	medical
+脑卒中	nao cu zhong	1135	medical
+抗生素	kang sheng su	1155	medical
+布洛芬	bu luo fen	1155	medical
+阿莫西林	a mo xi lin	1150	medical
+头孢克肟	tou bao ke wo	1135	medical
+感冒灵	gan mao ling	1145	medical
+蒙脱石散	meng tuo shi san	1145	medical
+挂号费	gua hao fei	1145	medical
+医保报销	yi bao bao xiao	1155	medical
+门诊部	men zhen bu	1140	medical
+住院部	zhu yuan bu	1140	medical
+核磁共振	he ci gong zhen	1155	medical
+心电图	xin dian tu	1150	medical
+血常规	xue chang gui	1150	medical
+幽门	you men	1125	medical
+螺杆菌	luo gan jun	1140	medical
+甲状腺	jia zhuang xian	1160	medical
+结节	jie jie	1145	medical
+颈椎病	jing zhui bing	1150	medical
+腰椎	yao zhui	1145	medical
+间盘	jian pan	1125	medical
+突出	tu chu	1215	medical
+喉咙痛	hou long tong	1145	medical
+体温计	ti wen ji	1145	medical
+润唇膏	run chun gao	1140	daily
+湿纸巾	shi zhi jin	1145	daily
+垃圾袋	la ji dai	1150	daily
+垃圾分类	la ji fen lei	1155	daily
+微波炉	wei bo lu	1155	daily
+洗碗机	xi wan ji	1150	daily
+空气炸锅	kong qi zha guo	1155	daily
+扫地	sao di	1155	daily
+扫地机	sao di ji	1140	daily
+净水器	jing shui qi	1145	daily
+烘干机	hong gan ji	1145	daily
+除湿机	chu shi ji	1140	daily
+无线耳机	wu xian er ji	1155	daily
+充电宝	chong dian bao	1175	daily
+空调房	kong tiao fang	1135	daily
+指纹解锁	zhi wen jie suo	1140	tech
+深色模式	shen se mo shi	1145	tech
+单手模式	dan shou mo shi	1140	tech
+外卖员	wai mai yuan	1150	daily
+网约车	wang yue che	1160	daily
+高铁票	gao tie piao	1160	daily
+登机牌	deng ji pai	1155	daily
+登机口	deng ji kou	1155	daily
+大床房	da chuang fang	1150	daily
+行李托运	xing li tuo yun	1145	daily
+护照办理	hu zhao ban li	1140	daily
+早高峰	zao gao feng	1155	daily
+晚高峰	wan gao feng	1155	daily
+快递驿站	kuai di yi zhan	1150	daily
+自提柜	zi ti gui	1140	daily
+违章查询	wei zhang cha xun	1140	daily
+年检过期	nian jian guo qi	1135	daily
+小红书	xiao hong shu	1185	daily
+朋友圈	peng you quan	1205	daily
+腾讯会议	teng xun hui yi	1165	daily
+直播带货	zhi bo dai huo	1160	daily
+短视频	duan shi pin	1180	daily
+珍珠奶茶	zhen zhu nai cha	1155	daily
+家长群	jia zhang qun	1150	daily
+深圳湾	shen zhen wan	1160	gba
+万象天地	wan xiang tian di	1145	gba
+福田口岸	fu tian kou an	1150	gba
+深中通道	shen zhong tong dao	1155	gba
+深中	shen zhong	1110	gba
+港珠澳	gang zhu ao	1145	gba
+大桥	da qiao	1180	gba
+回南天	hui nan tian	1145	gba
+回南	hui nan	1090	gba
+隆江	long jiang	1125	gba
+猪脚饭	zhu jiao fan	1145	gba
+干炒牛河	gan chao niu he	1145	gba
+港车北上	gang che bei shang	1145	gba
+社康中心	she kang zhong xin	1145	gba
+白居易	bai ju yi	1145	culture
+成吉思汗	cheng ji si han	1150	culture
+诸葛亮	zhu ge liang	1165	culture
+苏东坡	su dong po	1155	culture
+爱因斯坦	ai yin si tan	1165	culture
+布达拉宫	bu da la gong	1155	culture
+李白	li bai	1195	culture
+及格	ji ge	1165	daily
+纪律	ji lv	1195	daily
+几率	ji lv	1170	daily
+把握	ba wo	1205	daily
+功率	gong lv	1175	daily
+倍率	bei lv	1140	daily
+辈子	bei zi	1180	daily
+多多	duo duo	1180	daily
+九宫格	jiu gong ge	1175	ime
+小鹤	xiao he	1140	ime
+小鹤双拼	xiao he shuang pin	1155	ime
+磨石工坊	mo shi gong fang	1150	ime
+开拓创新	kai tuo chuang xin	1155	idiom
+轻松惬意	qing song qie yi	1140	idiom
+不知不觉	bu zhi bu jue	1185	idiom
+一帆风顺	yi fan feng shun	1175	idiom
+万事如意	wan shi ru yi	1175	idiom
+水泄不通	shui xie bu tong	1165	idiom
+一举两得	yi ju liang de	1165	idiom
+一言为定	yi yan wei ding	1160	idiom
+同舟共济	tong zhou gong ji	1160	idiom
+礼尚往来	li shang wang lai	1155	idiom
+独具匠心	du ju jiang xin	1155	idiom
+铁证如山	tie zheng ru shan	1145	idiom
+从容不迫	cong rong bu po	1155	idiom
+守株待兔	shou zhu dai tu	1150	idiom
+风顺	feng shun	1050	idiom_tail
+送炭	song tan	1050	idiom_tail
+石出	shi chu	1050	idiom_tail
+#
+# 五、现代汉语词典定型礼貌用语与高频口语词目（严格固化词，零主谓残片）
+好的	hao de	1315	colloquial
+真的	zhen de	1315	colloquial
+好了	hao le	1285	colloquial
+算了	suan le	1255	colloquial
+罢了	ba le	1190	colloquial
+极了	ji le	1210	colloquial
+对了	dui le	1250	colloquial
+够了	gou le	1235	colloquial
+行了	xing le	1235	colloquial
+完了	wan le	1245	colloquial
+懂了	dong le	1220	colloquial
+来了	lai le	1275	colloquial
+走了	zou le	1270	colloquial
+睡了	shui le	1215	colloquial
+醒了	xing le	1200	colloquial
+累了	lei le	1215	colloquial
+饿了	e le	1205	colloquial
+困了	kun le	1205	colloquial
+可以了	ke yi le	1265	colloquial
+太好了	tai hao le	1255	colloquial
+辛苦了	xin ku le	1275	colloquial
+麻烦了	ma fan le	1225	colloquial
+拜托了	bai tuo le	1205	colloquial
+你好吗	ni hao ma	1255	colloquial
+好的呢	hao de ne	1225	colloquial
+好的那	hao de na	1195	colloquial
+谢谢你	xie xie ni	1265	colloquial
+我爱你	wo ai ni	1260	colloquial
+对不起	dui bu qi	1285	colloquial
+没关系	mei guan xi	1285	colloquial
+不客气	bu ke qi	1255	colloquial
+别客气	bie ke qi	1240	colloquial
+不好意思	bu hao yi si	1285	colloquial
+没问题	mei wen ti	1295	colloquial
+怎么办	zen me ban	1290	colloquial
+怎么	zen me	1335	colloquial
+什么	shen me	1345	colloquial
+早上好	zao shang hao	1245	colloquial
+下午好	xia wu hao	1235	colloquial
+晚上好	wan shang hao	1240	colloquial
+明天见	ming tian jian	1250	colloquial
+回头见	hui tou jian	1215	colloquial
+回头聊	hui tou liao	1215	colloquial
+一会见	yi hui jian	1210	colloquial
+嗯嗯	en en	1240	colloquial
+哈哈	ha ha	1295	colloquial
+哈哈哈	ha ha ha	1280	colloquial
+嘿嘿	hei hei	1225	colloquial
+呵呵	he he	1220	colloquial
+好咯	hao lo	1180	colloquial
+来咯	lai lo	1175	colloquial
+走咯	zou lo	1175	colloquial
+可爱捏	ke ai nie	1150	colloquial
+毛茸茸	mao rong rong	1155	colloquial
+圆滚滚	yuan gun gun	1150	colloquial
+顶不住了	ding bu zhu le	1165	colloquial
+在路上了	zai lu shang le	1185	colloquial
+拿快递	na kuai di	1165	colloquial
+扫个码	sao ge ma	1155	colloquial
+卖得	mai de	1120	colloquial
+很好	hen hao	1285	colloquial
+真好	zhen hao	1245	colloquial
+很热	hen re	1210	colloquial
+不好	bu hao	1265	colloquial
+很多	hen duo	1305	colloquial
+很大	hen da	1280	colloquial
+很高	hen gao	1265	colloquial
+很快	hen kuai	1270	colloquial
+很难	hen nan	1275	colloquial
+很少	hen shao	1260	colloquial
+做好	zuo hao	1265	colloquial
+等下	deng xia	1240	colloquial
+看完	kan wan	1225	colloquial

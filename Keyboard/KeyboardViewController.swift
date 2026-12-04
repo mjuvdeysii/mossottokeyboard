@@ -126,9 +126,10 @@ final class KeyboardViewController: UIInputViewController {
     private var lastCommittedContext = ""
     private var lastCommittedWord = ""
     private var cachedFieldContext = ""
-    /// In the real iOS .appex extension, show pinyin in CandidateBarView's leading single-row pill (0 setMarkedText XPC,
-    /// < 1ms keystroke latency, 0ms haptic delay, 100% reliable candidate taps). In-app test bench keeps inline marked text.
-    private var useInlineMarkedText: Bool { !Self.inExtension || hostOverride != nil }
+    /// Mainstream commercial preedit: show live input characters directly above Candidate #1 inside CandidateBarView
+    /// with 0 setMarkedText XPC in real sessions; only MockHost unit tests mirror marked text to hostOverride.
+    private var useInlineMarkedText: Bool { hostOverride != nil }
+    private var lastStackedTopPreedit = false
     private var cachedReturnKeyType: UIReturnKeyType = .default
     private var cachedShowGlobe = false
     private var cachedKeyboardType: UIKeyboardType = .default
@@ -356,7 +357,7 @@ final class KeyboardViewController: UIInputViewController {
         heightConstraint = hc
         tintView.isUserInteractionEnabled = false
         root.addSubview(tintView)
-        candidateBar.showsPreedit = !useInlineMarkedText
+        candidateBar.showsPreedit = true
         loadEngine()
 
         keyboard.inputController = self
@@ -591,7 +592,7 @@ final class KeyboardViewController: UIInputViewController {
         lastCommittedWord = ""
         cachedFieldContext = ""
         pairCloseStack.removeAll(keepingCapacity: true)
-        candidateBar.showsPreedit = !useInlineMarkedText
+        candidateBar.showsPreedit = !reservesT9PinyinBar
         userToggledModeInField = false
         forgetLastWord()
         afterLastKey = ""   // 0 XPC on keyboard open; snapshotted only after real writes that need movement checks
@@ -676,6 +677,20 @@ final class KeyboardViewController: UIInputViewController {
         pinyinGridOn && chinese
     }
 
+    private var usesStackedTopPreeditHeader: Bool {
+        candidateBar.showsPreedit && !reservesT9PinyinBar && chinese && page == .letters && !taps.isEmpty
+            && !symbolPanelShown && !emojiShown && (settingsPanelIfLoaded?.isHidden ?? true) && (gridIfLoaded?.isHidden ?? true)
+    }
+
+    private func syncTopPreeditHeaderLayoutIfNeeded() {
+        if usesStackedTopPreeditHeader != lastStackedTopPreedit {
+            UIView.performWithoutAnimation {
+                self.view.setNeedsLayout()
+                if self.view.window != nil { self.view.layoutIfNeeded() }
+            }
+        }
+    }
+
     private func preferredHeight(landscape: Bool? = nil) -> CGFloat {
         Metrics.totalHeight(landscape: landscape ?? resolvedIsLandscape())
     }
@@ -733,24 +748,24 @@ final class KeyboardViewController: UIInputViewController {
         let baseBarH = Metrics.toolbarHeight(landscape: actualLand)
         let isT9LetterPad = reservesT9PinyinBar && page == .letters && !symbolPanelShown && !emojiShown && (settingsPanelIfLoaded?.isHidden ?? true)
         let showT9Strip = isT9LetterPad && !syllablePicker.isHidden
-        // R131: In T9 Chinese mode, keep a constant 52pt (48pt landscape) top header across BOTH idle and composing
-        // inside the locked 258pt (198pt) total height so the 9-key buttons NEVER squish, shift, or stay stuck.
-        let headerH: CGFloat = isT9LetterPad ? (actualLand ? 48 : 52) : baseBarH
+        candidateBar.showsPreedit = !showT9Strip
+        let showTopPreedit = !isT9LetterPad && usesStackedTopPreeditHeader
+        lastStackedTopPreedit = showTopPreedit
+        // R131/R135: T9 keeps constant 52pt (48pt landscape) header; 26-key Chinese composing uses a tight 50pt (46pt landscape)
+        // two-tier header inside the locked 258pt (198pt) height so live preedit sits directly above Candidate #1 with 0 container bounce.
+        let headerH: CGFloat = isT9LetterPad ? (actualLand ? 48 : 52) : (showTopPreedit ? (actualLand ? 46 : 50) : baseBarH)
         let t9StripH: CGFloat = showT9Strip ? (actualLand ? 18 : 22) : 0
-        let activeBarH: CGFloat = showT9Strip ? (headerH - t9StripH) : baseBarH
-        // R132: idle on the 九宫格 the 42 pt strip sits centred in the 52 pt (48 pt) header — no 10 pt slit above it,
-        // and the gear sits on the header's centre line instead of dropping by the whole slack
+        let activeBarH: CGFloat = showT9Strip ? (headerH - t9StripH) : (showTopPreedit ? headerH : baseBarH)
         let barOriginY: CGFloat = showT9Strip ? (originY + t9StripH)
-            : (originY + (isT9LetterPad ? floor((headerH - baseBarH) / 2) : (headerH - baseBarH)))
+            : (showTopPreedit ? originY : (originY + (isT9LetterPad ? floor((headerH - baseBarH) / 2) : (headerH - baseBarH))))
         let contentRect = CGRect(x: 0, y: originY, width: b.width, height: contentH)
         lastContentFrame = contentRect
         // landscape on a phone with rounded corners / the Dynamic Island: keys and candidates stay inside the safe
         // area (as on the system keyboard), the glass and tint still run edge to edge
         let insetL = view.safeAreaInsets.left, insetR = view.safeAreaInsets.right
         let w = max(0, b.width - insetL - insetR)
-        // R132 (九宫格): the keys reach at most 4 pt into the header — the composing strip there is only 30 pt, and a
-        // candidate tapped low must never type 分词 / abc / def; the full keyboard keeps its 14 pt reach
-        let reach: CGFloat = isT9LetterPad ? min(4, activeBarH * 0.3) : min(14, activeBarH * 0.3)
+        // When compact lower candidate row is active (九宫格 or two-tier top preedit), cap top key reach to 4pt.
+        let reach: CGFloat = (isT9LetterPad || showTopPreedit) ? min(4, activeBarH * 0.3) : min(14, activeBarH * 0.3)
         let ohSpan = keyboard.activeContentSpan(forWidth: w)
         let barX = insetL + ohSpan.originX
         let barW = ohSpan.width
@@ -758,7 +773,6 @@ final class KeyboardViewController: UIInputViewController {
         CATransaction.setDisableActions(true)
         tintView.frame = b
         syllablePicker.frame = showT9Strip ? CGRect(x: barX, y: originY, width: barW, height: t9StripH) : .zero
-        candidateBar.showsPreedit = !useInlineMarkedText && !showT9Strip
         candidateBar.frame = CGRect(x: barX, y: barOriginY, width: barW, height: activeBarH)
         updatePlainLightButton()
         // the keys reach up into the strip — 8 pt always, a little more right after a key (see KeyboardView.hitTest) —
@@ -2067,8 +2081,9 @@ final class KeyboardViewController: UIInputViewController {
 
     private func setMarked(_ marked: String) {
         lastMarkedTime = CACurrentMediaTime()
+        candidateBar.setPreedit(marked)
+        syncTopPreeditHeaderLayoutIfNeeded()
         if !useInlineMarkedText {
-            candidateBar.setPreedit(marked)
             markedString = marked
             return
         }
@@ -2456,6 +2471,7 @@ final class KeyboardViewController: UIInputViewController {
         gridIfLoaded?.setCompositionContext(committed: "", remaining: "")
         candidateBar.update(preedit: "", candidates: [])
         showGrid(false)
+        syncTopPreeditHeaderLayoutIfNeeded()
         if wasSyllableShown {
             UIView.performWithoutAnimation { self.view.setNeedsLayout(); self.view.layoutIfNeeded() }
         }
@@ -2878,6 +2894,7 @@ final class KeyboardViewController: UIInputViewController {
             gridIfLoaded?.isHidden = true
         }
         candidateBar.gridExpanded = on; updatePlainLightButton()
+        syncTopPreeditHeaderLayoutIfNeeded()
         keyboard.isHidden = on || !(settingsPanelIfLoaded?.isHidden ?? true) || emojiShown || symbolPanelShown
     }
 

@@ -282,8 +282,9 @@ public final class Grammar {
         var st = stat()
         guard fstat(fd, &st) == 0 else { throw LoadError.open }
         let fsize = Int(st.st_size)
-        guard fsize > 64, let p = mmap(nil, fsize, PROT_READ, MAP_PRIVATE, fd, 0),
+        guard fsize > 64, let p = mmap(nil, fsize, PROT_READ, MAP_SHARED, fd, 0),
               p != UnsafeMutableRawPointer(bitPattern: -1) else { throw LoadError.map }
+        _ = posix_madvise(p, fsize, POSIX_MADV_RANDOM)
         let b = UnsafeRawPointer(p)
 
         let magic14 = String(decoding: UnsafeRawBufferPointer(start: b, count: 14), as: UTF8.self)

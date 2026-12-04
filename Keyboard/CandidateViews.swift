@@ -183,8 +183,10 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
     static let compactHeight: CGFloat = 34
     static var compactFont: UIFont { Theme.font(Theme.scaledSize(17.5, maxDelta: 1.5), .regular) }
     static var compactFirstFont: UIFont { Theme.font(Theme.scaledSize(17.5, maxDelta: 1.5), .medium) }
-    /// Whether the strip is in its compact (九宫格 composing) height now.
-    private var compactStrip: Bool { bounds.height > 1 && bounds.height <= Self.compactHeight }
+    private(set) var isStackedTopPreedit = false
+    var isStackedTopPreeditForTests: Bool { isStackedTopPreedit }
+    /// Whether the candidate row is in its compact height (九宫格 composing or two-tier top-preedit mode).
+    private var compactStrip: Bool { bounds.height > 1 && (bounds.height <= Self.compactHeight || isStackedTopPreedit) }
     private var lastCompactStrip = false
     var compactStripForTests: Bool { compactStrip }
     var firstLabelFrameForTests: CGRect? { labels.first?.frame }
@@ -908,7 +910,9 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
             if expanded.contains(point) { return kaomojiButton }
         }
         if !preeditDock.isHidden && !preeditRaw.isEmpty && preeditDock.frame.width > 0 {
-            let expanded = CGRect(x: preeditDock.frame.minX, y: 0, width: preeditDock.frame.width, height: bounds.height)
+            let expanded = isStackedTopPreedit
+                ? preeditDock.frame.insetBy(dx: -4, dy: -2)
+                : CGRect(x: preeditDock.frame.minX, y: 0, width: preeditDock.frame.width, height: bounds.height)
             if expanded.contains(point) { return preeditDock }
         }
         return super.hitTest(point, with: event)
@@ -1157,6 +1161,7 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
         let sidePad: CGFloat = bounds.width > 500 ? Metrics.sideInsetLandscape : Metrics.sideInset
         let edgeAlign = sidePad + Metrics.gapX / 2
         if let overlay = forgetOverlay {
+            isStackedTopPreedit = false
             overlay.frame = bounds
             stripBox.isHidden = true
             preeditDock.isHidden = true
@@ -1187,14 +1192,17 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
         undoChip.isHidden = undoText == nil || hideChromeForHud
         preeditDock.isHidden = !preeditDockWanted || !undoChip.isHidden || hideChromeForHud
         mosto.isHidden = !mostoWanted || hideChromeForHud
+        let stackedTopPreedit = !preeditDock.isHidden && !preeditRaw.isEmpty && !gridExpanded && undoChip.isHidden && !hideChromeForHud && h >= 46
+        isStackedTopPreedit = stackedTopPreedit
+        let stripY: CGFloat = stackedTopPreedit ? (h >= 50 ? 18 : 16) : 0
         let expandW: CGFloat = 34
-        expandButton.frame = CGRect(x: bounds.width - edgeAlign - expandW + 3, y: 0, width: expandW, height: h)
+        expandButton.frame = CGRect(x: bounds.width - edgeAlign - expandW + 3, y: stripY, width: expandW, height: max(0, h - stripY))
         let mSize = min(28, max(24, h - 12))
         let mostoSlotW: CGFloat = 38
         let mostoSlotX = expandButton.frame.minX - 6 - mostoSlotW
         mosto.frame = CGRect(x: floor(mostoSlotX + (mostoSlotW - mSize) / 2), y: floor((h - mSize) / 2), width: mSize, height: mSize)
         layoutIdleControls(height: h, edgeAlign: edgeAlign)
-        // Start at 10pt so the first element cleanly clears iOS 26/27 Liquid Glass top-left corner radius.
+        // Start at 10pt so Candidate #1 cleanly clears iOS 26/27 Liquid Glass top-left corner radius.
         var lead: CGFloat = 10
         if !undoChip.isHidden {
             let sz = undoChip.sizeThatFits(CGSize(width: 200, height: h))
@@ -1208,45 +1216,75 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
             } else {
                 textW = ceil((preeditRaw as NSString).size(withAttributes: [.font: preedit.font ?? Theme.font(11.5, .medium)]).width)
             }
-            let pillH = min(26, max(20, h - 14))
-            let pillW: CGFloat
-            if gridExpanded {
-                pillW = max(60, expandButton.frame.minX - 16)
+            if stackedTopPreedit {
+                // Mainstream commercial two-tier layout: live input characters sit directly above Candidate #1.
+                let dockH: CGFloat = h >= 50 ? 16 : 15
+                let dockY: CGFloat = h >= 50 ? 2 : 1
+                let maxPillW = max(72, bounds.width - edgeAlign - 22)
+                let pillW = min(max(30, textW + 14), maxPillW)
+                preeditDock.layer.cornerRadius = dockH / 2
+                preeditDock.frame = CGRect(x: 12, y: dockY, width: pillW, height: dockH)
+                // Candidate #1 starts at lead = 10 directly underneath preeditDock, preserving full horizontal width.
+                let caretW: CGFloat = 1.5, caretGap: CGFloat = 2.0, padH: CGFloat = 6
+                let caretH: CGFloat = 10
+                let maxInner = max(8, pillW - padH * 2 - caretW - caretGap)
+                CATransaction.begin(); CATransaction.setDisableActions(true)
+                if textW > maxInner {
+                    preeditClip.frame = CGRect(x: padH, y: 0, width: maxInner, height: dockH)
+                    preedit.frame = CGRect(x: maxInner - textW, y: 0, width: textW, height: dockH)
+                    preeditFade.frame = preeditClip.bounds
+                    preeditFade.locations = [0, NSNumber(value: Double(min(0.30, 12 / maxInner))), 1]
+                    if preeditClip.layer.mask !== preeditFade { preeditClip.layer.mask = preeditFade }
+                    preeditCaret.frame = CGRect(x: preeditClip.frame.maxX + caretGap, y: (dockH - caretH) / 2, width: caretW, height: caretH)
+                } else {
+                    if preeditClip.layer.mask != nil { preeditClip.layer.mask = nil }
+                    let startX = padH
+                    preeditClip.frame = CGRect(x: startX, y: 0, width: textW, height: dockH)
+                    preedit.frame = CGRect(x: 0, y: 0, width: textW, height: dockH)
+                    preeditCaret.frame = CGRect(x: startX + textW + caretGap, y: (dockH - caretH) / 2, width: caretW, height: caretH)
+                }
+                updatePreeditChrome()
+                CATransaction.commit()
             } else {
-                let maxPillW = min(110, floor(bounds.width * 0.28))
-                pillW = min(max(30, textW + 18), maxPillW)
-            }
-            preeditDock.layer.cornerRadius = pillH / 2
-            preeditDock.frame = CGRect(x: 10, y: (h - pillH) / 2, width: pillW, height: pillH)
-            lead = preeditDock.frame.maxX + 6
+                let pillH = min(26, max(20, h - 14))
+                let pillW: CGFloat
+                if gridExpanded {
+                    pillW = max(60, expandButton.frame.minX - 16)
+                } else {
+                    let maxPillW = min(110, floor(bounds.width * 0.28))
+                    pillW = min(max(30, textW + 18), maxPillW)
+                }
+                preeditDock.layer.cornerRadius = pillH / 2
+                preeditDock.frame = CGRect(x: 10, y: (h - pillH) / 2, width: pillW, height: pillH)
+                lead = preeditDock.frame.maxX + 6
 
-            let caretW: CGFloat = 1.5, caretGap: CGFloat = 2.0, padH: CGFloat = 7
-            let maxInner = max(8, pillW - padH * 2 - caretW - caretGap)
-            CATransaction.begin(); CATransaction.setDisableActions(true)
-            if textW > maxInner {
-                preeditClip.frame = CGRect(x: padH, y: 0, width: maxInner, height: pillH)
-                preedit.frame = CGRect(x: maxInner - textW, y: 0, width: textW, height: pillH)
-                preeditFade.frame = preeditClip.bounds
-                preeditFade.locations = [0, NSNumber(value: Double(min(0.30, 12 / maxInner))), 1]
-                if preeditClip.layer.mask !== preeditFade { preeditClip.layer.mask = preeditFade }
-                preeditCaret.frame = CGRect(x: preeditClip.frame.maxX + caretGap, y: (pillH - 12) / 2, width: caretW, height: 12)
-            } else {
-                if preeditClip.layer.mask != nil { preeditClip.layer.mask = nil }
-                let startX = gridExpanded ? (padH + 3) : floor((pillW - (textW + caretGap + caretW)) / 2)
-                preeditClip.frame = CGRect(x: startX, y: 0, width: textW, height: pillH)
-                preedit.frame = CGRect(x: 0, y: 0, width: textW, height: pillH)
-                preeditCaret.frame = CGRect(x: startX + textW + caretGap, y: (pillH - 12) / 2, width: caretW, height: 12)
+                let caretW: CGFloat = 1.5, caretGap: CGFloat = 2.0, padH: CGFloat = 7
+                let maxInner = max(8, pillW - padH * 2 - caretW - caretGap)
+                CATransaction.begin(); CATransaction.setDisableActions(true)
+                if textW > maxInner {
+                    preeditClip.frame = CGRect(x: padH, y: 0, width: maxInner, height: pillH)
+                    preedit.frame = CGRect(x: maxInner - textW, y: 0, width: textW, height: pillH)
+                    preeditFade.frame = preeditClip.bounds
+                    preeditFade.locations = [0, NSNumber(value: Double(min(0.30, 12 / maxInner))), 1]
+                    if preeditClip.layer.mask !== preeditFade { preeditClip.layer.mask = preeditFade }
+                    preeditCaret.frame = CGRect(x: preeditClip.frame.maxX + caretGap, y: (pillH - 12) / 2, width: caretW, height: 12)
+                } else {
+                    if preeditClip.layer.mask != nil { preeditClip.layer.mask = nil }
+                    let startX = gridExpanded ? (padH + 3) : floor((pillW - (textW + caretGap + caretW)) / 2)
+                    preeditClip.frame = CGRect(x: startX, y: 0, width: textW, height: pillH)
+                    preedit.frame = CGRect(x: 0, y: 0, width: textW, height: pillH)
+                    preeditCaret.frame = CGRect(x: startX + textW + caretGap, y: (pillH - 12) / 2, width: caretW, height: 12)
+                }
+                updatePreeditChrome()
+                CATransaction.commit()
             }
-            updatePreeditChrome()
-            CATransaction.commit()
         } else {
             preeditDock.frame = .zero
         }
         layoutClearFilament()
         let expandMinX = expandButton.frame.minX
         let rightLimit = clearArmedPill.isHidden ? expandMinX : min(expandMinX, clearArmedPill.frame.minX - 6)
-        // Keep stripBox and CandidateStrip spanning the FULL bar height (0..h) so taps on the upper third never miss.
-        let box = CGRect(x: lead, y: 0, width: max(0, rightLimit - lead), height: h)
+        let box = CGRect(x: lead, y: stripY, width: max(0, rightLimit - lead), height: max(0, h - stripY))
         if stripBox.frame != box { stripBox.frame = box }
         let inner = CGRect(origin: .zero, size: box.size)
         if strip.frame != inner { strip.frame = inner }
@@ -1359,7 +1397,7 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
         if compact != lastCompactStrip { lastCompactStrip = compact; widths = [] }   // measured in the other size
         let topY: CGFloat = compact ? 2 : 4
         let labelH: CGFloat = compact ? max(18, rowH - 4) : max(18, rowH - 8)
-        let inline = bounds.height < Self.twoLineHeight
+        let inline = rowH < Self.twoLineHeight
         let need = strip.contentOffset.x + max(viewW, 1) * 1.6
         let pressed = gesture.highlighted
         let plain = Theme.plain
@@ -1589,8 +1627,9 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
     /// The candidate under a point of this view (an index into the full list), where the row shows it.
     private func candidateIndex(at p: CGPoint) -> Int? {
         let q = convert(p, to: strip)
-        let leftSlop: CGFloat = (showsPreedit && !preeditDock.isHidden) ? 4 : 12
-        guard q.y >= -16, q.x >= strip.bounds.minX - leftSlop, q.x < strip.bounds.maxX else { return nil }
+        let leftSlop: CGFloat = (showsPreedit && !preeditDock.isHidden && !isStackedTopPreedit) ? 4 : 12
+        let minY: CGFloat = isStackedTopPreedit ? -1 : -16
+        guard q.y >= minY, q.x >= strip.bounds.minX - leftSlop, q.x < strip.bounds.maxX else { return nil }
         if let exact = labels.firstIndex(where: { ($0.frame.minX - 6) <= q.x && q.x < ($0.frame.maxX + 6) }) {
             return exact
         }
