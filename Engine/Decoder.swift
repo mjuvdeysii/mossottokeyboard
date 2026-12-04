@@ -2551,9 +2551,27 @@ public final class Decoder {
 
     /// 简拼 that chat has settled on (nh 你好, xx 谢谢, hh 哈哈): typed as the whole input, that reading leads —
     /// unless the user has picked something else for these keys (what they learned stays first).
-    public static let chatAbbreviations: [String: String] = ["nh": "你好", "xx": "谢谢", "hh": "哈哈", "nhm": "你好吗"]
+    public static let chatAbbreviations: [String: String] = [
+        "nh": "你好", "xx": "谢谢", "hh": "哈哈", "nhm": "你好吗", "zml": "怎么了"
+    ]
     private func promoteChatAbbreviation(_ taps: [Tap], _ result: inout [Candidate]) {
-        guard scheme == .quanpin, !taps.contains(where: { $0.group }), let want = Self.chatAbbreviations[String(taps.map { $0.key })],
+        guard scheme == .quanpin, !taps.contains(where: { $0.group }) else { return }
+        let typed = String(taps.map { $0.key })
+        // Algorithmic pure-'h' laughter shorthand (hhh -> 哈哈哈, hhhhh -> 哈哈哈哈哈) without >4-char lexicon bloat
+        if typed.count >= 3, typed.count <= 8, typed.allSatisfy({ $0 == "h" }), let haId = lexicon.id(of: "ha") {
+            let laugh = String(repeating: "哈", count: typed.count)
+            if let top = result.first, let user, !top.syllables.isEmpty, user.contains(syllables: top.syllables, text: top.text) { return }
+            if let existing = result.firstIndex(where: { $0.text == laugh }) {
+                let c = result.remove(at: existing)
+                result.insert(c, at: 0)
+            } else {
+                let c = Candidate(text: laugh, tapCount: typed.count, syllables: [UInt16](repeating: haId, count: typed.count),
+                                  corrected: false, score: (result.first?.score ?? 0) + 1.0)
+                result.insert(c, at: 0)
+            }
+            return
+        }
+        guard let want = Self.chatAbbreviations[typed],
               let k = result.firstIndex(where: { $0.text == want && $0.tapCount == taps.count }), k > 0 else { return }
         if let top = result.first, let user, !top.syllables.isEmpty, user.contains(syllables: top.syllables, text: top.text) { return }
         let c = result.remove(at: k)

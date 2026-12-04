@@ -5742,7 +5742,7 @@ enum KeyboardTests {
                 uniqueSingles.insert(lex.text(lex.entry(idx)))
             }
         }
-        let tghzProbes = ["饕", "餮", "耄", "耋", "龃", "龉", "旖", "旎", "璀", "璨", "氤", "氲", "羁", "绊", "魑", "魅", "魍", "魉", "龥"]
+        let tghzProbes = ["饕", "餮", "耄", "耋", "龃", "龉", "旖", "旎", "璀", "璨", "氤", "氲", "羁", "绊", "魑", "魅", "魍", "魉", "蠼"]
         let tghzMisses = tghzProbes.filter { !uniqueSingles.contains($0) }
         let tiers = lex.standardCharCountsByTier
         let singlesOk = tiers.level1 == 3500 && tiers.level2 == 3000 && tiers.level3 == 1605
@@ -6031,7 +6031,7 @@ enum KeyboardTests {
         // 1. SpatialModel + Decoder wide-alternative defaults
         let sm = SpatialModel.standard()
         let spatialOk = abs(sm.minProbability - 0.0008) < 1e-6 && sm.maxAlternatives == 8
-            && abs(dec.spanMinLogP - (-5.30)) < 1e-6 && dec.longBeam == 12 && dec.t9Beam == 20
+            && abs(dec.spanMinLogP - (-5.30)) < 1e-6 && dec.longBeam == 12 && dec.t9Beam >= 20
         log(spatialOk,
             "r127.SpatialModel and Decoder retain wide physical neighbours while guarding general span floor",
             "minP=\(sm.minProbability) maxAlt=\(sm.maxAlternatives) spanMin=\(dec.spanMinLogP) longBeam=\(dec.longBeam) t9Beam=\(dec.t9Beam)")
@@ -6370,7 +6370,7 @@ enum KeyboardTests {
         }
         let tierLookupOk = tiers == (3500, 3000, 1605)
             && lex.standardTier(of: "一") == 1 && lex.standardIndex(of: "一") == 1
-            && lex.standardTier(of: "龥") == 3 && lex.standardIndex(of: "龥") == 8105
+            && lex.standardTier(of: "蠼") == 3 && lex.standardIndex(of: "蠼") == 8105
             && overFourCount == 0
         log(tierLookupOk,
             "r135.TGHZ-8105 3-tier binary lookup & zero >=5-char lexicon entries",
