@@ -398,10 +398,10 @@ PILLAR_GROUPS = [
 POLYPHONE_DUAL_ENTRIES = [
   ["单县", "shan xian", 890, "polyphone_std"],
   ["单县", "dan xian", 585, "polyphone_folk"],
-  ["六安", "lu an", 892, "polyphone_std"],
+  ["六安", "lu an", 935, "polyphone_std"],
   ["六安", "liu an", 865, "polyphone_folk"],
-  ["番禺", "pan yu", 892, "polyphone_std"],
-  ["番禺", "fan yu", 585, "polyphone_folk"],
+  ["番禺", "pan yu", 935, "polyphone_std"],
+  ["番禺", "fan yu", 865, "polyphone_folk"],
   ["亳州", "bo zhou", 890, "polyphone_std"],
   ["亳州", "hao zhou", 580, "polyphone_folk"],
   ["涪陵", "fu ling", 890, "polyphone_std"],

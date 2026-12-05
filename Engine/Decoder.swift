@@ -1505,12 +1505,14 @@ public final class Decoder {
         var result: [Candidate] = []
         var resultEdges: [[Edge]] = []
         var seen = Set<String>()
-        func hasCorrectedProfanity(_ c: Candidate, _ es: [Edge]) -> Bool {
+        @inline(__always) func hasCorrectedProfanity(_ c: Candidate, _ es: [Edge]) -> Bool {
             guard c.corrected else { return false }
-            if Self.adultUncensoredWords.contains(c.text) || Self.adultTabooChars.contains(c.text) { return true }
+            if c.text.utf8.count <= 12,
+               Self.adultUncensoredWords.contains(c.text) || Self.adultTabooChars.contains(c.text) { return true }
             for e in es where e.corrected {
                 let w = text(e)
-                if Self.adultUncensoredWords.contains(w) || Self.adultTabooChars.contains(w) { return true }
+                if w.utf8.count <= 12,
+                   Self.adultUncensoredWords.contains(w) || Self.adultTabooChars.contains(w) { return true }
             }
             return false
         }

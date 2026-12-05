@@ -107,7 +107,7 @@
 滁州	chu zhou	888	geo_transport
 阜阳	fu yang	888	geo_transport
 宿州	su zhou	888	geo_transport
-六安	lu an	892	polyphone_std
+六安	lu an	935	polyphone_std
 亳州	bo zhou	890	polyphone_std
 池州	chi zhou	888	geo_transport
 宣城	xuan cheng	888	geo_transport
@@ -224,7 +224,7 @@
 揭阳	jie yang	888	geo_transport
 云浮	yun fu	888	geo_transport
 顺德	shun de	888	geo_transport
-番禺	pan yu	892	polyphone_std
+番禺	pan yu	935	polyphone_std
 南宁	nan ning	888	geo_transport
 柳州	liu zhou	888	geo_transport
 桂林	gui lin	888	geo_transport
@@ -1077,7 +1077,7 @@
 单县	shan xian	890	polyphone_std
 单县	dan xian	585	polyphone_folk
 六安	liu an	865	polyphone_folk
-番禺	fan yu	585	polyphone_folk
+番禺	fan yu	865	polyphone_folk
 亳州	hao zhou	580	polyphone_folk
 涪陵	pei ling	580	polyphone_folk
 蚌埠	bang bu	582	polyphone_folk
