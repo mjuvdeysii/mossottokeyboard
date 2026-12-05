@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>磨石工坊 · Mosto Works — 正式版品牌视觉识别规范（Official Release）</title>
+<style>
+  :root {
+    --bg: #F2F5F2;
+    --surface: #F9FBF9;
+    --surface-2: #FFFFFF;
+    --ink: #18221E;
+    --ink-2: #5A6963;
+    --line: rgba(24, 34, 30, 0.10);
+    --accent: #3B6B54;
+    --mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  }
+  [data-theme="dark"] {
+    --bg: #0D1314;
+    --surface: #141D1F;
+    --surface-2: #1A2528;
+    --ink: #EEF5F1;
+    --ink-2: #9BB0A8;
+    --line: rgba(238, 245, 241, 0.11);
+    --accent: #84B472;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.56;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.22s ease, color 0.22s ease;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 36px 24px 88px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+    gap: 16px; padding-bottom: 24px; border-bottom: 1px solid var(--line);
+  }
+  .kicker {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 6px;
+  }
+  h1 { font-size: clamp(23px, 3vw, 34px); font-weight: 700; letter-spacing: -0.025em; }
+  .subtitle { color: var(--ink-2); font-size: 13.5px; margin-top: 6px; max-width: 840px; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.ctrl, a.ctrl {
+    font-family: var(--mono); font-size: 12px; padding: 8px 13px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
+  }
+  button.ctrl:hover, a.ctrl:hover { border-color: var(--ink); }
+  button.ctrl.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  section { margin-top: 42px; }
+  h2 {
+    font-size: 17.5px; font-weight: 700; letter-spacing: -0.015em; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  h2 .num {
+    font-family: var(--mono); font-size: 11px; color: var(--ink-2);
+    border: 1px solid var(--line); padding: 2px 8px; border-radius: 6px;
+  }
+
+  .lockup-showcase {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 20px;
+  }
+  @media (max-width: 560px) { .lockup-showcase { grid-template-columns: 1fr; } }
+  .lockup-stage {
+    border-radius: 26px; padding: 34px 28px; border: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 14px; position: relative;
+  }
+  .lockup-stage.day { background: #FFFFFF; color: #18221E; }
+  .lockup-stage.night { background: #0E1617; color: #EEF5F1; }
+  .lockup-frame { position: relative; width: 100%; max-width: 540px; margin: 6px auto; }
+  .lockup-frame img { width: 100%; height: auto; display: block; }
+  .grid-overlay {
+    position: absolute; inset: 0; pointer-events: none; display: none;
+  }
+  .show-grid .grid-overlay { display: block; }
+  .lockup-meta {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    font-family: var(--mono); font-size: 11px; opacity: 0.72;
+  }
+
+  .hero-pair {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;
+  }
+  .hero-card {
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 26px;
+    padding: 26px 22px; display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .hero-card img.main-icon {
+    width: 240px; height: 240px; display: block;
+    filter: drop-shadow(0 18px 34px rgba(18, 42, 34, 0.16));
+  }
+  .hero-card h3 { font-size: 15.5px; font-weight: 700; }
+  .hero-card p { font-size: 12.5px; color: var(--ink-2); text-align: center; max-width: 300px; }
+
+  .spec-strip {
+    margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+  }
+  .spec-pill {
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px;
+    padding: 13px 16px; display: flex; flex-direction: column; gap: 5px;
+  }
+  .spec-pill .k { font-family: var(--mono); font-size: 10.5px; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.08em; display: flex; align-items: center; gap: 6px; }
+  .spec-pill .v { font-size: 13px; font-weight: 600; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.14); display: inline-block; }
+
+  .family-wall {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 18px;
+  }
+  .app-card {
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 24px;
+    padding: 22px 20px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .app-card.master { border: 2px solid var(--accent); }
+  .icon-box { display: flex; justify-content: center; padding: 6px 0; }
+  .icon-box img {
+    width: 152px; height: 152px; border-radius: 34px; object-fit: cover; display: block;
+    box-shadow: 0 12px 26px rgba(18, 42, 34, 0.14);
+  }
+  .app-card.master .icon-box img {
+    border-radius: 0; box-shadow: none;
+    filter: drop-shadow(0 14px 24px rgba(18, 42, 34, 0.16));
+  }
+  .app-card h3 { font-size: 15.5px; font-weight: 700; }
+  .app-meta { font-family: var(--mono); font-size: 11px; color: var(--ink-2); }
+  .app-card p { font-size: 12.5px; color: var(--ink-2); }
+
+  footer {
+    margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
+    font-family: var(--mono); font-size: 11px; color: var(--ink-2);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app-root">
+  <header>
+    <div>
+      <div class="kicker">MOSTO WORKS × 磨石工坊 · OFFICIAL RELEASE BRAND IDENTITY SYSTEM</div>
+      <h1>磨石工坊 · Mosto Works 正式版视觉规范</h1>
+      <div class="subtitle">纯矢量定制中英字标（「磨石」像素级对齐「MOSTO」，「工坊」像素级对齐「WORKS」），搭配数学正圆同心精修的 BG5 晨雾青瓷 × 夜窑玄青液态玻璃主标，零系统字体依赖，跨平台全尺寸无损呈现。</div>
+    </div>
+    <div class="controls">
+      <button class="ctrl" id="btn-grid" type="button">显示/隐藏对齐网格线</button>
+      <button class="ctrl" id="btn-night" type="button">切换页面昼/夜模式</button>
+      <a class="ctrl" href="mosto-works-lockup.svg" download="mosto-works-lockup.svg">下载日光横版锁图</a>
+      <a class="ctrl" href="mosto-works-lockup-dark.svg" download="mosto-works-lockup-dark.svg">下载暗夜横版锁图</a>
+      <a class="ctrl" href="mosto-works-mark.svg" download="mosto-works-mark.svg">下载日光主标</a>
+      <a class="ctrl" href="mosto-works-mark-dark.svg" download="mosto-works-mark-dark.svg">下载暗夜主标</a>
+    </div>
+  </header>
+
+  <section>
+    <h2><span class="num">01</span>正式版 T1 温润雕石半粗无衬线中英矢量锁图（四字等距 · 磨石 ≡ MOSTO · 工坊 ≡ WORKS）</h2>
+    <div class="lockup-showcase">
+      <div class="lockup-stage day">
+        <div class="lockup-frame">
+          <img src="mosto-works-lockup.svg" alt="磨石工坊日光横版锁图">
+          <svg class="grid-overlay" viewBox="0 0 840 250" xmlns="http://www.w3.org/2000/svg">
+            <rect x="268" y="34" width="245" height="178" fill="rgba(74,118,67,0.08)" stroke="#4A7643" stroke-dasharray="4 4" stroke-width="1.5"/>
+            <rect x="538" y="34" width="246" height="178" fill="rgba(32,56,114,0.08)" stroke="#203872" stroke-dasharray="4 4" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="lockup-meta"><span>mosto-works-lockup.svg · 840×250 · T1</span><span>四字统一 25px 等距 · 无割裂零圆点</span></div>
+      </div>
+
+      <div class="lockup-stage night">
+        <div class="lockup-frame">
+          <img src="mosto-works-lockup-dark.svg" alt="磨石工坊暗夜横版锁图">
+          <svg class="grid-overlay" viewBox="0 0 840 250" xmlns="http://www.w3.org/2000/svg">
+            <rect x="268" y="34" width="245" height="178" fill="rgba(132,180,114,0.10)" stroke="#84B472" stroke-dasharray="4 4" stroke-width="1.5"/>
+            <rect x="538" y="34" width="246" height="178" fill="rgba(126,86,230,0.12)" stroke="#A884FF" stroke-dasharray="4 4" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="lockup-meta"><span>mosto-works-lockup-dark.svg · 840×250 · T1</span><span>100% 纯矢量路径 · 零字体缺失</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span>正圆同心精修主标（1024×1024 正式版）</h2>
+    <div class="hero-pair">
+      <div class="hero-card">
+        <img class="main-icon" src="mosto-works-mark.svg" alt="日光终版主标">
+        <h3>晨雾青瓷日光主标 · Day Master</h3>
+        <p>右环改为真圆弧 A 186 + 同心内圆 r=80（环宽与拱顶严格相等 106px），灯珠 r=30.5（80÷30.5 = 2.623 ≈ φ²），左脚底真半圆 r=63。</p>
+      </div>
+      <div class="hero-card">
+        <img class="main-icon" src="mosto-works-mark-dark.svg" alt="暗夜终版伴生标">
+        <h3>夜窑玄青暗夜伴生标 · Night Edition</h3>
+        <p>丝滑铁釉玄青纯底（零色阶环纹）+ 相同数学正圆几何 + 发光暖金灯珠，适配深色官网、暗夜 App 启动落款与 OLED 桌面。</p>
+      </div>
+    </div>
+    <div class="spec-strip">
+      <div class="spec-pill"><span class="k"><span class="dot" style="background:#D5E9DD"></span>几何精密校准</span><span class="v">右环 r=186 / 内圆 r=80 / 壁厚 = 拱顶 = 106px</span></div>
+      <div class="spec-pill"><span class="k"><span class="dot" style="background:#FFCE60"></span>黄金比 φ² 磨心</span><span class="v">r = 30.5px（80 ÷ 30.5 = 2.623 ≈ φ²）</span></div>
+      <div class="spec-pill"><span class="k"><span class="dot" style="background:#4A7643"></span>双列精准对齐</span><span class="v">[磨石≡MOSTO 260px] + 68px + [工坊≡WORKS 260px]</span></div>
+      <div class="spec-pill"><span class="k"><span class="dot" style="background:#6F45D8"></span>专属矢量字形</span><span class="v">圆石倒角统一基因 · 零系统字体依赖</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span>母厂牌 × 三款真实应用并排实测</h2>
+    <div class="family-wall" id="family-wall"></div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span>各端标准调用规范与红线（HTML · GitHub · SwiftUI）</h2>
+    <div class="spec-strip">
+      <div class="spec-pill"><span class="k">主标最小尺寸</span><span class="v">Favicon 16px · 启动落款 24px · 导航 36–64px</span></div>
+      <div class="spec-pill"><span class="k">锁图最小宽度</span><span class="v">不小于 140px（更小请改用独立主标）</span></div>
+      <div class="spec-pill"><span class="k">安全净空留白</span><span class="v">四周至少保留 0.25 × 图标高度</span></div>
+      <div class="spec-pill"><span class="k">对外全称红线</span><span class="v">统一使用「磨石工坊 · Mosto Works」</span></div>
+    </div>
+    <div class="spec-strip" style="margin-top:12px;">
+      <div class="spec-pill">
+        <span class="k">官网 / GitHub 自动适配昼夜</span>
+        <span class="v" style="font-family:var(--mono);font-size:11.5px;font-weight:400;white-space:pre-wrap;margin-top:4px;">&lt;picture&gt;
+  &lt;source media="(prefers-color-scheme: dark)" srcset="docs/brand/mosto-works-lockup-dark.svg"&gt;
+  &lt;img src="docs/brand/mosto-works-lockup.svg" alt="磨石工坊 · Mosto Works" height="44"&gt;
+&lt;/picture&gt;</span>
+      </div>
+      <div class="spec-pill">
+        <span class="k">iOS / SwiftUI 出品署名调用</span>
+        <span class="v" style="font-size:12px;font-weight:400;margin-top:4px;">将 mosto-works-mark.svg（Any）与 mosto-works-mark-dark.svg（Dark）作为 Single Scale Vector 放入 Assets.xcassets/MostoWorksMark.imageset；启动页/关于页底部采用 22–24pt 主标 + 6pt 间距 +「磨石工坊出品」。禁止拉伸、禁止裁切超椭圆、禁止改色或在「磨石」与「工坊」间加点。</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>磨石工坊 · Mosto Works Official Release Brand System v1.0</span>
+    <span>Synced across mossling · mossottokeyboard · chimmo (docs/brand/)</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  let isNight = false;
+  let showGrid = false;
+  const root = document.getElementById("app-root");
+  const familyWall = document.getElementById("family-wall");
+
+  const APPS = [
+    {
+      title: "摸索台灯", meta: "Moss & Otto · 0–3岁陪伴",
+      desc: "暖杏日光 / 核桃夜灯 + 苔绿新芽与深蓝单眼暖灯。",
+      day: "../../../mossottokeyboard/App/Assets.xcassets/MosslingAppIcon.imageset/MosslingAppIcon.png",
+      night: "../../../mossottokeyboard/App/Assets.xcassets/MosslingAppIcon.imageset/MosslingAppIcon-Dark.png"
+    },
+    {
+      title: "Mosto 键盘", meta: "Mosto Keyboard · 输入工坊",
+      desc: "暖杏日光 / 琥珀暗夜 + 紫罗兰小魔王与陶白键帽。",
+      day: "../../../mossottokeyboard/App/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+      night: "../../../mossottokeyboard/App/Assets.xcassets/AppIcon.appiconset/AppIcon-Dark-1024.png"
+    },
+    {
+      title: "咩哞", meta: "Mie & Mou · 离线声学窑陶",
+      desc: "窑陶暖白 / 深靛夜蓝 + 同心共振环与咩哞双角色。",
+      day: "../../../chimmo/Chimmo/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-Light.png",
+      night: "../../../chimmo/Chimmo/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-Dark.png"
+    }
+  ];
+
+  function renderFamily() {
+    familyWall.replaceChildren();
+    const mc = document.createElement("div"); mc.className = "app-card master";
+    const mbox = document.createElement("div"); mbox.className = "icon-box";
+    const mi = document.createElement("img");
+    mi.src = isNight ? "mosto-works-mark-dark.svg" : "mosto-works-mark.svg";
+    mi.alt = "磨石工坊母厂牌";
+    mbox.appendChild(mi);
+    const mh = document.createElement("h3"); mh.textContent = "磨石工坊（正式版主标）";
+    const mm = document.createElement("div"); mm.className = "app-meta"; mm.textContent = "Mosto Works · BG5 青瓷液态玻璃";
+    const mp = document.createElement("p"); mp.textContent = "正圆同心精修，融齐 Moss、Otto、Mosto 与共同暖金灯珠。";
+    mc.append(mbox, mh, mm, mp);
+    familyWall.appendChild(mc);
+
+    for (const a of APPS) {
+      const c = document.createElement("div"); c.className = "app-card";
+      const bx = document.createElement("div"); bx.className = "icon-box";
+      const im = document.createElement("img"); im.src = isNight ? a.night : a.day; im.alt = a.title;
+      bx.appendChild(im);
+      const h = document.createElement("h3"); h.textContent = a.title;
+      const mt = document.createElement("div"); mt.className = "app-meta"; mt.textContent = a.meta;
+      const p = document.createElement("p"); p.textContent = a.desc;
+      c.append(bx, h, mt, p);
+      familyWall.appendChild(c);
+    }
+  }
+
+  renderFamily();
+
+  const btnGrid = document.getElementById("btn-grid");
+  btnGrid.addEventListener("click", () => {
+    showGrid = !showGrid;
+    root.classList.toggle("show-grid", showGrid);
+    btnGrid.classList.toggle("active", showGrid);
+  });
+
+  const btnNight = document.getElementById("btn-night");
+  btnNight.addEventListener("click", () => {
+    isNight = !isNight;
+    document.documentElement.setAttribute("data-theme", isNight ? "dark" : "light");
+    btnNight.classList.toggle("active", isNight);
+    btnNight.textContent = isNight ? "切回日光模式" : "切换页面昼/夜模式";
+    renderFamily();
+  });
+})();
+</script>
+</body>
+</html>

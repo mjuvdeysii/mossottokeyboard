@@ -1,6 +1,4 @@
 import SwiftUI
-import StoreKit
-import SafariServices
 import UIKit
 
 @main
@@ -1311,10 +1309,6 @@ struct AboutCompanionContent: View {
     let added: Bool
     var nav: AppNavigation? = nil
     @Environment(\.colorScheme) private var colorScheme
-    @State private var showMostoWebsite = false
-    @State private var showMosslingWebsite = false
-    @State private var showMosslingStore = false
-    @State private var showSupportWebsite = false
 
     @MainActor
     static func renderSnapshotSizeForTests(width: CGFloat) -> CGSize {
@@ -1360,24 +1354,19 @@ struct AboutCompanionContent: View {
 
                     Spacer(minLength: 4)
 
-                    Button {
-                        showMostoWebsite = true
-                    } label: {
-                        HStack(spacing: 4) {
-                            Text("官网")
-                            Image(systemName: "arrow.up.right")
-                                .font(.system(size: 10, weight: .bold))
-                        }
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(MossOttoStyle.inkPrimary)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(Capsule().fill(MossOttoStyle.surfaceMuted))
-                        .overlay(Capsule().strokeBorder(MossOttoStyle.hairline, lineWidth: 0.7))
+                    HStack(spacing: 4) {
+                        Image(systemName: "wifi.slash")
+                            .font(.system(size: 10, weight: .bold))
+                        Text("纯本机离线")
                     }
-                    .buttonStyle(.plain)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(MossOttoStyle.moss)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(MossOttoStyle.surfaceMuted))
+                    .overlay(Capsule().strokeBorder(MossOttoStyle.hairline, lineWidth: 0.7))
                     .fixedSize()
-                    .accessibilityLabel("打开 Mosto键盘 官方网站")
+                    .accessibilityLabel("纯本机离线运行")
                 }
 
                 Divider()
@@ -1398,10 +1387,6 @@ struct AboutCompanionContent: View {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .strokeBorder(MossOttoStyle.cardBorder(colorScheme), lineWidth: 0.65)
             )
-            .sheet(isPresented: $showMostoWebsite) {
-                MosslingWebsiteSheet(url: URL(string: LegalText.site) ?? MosslingLink.websiteURL)
-                    .ignoresSafeArea()
-            }
 
             Card(title: "隐私承诺") {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
@@ -1427,18 +1412,7 @@ struct AboutCompanionContent: View {
 
             MostoWorksBrandCard()
 
-            MosslingSisterAppCard(
-                onOpenWebsite: { showMosslingWebsite = true },
-                onOpenStore: { showMosslingStore = true }
-            )
-            .sheet(isPresented: $showMosslingWebsite) {
-                MosslingWebsiteSheet()
-                    .ignoresSafeArea()
-            }
-            .sheet(isPresented: $showMosslingStore) {
-                MosslingAppStoreSheet()
-                    .ignoresSafeArea()
-            }
+            MosslingSisterAppCard()
 
             Card(title: "法务与合规") {
                 ForEach(Array(LegalText.docs.enumerated()), id: \.element.id) { idx, doc in
@@ -1457,21 +1431,16 @@ struct AboutCompanionContent: View {
 
                 Divider()
 
-                Button {
-                    showSupportWebsite = true
+                cardLink {
+                    OfflineSupportContactView()
                 } label: {
                     aboutRow(
-                        icon: "questionmark.circle",
+                        icon: "envelope.badge.shield.half.filled",
                         iconColor: MossOttoStyle.violet,
                         title: "官方支持与联系我们",
-                        subtitle: "mostoworks.com/keyboard · support@mostoworks.com"
+                        subtitle: "support@mostoworks.com · privacy@mostoworks.com"
                     )
                 }
-                .buttonStyle(.plain)
-            }
-            .sheet(isPresented: $showSupportWebsite) {
-                MosslingWebsiteSheet(url: URL(string: LegalText.supportURL) ?? MosslingLink.websiteURL)
-                    .ignoresSafeArea()
             }
 
             StudioVersionFooter()
@@ -1941,38 +1910,25 @@ struct LegalDocumentContent: View {
                 }
             }
 
-            if !doc.actions.isEmpty {
-                Card(title: "相关链接与支持") {
-                    ForEach(Array(doc.actions.enumerated()), id: \.offset) { idx, action in
-                        if idx > 0 { Divider() }
-                        if let url = URL(string: action.url) {
-                            Link(destination: url) {
-                                HStack(spacing: 12) {
-                                    HardwareIconBadge(
-                                        symbol: action.url.contains("apps.apple.com") ? "arrow.up.right.square" : "safari",
-                                        size: 34
-                                    )
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(action.title)
-                                            .font(.subheadline.weight(.semibold))
-                                            .foregroundStyle(MossOttoStyle.inkPrimary)
-                                        Text(action.subtitle)
-                                            .font(.caption)
-                                            .foregroundStyle(MossOttoStyle.inkSecondary)
-                                    }
-                                    Spacer(minLength: 4)
-                                    Image(systemName: "arrow.up.right")
-                                        .font(.system(size: 11, weight: .bold))
-                                        .foregroundStyle(MossOttoStyle.inkPrimary)
-                                        .frame(width: 24, height: 24)
-                                        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(MossOttoStyle.surfaceMuted))
-                                        .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(MossOttoStyle.hairline, lineWidth: 0.6))
-                                }
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
+            Card(title: "官方合规与支持联络") {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 12) {
+                        HardwareIconBadge(symbol: "envelope.badge.shield.half.filled", size: 34)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("技术支持与隐私合规联络")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(MossOttoStyle.inkPrimary)
+                            Text("support@mostoworks.com · privacy@mostoworks.com")
+                                .font(.caption.monospaced())
+                                .foregroundStyle(MossOttoStyle.inkSecondary)
+                                .textSelection(.enabled)
                         }
+                        Spacer(minLength: 0)
                     }
+                    Text("本应用全程纯本机离线运行，全部协议与开放数据许可原文均已完整内置于上方章节，长按邮箱地址可直接复制。")
+                        .font(.caption2)
+                        .foregroundStyle(MossOttoStyle.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
 
@@ -2021,38 +1977,13 @@ struct LegalDocumentContent: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: 8) {
-                if let srcURL = URL(string: comp.sourceURL) {
-                    Link(destination: srcURL) {
-                        HStack(spacing: 3) {
-                            Text("源码仓库")
-                            Image(systemName: "arrow.up.right")
-                                .font(.system(size: 9, weight: .bold))
-                        }
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(MossOttoStyle.inkPrimary)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 4.5)
-                        .background(Capsule().fill(MossOttoStyle.surface))
-                        .overlay(Capsule().strokeBorder(MossOttoStyle.hairline, lineWidth: 0.6))
-                    }
-                    .buttonStyle(.plain)
-                }
-                if let licURL = URL(string: comp.licenseURL) {
-                    Link(destination: licURL) {
-                        HStack(spacing: 3) {
-                            Text("许可条款")
-                            Image(systemName: "arrow.up.right")
-                                .font(.system(size: 9, weight: .bold))
-                        }
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(MossOttoStyle.inkSecondary)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 4.5)
-                        .background(Capsule().fill(MossOttoStyle.surface))
-                        .overlay(Capsule().strokeBorder(MossOttoStyle.hairline, lineWidth: 0.6))
-                    }
-                    .buttonStyle(.plain)
-                }
+                Text("原始许可全文已离线内置于下方章节")
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(MossOttoStyle.inkSecondary)
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 4)
+                    .background(Capsule().fill(MossOttoStyle.surface))
+                    .overlay(Capsule().strokeBorder(MossOttoStyle.hairline, lineWidth: 0.6))
                 Spacer(minLength: 0)
             }
         }
@@ -2200,88 +2131,62 @@ struct MosslingSisterAppCard: View {
 
                 Spacer(minLength: 4)
 
-                HStack(spacing: 6) {
-                    Button(action: onOpenWebsite) {
-                        Text("官网")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(MossOttoStyle.inkPrimary)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(Capsule().fill(MossOttoStyle.surfaceMuted))
-                            .overlay(Capsule().strokeBorder(MossOttoStyle.hairline, lineWidth: 0.7))
-                    }
-                    .buttonStyle(.plain)
+                Text("同厂牌纯离线")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(MossOttoStyle.inkSecondary)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(MossOttoStyle.surfaceMuted))
+                    .overlay(Capsule().strokeBorder(MossOttoStyle.hairline, lineWidth: 0.7))
                     .fixedSize()
-                    .accessibilityLabel("打开摸索台灯官网")
-
-                    Button(action: onOpenStore) {
-                        Text("商店")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(MossOttoStyle.onViolet)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(Capsule().fill(MossOttoStyle.violet))
-                    }
-                    .buttonStyle(.plain)
-                    .fixedSize()
-                    .accessibilityLabel("在 App Store 打开摸索台灯")
-                }
             }
         }
     }
 }
 
-/// Native in-app Safari sheet presenting the official OTTOSSOM / 摸索台灯 website.
-struct MosslingWebsiteSheet: UIViewControllerRepresentable {
-    var url: URL = MosslingLink.websiteURL
-
-    func makeUIViewController(context: Context) -> SFSafariViewController {
-        let cfg = SFSafariViewController.Configuration()
-        cfg.entersReaderIfAvailable = false
-        let vc = SFSafariViewController(url: url, configuration: cfg)
-        vc.preferredControlTintColor = UIColor(MossOttoStyle.violet)
-        vc.dismissButtonStyle = .close
-        return vc
-    }
-
-    func updateUIViewController(_ uiViewController: SFSafariViewController, context: Context) {}
-}
-
-/// Native in-app App Store product card (`SKStoreProductViewController`) for 摸索台灯 (Apple ID 6825856138).
-struct MosslingAppStoreSheet: UIViewControllerRepresentable {
-    @Environment(\.dismiss) private var dismiss
-
-    func makeCoordinator() -> Coordinator { Coordinator(dismiss: dismiss) }
-
-    func makeUIViewController(context: Context) -> SKStoreProductViewController {
-        let vc = SKStoreProductViewController()
-        vc.delegate = context.coordinator
-        vc.loadProduct(withParameters: [SKStoreProductParameterITunesItemIdentifier: NSNumber(value: MosslingLink.appleID)]) { ok, _ in
-            if !ok {
-                DispatchQueue.main.async {
-                    guard !context.coordinator.didDismiss else { return }
-                    context.coordinator.didDismiss = true
-                    context.coordinator.dismiss()
-                    UIApplication.shared.open(MosslingLink.appStoreURL)
+/// Pure-local support & compliance contact screen with selectable text and zero network/WebView triggers.
+private struct OfflineSupportContactView: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Card(title: "官方联络邮箱（长按可复制）") {
+                    contactRow(icon: "wrench.and.screwdriver", title: "技术支持与问题反馈", email: "support@mostoworks.com")
+                    Divider()
+                    contactRow(icon: "lock.shield", title: "隐私保护与合规专席", email: "privacy@mostoworks.com")
+                    Divider()
+                    contactRow(icon: "building.2", title: "商务与权利通知", email: "hello@mostoworks.com")
                 }
+
+                Card(title: "纯本机离线架构说明") {
+                    Text("Mosto键盘（含系统键盘扩展与伴侣应用）采用 100% 本地单机架构：不部署后台服务器，不内嵌外部网页浏览器，不发起任何网络请求。全部隐私政策、用户协议与开放数据许可原文均已内置于「关于」页本地文档中，可在飞行模式下完整查阅。")
+                        .font(.caption)
+                        .lineSpacing(3)
+                        .foregroundStyle(MossOttoStyle.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                StudioVersionFooter()
             }
+            .padding(16)
         }
-        return vc
+        .background(MossOttoStyle.canvas.ignoresSafeArea())
+        .navigationTitle("官方支持与联络")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
-    func updateUIViewController(_ uiViewController: SKStoreProductViewController, context: Context) {}
-
-    static func dismantleUIViewController(_ uiViewController: SKStoreProductViewController, coordinator: Coordinator) {
-        coordinator.didDismiss = true
-    }
-
-    final class Coordinator: NSObject, SKStoreProductViewControllerDelegate {
-        let dismiss: DismissAction
-        var didDismiss = false
-        init(dismiss: DismissAction) { self.dismiss = dismiss }
-        func productViewControllerDidFinish(_ viewController: SKStoreProductViewController) {
-            didDismiss = true
-            dismiss()
+    private func contactRow(icon: String, title: String, email: String) -> some View {
+        HStack(spacing: 12) {
+            HardwareIconBadge(symbol: icon, size: 34)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(MossOttoStyle.inkPrimary)
+                Text(email)
+                    .font(.system(size: 13, weight: .medium, design: .monospaced))
+                    .foregroundStyle(MossOttoStyle.violet)
+                    .textSelection(.enabled)
+            }
+            Spacer(minLength: 0)
         }
     }
 }

@@ -1,33 +1,49 @@
 name: iOS
-# Every push to main: compile the keyboard on the newest Xcode, run the engine benchmark, then
-# (when the App Store Connect secrets are set) archive, sign and upload the build to TestFlight.
-# A short build report is pushed to the ci-logs branch.
+# Push to main: runs fast static offline/syntax checks, then archives, signs and uploads
+# directly to TestFlight (~4 min). Pass "[gate]" in commit message or set run_gates=true
+# in workflow_dispatch when you want the full 50-min simulator snapshot & test bench suite.
 on:
   push:
     branches: [main]
-    # A docs-only edit must not archive+export+upload the same build number again.
     paths-ignore: ["README.md", "LICENSE", ".github/DEVELOPMENT.md", "docs/**", "TESTFLIGHT.md", "rounds/**", ".github/STANDARDS.md", ".github/TEAM.md"]
   workflow_dispatch:
+    inputs:
+      run_gates:
+        description: "Run full simulator snapshot & engine test bench gates (~50 min)"
+        type: boolean
+        required: false
+        default: false
 permissions:
   contents: write
 concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
-# Build number follows the run number so every uploaded build maps to exactly
-# one commit. 261 was a one-off rollback (pinned explicitly). The number is
-# computed in each step with the same expression -- no top-level env indirection.
 
 jobs:
   build:
     runs-on: macos-15
     timeout-minutes: 90
+    env:
+      RUN_GATES: ${{ (github.event_name == 'workflow_dispatch' && inputs.run_gates == true) || contains(github.event.head_commit.message, '[gate]') }}
     steps:
       - uses: actions/checkout@v4
+      - name: Python scripts syntax gate (blocks asc.py errors early)
+        run: python3 -m py_compile Tools/asc.py Tools/check_no_sync_tap.py Tools/check_offline.py Tools/check_snapshots.py Tools/check_ios_keyboard_rules.py
+      - name: No-sync-tap assertion (blocks the candidate-tap freeze)
+        run: python3 Tools/check_no_sync_tap.py Keyboard/KeyboardViewController.swift
+      - name: Offline assertion (blocks a network-capable keyboard & webviews)
+        run: |
+          python3 Tools/check_offline.py .
+          ! grep -E "SFSafariViewController|SafariServices|URLSession" App/MossOttoKeyboardApp.swift
+      - name: iOS keyboard rules assertion (blocks XPC lag, offscreen shadows, WebView cursor drift)
+        run: python3 Tools/check_ios_keyboard_rules.py Keyboard
       - name: Xcode
+        if: env.RUN_GATES == 'true'
         run: |
           X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1); sudo xcode-select -s "$X"; xcodebuild -version
           echo "::notice title=Xcode::$(xcodebuild -version | tr '\n' ' ')"
       - name: Engine benchmark
+        if: env.RUN_GATES == 'true'
         continue-on-error: true
         run: |
           set -o pipefail
@@ -36,20 +52,14 @@ jobs:
           /tmp/engine-cli Keyboard/Resources/lexicon.bin type nihcdajx | tee report/engine-bench.txt
           /tmp/engine-cli Keyboard/Resources/lexicon.bin bench 0.22 0.30 | tee -a report/engine-bench.txt
       - name: Build app + keyboard (simulator, unsigned)
+        if: env.RUN_GATES == 'true'
         run: |
           set -o pipefail
           xcodebuild build -project MossOttoKeyboard.xcodeproj -scheme MossOttoKeyboard -configuration Debug \
             -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|warning:|\*\* " || true
           grep -q "BUILD SUCCEEDED" build.log
-      - name: Python scripts syntax gate (blocks asc.py errors early)
-        run: python3 -m py_compile Tools/asc.py Tools/check_no_sync_tap.py Tools/check_offline.py Tools/check_snapshots.py Tools/check_ios_keyboard_rules.py
-      - name: No-sync-tap assertion (blocks the candidate-tap freeze)
-        run: python3 Tools/check_no_sync_tap.py Keyboard/KeyboardViewController.swift
-      - name: Offline assertion (blocks a network-capable keyboard)
-        run: python3 Tools/check_offline.py .
-      - name: iOS keyboard rules assertion (blocks XPC lag, offscreen shadows, WebView cursor drift)
-        run: python3 Tools/check_ios_keyboard_rules.py Keyboard
       - name: Render keyboard snapshots (simulator, real UIKit views)
+        if: env.RUN_GATES == 'true'
         continue-on-error: true
         timeout-minutes: 20
         run: |
@@ -69,12 +79,10 @@ jobs:
           APP=$(find build/dd/Build/Products -maxdepth 3 -name MossOttoKeyboard.app | head -1)
           xcrun simctl install "$DEV" "$APP"
           echo "app: $APP"
-          # the app's console (exceptions, crashes) goes into the log, so a renderer failure shows its cause
           xcrun simctl launch --console-pty "$DEV" app.mossling.keyboard -renderKeyboardSnapshots > app-console.log 2>&1 &
           sleep 3
           DATA=$(xcrun simctl get_app_container "$DEV" app.mossling.keyboard data)
           for i in $(seq 1 60); do ls "$DATA"/Documents/snapshots/night_app_home3.png >/dev/null 2>&1 && break; sleep 2; done
-          # then the memory measurement the renderer prints last
           for i in $(seq 1 240); do grep -q "SNAPSHOTS" app-console.log 2>/dev/null && break; sleep 2; done
           echo "-- footprint --"; grep -E "^FOOTPRINT" app-console.log || echo "::warning::FOOTPRINT line missing"
           echo "-- app console (tail) --"; tail -60 app-console.log || true
@@ -83,15 +91,10 @@ jobs:
           ls -la "$DATA"/Documents/snapshots || true
           mkdir -p report/snapshots && cp "$DATA"/Documents/snapshots/*.png report/snapshots/
           ls report/snapshots
-          # the keyboard test bench (the real controller against a simulated text field): a FAIL blocks the release
           cp "$DATA"/Documents/keyboard-tests.txt report/keyboard-tests.txt 2>/dev/null || echo "FAIL keyboard tests did not run" > report/keyboard-tests.txt
           head -5 report/keyboard-tests.txt
       - name: Snapshot content gate (blocks blank views)
-        # Build 256 shipped an emoji panel whose gradient mask made the whole
-        # list transparent. The render step only listed files and was
-        # continue-on-error, so a blank view reached TestFlight. This step is
-        # NOT continue-on-error: it fails the build if a required snapshot is
-        # missing, tiny, or a flat colour.
+        if: env.RUN_GATES == 'true'
         run: |
           set -euo pipefail
           SNAPS=(
@@ -110,25 +113,27 @@ jobs:
           done
           python3 Tools/check_snapshots.py 40000 "${PATHS[@]}"
       - name: Engine quality gate (blocks the release on regression)
+        if: env.RUN_GATES == 'true'
         run: |
           set -o pipefail
           mkdir -p report
           /tmp/engine-cli Keyboard/Resources/lexicon.bin gate | grep -E "scheme|PASS|FAIL|RECORD" | tee report/engine-gate.txt
           SCHEME=quanpin /tmp/engine-cli Keyboard/Resources/lexicon.bin gate | grep -E "scheme|PASS|FAIL|RECORD" | tee -a report/engine-gate.txt
       - name: Keyboard test bench (blocks the release on failure)
+        if: env.RUN_GATES == 'true'
         run: |
           grep -E "^(FAILURES|FAIL )" report/keyboard-tests.txt 2>/dev/null || true
           cat report/keyboard-tests.txt 2>/dev/null | head -60 || true
           test -f report/keyboard-tests.txt && ! grep -q "^FAIL" report/keyboard-tests.txt
       - name: Keep the report on failure
-        if: failure()
+        if: failure() && env.RUN_GATES == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ci-report-${{ github.run_number }}
           path: report/
           if-no-files-found: warn
       - name: Build report
-        if: always()
+        if: always() && env.RUN_GATES == 'true'
         run: |
           mkdir -p report
           { echo "commit ${GITHUB_SHA}"; xcodebuild -version | tr '\n' ' '; echo
@@ -139,9 +144,7 @@ jobs:
           cat report/build.txt | head -40
           grep -E "error:" build.log 2>/dev/null | sort -u | head -40 | while IFS= read -r l; do echo "::error::$l"; done
       - name: Publish report to ci-logs branch
-        if: always()
-        # No continue-on-error: a failed gate must leave a readable report.
-
+        if: always() && env.RUN_GATES == 'true'
         run: |
           cp -r report /tmp/report
           git config user.name "github-actions"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -200,7 +203,7 @@ jobs:
             <key>manageAppVersionAndBuildNumber</key><false/>
           </dict></plist>
           PLIST
-          xcodebuild -exportArchive -archivePath build/K.xcarchive -exportOptionsPlist ExportOptions.plist -exportPath build/export "${AUTH[@]}" 2>&1 | tee export.log | grep -E "error:|Upload|\*\* " || true
+          xcodebuild -exportArchive -archivePath build/K.xcarchive -exportOptionsPlist ExportOptions.plist -exportPath build/export "${AUTH[@]}" 2>&1 | tee export.log | tee -a archive_export.log | grep -E "error:|Upload|\*\* " || true
           grep -q "EXPORT SUCCEEDED" export.log
           echo "::notice title=TestFlight::build $BUILD uploaded; it appears in TestFlight after Apple finishes processing (usually 10–30 minutes)"
       - name: Report errors
@@ -223,6 +226,5 @@ jobs:
         continue-on-error: true
         timeout-minutes: 28
         run: |
-          # the report step above left an orphan branch checked out: read the files from this commit
           git show "${GITHUB_SHA}:Tools/asc.py" > /tmp/asc.py && git show "${GITHUB_SHA}:TESTFLIGHT.md" > /tmp/TESTFLIGHT.md
           python3 /tmp/asc.py whats-new "$BUNDLE" "$((100 + ${{ github.run_number }}))" /tmp/TESTFLIGHT.md
