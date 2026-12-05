@@ -68,7 +68,6 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
     }
 
     private let idleStatusLabel = UILabel()
-    private let idleBottomHairline = CALayer()
     private let preeditDock = UIView()
     private let preeditClip = UIView()
     private let preedit = UILabel()
@@ -225,8 +224,6 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
         idleStatusLabel.isAccessibilityElement = false
         idleStatusLabel.isHidden = true
         addSubview(idleStatusLabel)
-        idleBottomHairline.isHidden = true
-        layer.addSublayer(idleBottomHairline)
         preeditDock.backgroundColor = Theme.preeditPillBg
         preeditDock.layer.borderWidth = 0
         preeditDock.layer.cornerCurve = .continuous
@@ -1197,9 +1194,6 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
             clearArmedPill.isHidden = true
             deletePreviewPill.isHidden = true
             idleStatusLabel.isHidden = true
-            CATransaction.begin(); CATransaction.setDisableActions(true)
-            idleBottomHairline.isHidden = true
-            CATransaction.commit()
             layoutIdleControls(height: h, edgeAlign: edgeAlign)
             let pillH = min(30, max(24, h - 10))
             let y = floor((h - pillH) / 2)
@@ -1235,13 +1229,6 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
             idleStatusLabel.textColor = Theme.secondaryText
             idleStatusLabel.frame = CGRect(x: 18, y: floor((h - 18) / 2), width: max(0, expandButton.frame.minX - 26), height: 18)
         }
-        CATransaction.begin(); CATransaction.setDisableActions(true)
-        idleBottomHairline.isHidden = !showIdleAnchor
-        if showIdleAnchor {
-            idleBottomHairline.backgroundColor = Theme.candidateDivider.resolvedColor(with: traitCollection).withAlphaComponent(0.55).cgColor
-            idleBottomHairline.frame = CGRect(x: 16, y: max(0, h - 0.5), width: max(0, bounds.width - 32), height: 0.5)
-        }
-        CATransaction.commit()
         let mSize = min(28, max(24, h - 12))
         let mostoSlotW: CGFloat = 38
         let mostoSlotX = expandButton.frame.minX - 6 - mostoSlotW
