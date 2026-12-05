@@ -1,0 +1,330 @@
+    iPhone 16 Pro (47076EB9-5427-4D3A-85CA-454592ACB077) (Shutdown) 
+    iPhone 16 Pro Max (9001C34B-37BD-4A20-9862-F35846808C34) (Shutdown) 
+    iPhone 16e (A6B43557-531D-4A64-BA96-A6937A2A531E) (Shutdown) 
+    iPhone 16 (C3C16630-7AE6-482B-AEEA-A3C11730F79F) (Shutdown) 
+    iPhone 16 Plus (72D0DE89-7F07-43BA-B248-FBCD4DABDA96) (Shutdown) 
+    iPhone SE (3rd generation) (A3544D99-73F3-40A9-97F1-C832C382D424) (Shutdown) 
+    iPhone 16 Pro (C5369E94-3EE1-4ED7-8C01-5D5E73BA924C) (Shutdown) 
+    iPhone 16 Pro Max (B041AEB8-BB4A-4EF4-99ED-D32F2EF50D7C) (Shutdown) 
+    iPhone 16e (C004D3D3-DD12-42E4-A0A3-52CDE2796FCD) (Shutdown) 
+    iPhone 16 (4838035C-12B0-429A-AA1F-DDC1B8559C01) (Shutdown) 
+    iPhone 16 Plus (E08072F2-D014-4C07-91D6-25357DD9F413) (Shutdown) 
+    iPhone SE (3rd generation) (E20A3CF5-2930-4AB7-8E94-B0226F185AFF) (Shutdown) 
+    iPhone 17 Pro (9F96EAE9-A982-4514-AB64-A0ABB4FD01AF) (Shutdown) 
+    iPhone 17 Pro Max (D3E06FC0-C89D-43A4-A091-634596392CB6) (Shutdown) 
+    iPhone Air (A330DD1E-FE29-4A9C-83B6-C291DB17DA28) (Shutdown) 
+    iPhone 17 (3FDE27EA-1CAD-4FB7-88E5-EEF5A78E1120) (Shutdown) 
+    iPhone 16 Pro (6D94CD76-5503-41C1-BB35-CA58C54C99E7) (Shutdown) 
+    iPhone 16 Pro Max (1D3E6FA8-4538-42F5-9DF6-62ABD52A5AB2) (Shutdown) 
+    iPhone 16e (4171A2C1-6788-452B-BEBC-72BD32A2BC9A) (Shutdown) 
+    iPhone 16 (3F20A7BC-4C8F-4697-BB6B-0D929D253FB9) (Shutdown) 
+::notice title=Simulator::7A2652BF-7906-405B-8874-BDCBE0DAEEE8
+app: build/dd/Build/Products/Debug-iphonesimulator/MossOttoKeyboard.app
+-- footprint --
+FOOTPRINT load + first decode 58.2 ms, warm p99 100.8 ms, max 389.2 ms; memory before 1044.1 MB, engine loaded +0.0 MB, after 400 decodes +-0.7 MB
+-- app console (tail) --
+PASS quanpin.one key left out: woxiangqumaidonxi → 我想去买东西
+PASS mixed.woyongiphonedazi → 我用iPhone打字
+PASS english.teh → the
+PASS english.delete undoes the correction
+PASS english.double space types a full stop
+PASS mixed.ok → OK
+PASS numbers.。 after a digit is a decimal point
+PASS predict.suggestions after 你好
+PASS predict.tap types the suggestion
+PASS emoji.蛋糕 offers 🎂 after the words
+PASS predict.a key ends the suggestions
+PASS predict.marks setup
+PASS predict.strip marks these as guesses
+PASS predict.a guess is never labelled as a correction
+PASS predict.thinking and shift/globe keep the suggestions
+PASS predict.a letter still ends the suggestions
+PASS moved.delete after moving the cursor deletes one character
+PASS mosto.tap mid-word commits the word first
+PASS t9.keys compose with the pinyin shown
+PASS t9.64426 → 你好
+PASS t9.重输 drops the keys
+PASS app.focusFamilyMember switches from about to companion and greets member
+PASS app.clearInput leaves undo chip
+PASS clearSwipe.discardComposition leaves clean field without stale undo chip
+PASS app.swipe left from delete clears composing keys into restorable undo chip
+PASS app.tapping undo chip restores cleared keys
+PASS cursor.100 pt / 0.5 s: 8 characters (build 225's steps), 2 ticks, 1 cursor mode
+PASS cursor.300 pt / 0.25 s: 80 characters (build 225's steps), 3 ticks (≤ 3), gaps 100,100 ms (≥ 100)
+PASS cursor.50 pt/s for 1.2 s: 5 characters (build 225's steps), 1 ticks, 1.1 a second (want 1.9 ± 1), at most 1 in a second
+PASS cursor.100 pt/s for 1.2 s: 10 characters (build 225's steps), 3 ticks, 3.1 a second (want 3.7 ± 1), at most 3 in a second
+PASS cursor.200 pt/s for 1.2 s: 24 characters (build 225's steps), 8 ticks, 7.4 a second (want 7.4 ± 1), at most 8 in a second
+PASS cursor.400 pt/s for 1.2 s: 51 characters (build 225's steps), 11 ticks, 9.7 a second (want 10.0 ± 1), at most 10 in a second
+PASS cursor.800 pt/s for 1.2 s: 172 characters (build 225's steps), 12 ticks, 10.3 a second (want 10.0 ± 1), at most 10 in a second
+PASS cursor.1200 pt/s for 1.2 s: 405 characters (build 225's steps), 12 ticks, 10.3 a second (want 10.0 ± 1), at most 10 in a second
+PASS cursor.2000 pt/s for 1.2 s: 685 characters (build 225's steps), 12 ticks, 10.1 a second (want 10.0 ± 1), at most 10 in a second
+PASS cursor.still 0.3 s, then 9.5 pt: 1 character(s), 1 tick
+PASS cursor.turning back: the first character back ticks (1 tick on the way back)
+PASS cursor.at the end: 0 characters and 0 ticks; back 60 pt: 5 characters, 2 ticks
+PASS cursor.drag on space while composing: no cursor mode, 0 ticks, the space goes in as before
+PASS feedback.table letter
+PASS feedback.table 九宫格 key
+PASS feedback.table space
+PASS feedback.table delete
+PASS feedback.table return
+PASS feedback.table shift
+PASS feedback.table candidate
+PASS feedback.table undo chip
+PASS feedback.table other characters shown
+PASS feedback.table other character chosen
+PASS feedback.table cursor mode
+PASS feedback.table cursor step
+PASS feedback.table cursor boundary
+PASS feedback.table word delete
+PASS feedback.table clear armed
+PASS feedback.table clear
+PASS feedback.table Mosto
+PASS feedback.inside the app: allowed
+PASS feedback.a: one light tap and a click
+SNAPSHOTS /Users/runner/Library/Developer/CoreSimulator/Devices/7A2652BF-7906-405B-8874-BDCBE0DAEEE8/data/Containers/Data/Application/C45F6AAB-12B1-4D36-8059-4657164B393B/Documents/snapshots
+app.mossling.keyboard: 19983
+-- crash reports --
+total 102912
+drwxr-xr-x  120 runner  staff    3840 Dec  5 11:50 .
+drwxr-xr-x    4 runner  staff     128 Dec  5 11:54 ..
+-rw-r--r--    1 runner  staff  373921 Dec  5 11:49 day_app_atlas.png
+-rw-r--r--    1 runner  staff  144398 Dec  5 11:50 day_app_enable.png
+-rw-r--r--    1 runner  staff  164967 Dec  5 11:49 day_app_home0.png
+-rw-r--r--    1 runner  staff  116137 Dec  5 11:49 day_app_home1.png
+-rw-r--r--    1 runner  staff  399313 Dec  5 11:49 day_app_home3.png
+-rw-r--r--    1 runner  staff  408889 Dec  5 11:50 day_app_launch.png
+-rw-r--r--    1 runner  staff  949834 Dec  5 11:50 day_app_notices.png
+-rw-r--r--    1 runner  staff  199430 Dec  5 11:49 day_app_privacy.png
+-rw-r--r--    1 runner  staff  504259 Dec  5 11:50 day_app_xiaohe.png
+-rw-r--r--    1 runner  staff  569199 Dec  5 11:49 day_clear_armed.png
+-rw-r--r--    1 runner  staff  550020 Dec  5 11:49 day_cleared_undo.png
+-rw-r--r--    1 runner  staff  307965 Dec  5 11:49 day_cursor_drag.png
+-rw-r--r--    1 runner  staff  564397 Dec  5 11:49 day_delete_clutch.png
+-rw-r--r--    1 runner  staff  566018 Dec  5 11:49 day_emoji.png
+-rw-r--r--    1 runner  staff  553686 Dec  5 11:49 day_en_autocorrect.png
+-rw-r--r--    1 runner  staff  408721 Dec  5 11:49 day_forced_idle.png
+-rw-r--r--    1 runner  staff  428895 Dec  5 11:49 day_forced_light.png
+-rw-r--r--    1 runner  staff  562158 Dec  5 11:49 day_forget_word.png
+-rw-r--r--    1 runner  staff  579502 Dec  5 11:49 day_globe_letters.png
+-rw-r--r--    1 runner  staff  572144 Dec  5 11:49 day_globe_numbers.png
+-rw-r--r--    1 runner  staff  498333 Dec  5 11:49 day_globe_numpad.png
+-rw-r--r--    1 runner  staff  556818 Dec  5 11:49 day_globe_t9.png
+-rw-r--r--    1 runner  staff  191418 Dec  5 11:49 day_grid.png
+-rw-r--r--    1 runner  staff  604653 Dec  5 11:49 day_land_emoji.png
+-rw-r--r--    1 runner  staff  618088 Dec  5 11:49 day_land_letters.png
+-rw-r--r--    1 runner  staff  610369 Dec  5 11:49 day_land_numbers.png
+-rw-r--r--    1 runner  staff  582701 Dec  5 11:49 day_land_t9.png
+-rw-r--r--    1 runner  staff  567675 Dec  5 11:49 day_letters_composing.png
+-rw-r--r--    1 runner  staff  560514 Dec  5 11:49 day_letters_english.png
+-rw-r--r--    1 runner  staff  614081 Dec  5 11:49 day_letters_guide_chord.png
+-rw-r--r--    1 runner  staff  596847 Dec  5 11:49 day_letters_guide.png
+-rw-r--r--    1 runner  staff  548652 Dec  5 11:49 day_letters_idle.png
+-rw-r--r--    1 runner  staff  563235 Dec  5 11:49 day_letters_predict.png
+-rw-r--r--    1 runner  staff  554961 Dec  5 11:49 day_letters_shift.png
+-rw-r--r--    1 runner  staff  572617 Dec  5 11:49 day_letters_undo.png
+-rw-r--r--    1 runner  staff  600718 Dec  5 11:49 day_longpress_comma.png
+-rw-r--r--    1 runner  staff  199302 Dec  5 11:49 day_mosto_kaomoji.png
+-rw-r--r--    1 runner  staff  547919 Dec  5 11:49 day_mosto_yawn.png
+-rw-r--r--    1 runner  staff  560223 Dec  5 11:49 day_numbers.png
+-rw-r--r--    1 runner  staff  558854 Dec  5 11:49 day_numpad_press_5.png
+-rw-r--r--    1 runner  staff  489159 Dec  5 11:49 day_numpad.png
+-rw-r--r--    1 runner  staff  433748 Dec  5 11:49 day_plain_appex_pill.png
+-rw-r--r--    1 runner  staff  427047 Dec  5 11:49 day_plain_composing.png
+-rw-r--r--    1 runner  staff  292162 Dec  5 11:49 day_plain_forced_idle.png
+-rw-r--r--    1 runner  staff  408692 Dec  5 11:49 day_plain_idle.png
+-rw-r--r--    1 runner  staff  424148 Dec  5 11:49 day_plain_numbers.png
+-rw-r--r--    1 runner  staff  435390 Dec  5 11:49 day_plain_numpad.png
+-rw-r--r--    1 runner  staff  464780 Dec  5 11:49 day_plain_t9.png
+-rw-r--r--    1 runner  staff  620160 Dec  5 11:49 day_press_comma_numbers.png
+-rw-r--r--    1 runner  staff  629856 Dec  5 11:49 day_press_g.png
+-rw-r--r--    1 runner  staff  609427 Dec  5 11:49 day_press_q.png
+-rw-r--r--    1 runner  staff  448814 Dec  5 11:49 day_settings_full.png
+-rw-r--r--    1 runner  staff  427244 Dec  5 11:49 day_settings_noaccess.png
+-rw-r--r--    1 runner  staff  437177 Dec  5 11:49 day_settings.png
+-rw-r--r--    1 runner  staff  552057 Dec  5 11:49 day_smart_space.png
+-rw-r--r--    1 runner  staff  567314 Dec  5 11:49 day_strip_scrolled.png
+-rw-r--r--    1 runner  staff  556822 Dec  5 11:49 day_symbols.png
+-rw-r--r--    1 runner  staff  558565 Dec  5 11:49 day_t9_composing.png
+-rw-r--r--    1 runner  staff  544153 Dec  5 11:49 day_t9_idle.png
+-rw-r--r--    1 runner  staff  364065 Dec  5 11:50 night_app_atlas.png
+-rw-r--r--    1 runner  staff  146205 Dec  5 11:50 night_app_enable.png
+-rw-r--r--    1 runner  staff  163603 Dec  5 11:50 night_app_home0.png
+-rw-r--r--    1 runner  staff  109691 Dec  5 11:50 night_app_home1.png
+-rw-r--r--    1 runner  staff  382213 Dec  5 11:50 night_app_home3.png
+-rw-r--r--    1 runner  staff  292072 Dec  5 11:50 night_app_launch.png
+-rw-r--r--    1 runner  staff  937587 Dec  5 11:50 night_app_notices.png
+-rw-r--r--    1 runner  staff  199567 Dec  5 11:50 night_app_privacy.png
+-rw-r--r--    1 runner  staff  501280 Dec  5 11:50 night_app_xiaohe.png
+-rw-r--r--    1 runner  staff  416054 Dec  5 11:49 night_clear_armed.png
+-rw-r--r--    1 runner  staff  392121 Dec  5 11:49 night_cleared_undo.png
+-rw-r--r--    1 runner  staff  269649 Dec  5 11:49 night_cursor_drag.png
+-rw-r--r--    1 runner  staff  409552 Dec  5 11:49 night_delete_clutch.png
+-rw-r--r--    1 runner  staff  554861 Dec  5 11:49 night_emoji.png
+-rw-r--r--    1 runner  staff  394756 Dec  5 11:49 night_en_autocorrect.png
+-rw-r--r--    1 runner  staff  734914 Dec  5 11:49 night_forced_idle.png
+-rw-r--r--    1 runner  staff  754769 Dec  5 11:49 night_forced_light.png
+-rw-r--r--    1 runner  staff  403767 Dec  5 11:49 night_forget_word.png
+-rw-r--r--    1 runner  staff  418114 Dec  5 11:49 night_globe_letters.png
+-rw-r--r--    1 runner  staff  411375 Dec  5 11:49 night_globe_numbers.png
+-rw-r--r--    1 runner  staff  379127 Dec  5 11:49 night_globe_numpad.png
+-rw-r--r--    1 runner  staff  434676 Dec  5 11:49 night_globe_t9.png
+-rw-r--r--    1 runner  staff  179145 Dec  5 11:49 night_grid.png
+-rw-r--r--    1 runner  staff  602089 Dec  5 11:49 night_land_emoji.png
+-rw-r--r--    1 runner  staff  443878 Dec  5 11:49 night_land_letters.png
+-rw-r--r--    1 runner  staff  434843 Dec  5 11:49 night_land_numbers.png
+-rw-r--r--    1 runner  staff  464176 Dec  5 11:49 night_land_t9.png
+-rw-r--r--    1 runner  staff  409814 Dec  5 11:49 night_letters_composing.png
+-rw-r--r--    1 runner  staff  402531 Dec  5 11:49 night_letters_english.png
+-rw-r--r--    1 runner  staff  457205 Dec  5 11:49 night_letters_guide_chord.png
+-rw-r--r--    1 runner  staff  438612 Dec  5 11:49 night_letters_guide.png
+-rw-r--r--    1 runner  staff  389723 Dec  5 11:49 night_letters_idle.png
+-rw-r--r--    1 runner  staff  405039 Dec  5 11:49 night_letters_predict.png
+-rw-r--r--    1 runner  staff  395425 Dec  5 11:49 night_letters_shift.png
+-rw-r--r--    1 runner  staff  414385 Dec  5 11:49 night_letters_undo.png
+-rw-r--r--    1 runner  staff  425875 Dec  5 11:49 night_longpress_comma.png
+-rw-r--r--    1 runner  staff  180086 Dec  5 11:49 night_mosto_kaomoji.png
+-rw-r--r--    1 runner  staff  389723 Dec  5 11:49 night_mosto_yawn.png
+-rw-r--r--    1 runner  staff  402459 Dec  5 11:49 night_numbers.png
+-rw-r--r--    1 runner  staff  417859 Dec  5 11:49 night_numpad_press_5.png
+-rw-r--r--    1 runner  staff  370397 Dec  5 11:49 night_numpad.png
+-rw-r--r--    1 runner  staff  315574 Dec  5 11:49 night_plain_appex_pill.png
+-rw-r--r--    1 runner  staff  310339 Dec  5 11:49 night_plain_composing.png
+-rw-r--r--    1 runner  staff  320435 Dec  5 11:49 night_plain_forced_idle.png
+-rw-r--r--    1 runner  staff  295281 Dec  5 11:49 night_plain_idle.png
+-rw-r--r--    1 runner  staff  309799 Dec  5 11:49 night_plain_numbers.png
+-rw-r--r--    1 runner  staff  307383 Dec  5 11:49 night_plain_numpad.png
+-rw-r--r--    1 runner  staff  344321 Dec  5 11:49 night_plain_t9.png
+-rw-r--r--    1 runner  staff  444143 Dec  5 11:49 night_press_comma_numbers.png
+-rw-r--r--    1 runner  staff  455681 Dec  5 11:49 night_press_g.png
+-rw-r--r--    1 runner  staff  442458 Dec  5 11:49 night_press_q.png
+-rw-r--r--    1 runner  staff  455116 Dec  5 11:49 night_settings_full.png
+-rw-r--r--    1 runner  staff  364107 Dec  5 11:49 night_settings_noaccess.png
+-rw-r--r--    1 runner  staff  365624 Dec  5 11:49 night_settings.png
+-rw-r--r--    1 runner  staff  394549 Dec  5 11:49 night_smart_space.png
+-rw-r--r--    1 runner  staff  408550 Dec  5 11:49 night_strip_scrolled.png
+-rw-r--r--    1 runner  staff  397873 Dec  5 11:49 night_symbols.png
+-rw-r--r--    1 runner  staff  447200 Dec  5 11:49 night_t9_composing.png
+-rw-r--r--    1 runner  staff  424895 Dec  5 11:49 night_t9_idle.png
+day_app_atlas.png
+day_app_enable.png
+day_app_home0.png
+day_app_home1.png
+day_app_home3.png
+day_app_launch.png
+day_app_notices.png
+day_app_privacy.png
+day_app_xiaohe.png
+day_clear_armed.png
+day_cleared_undo.png
+day_cursor_drag.png
+day_delete_clutch.png
+day_emoji.png
+day_en_autocorrect.png
+day_forced_idle.png
+day_forced_light.png
+day_forget_word.png
+day_globe_letters.png
+day_globe_numbers.png
+day_globe_numpad.png
+day_globe_t9.png
+day_grid.png
+day_land_emoji.png
+day_land_letters.png
+day_land_numbers.png
+day_land_t9.png
+day_letters_composing.png
+day_letters_english.png
+day_letters_guide_chord.png
+day_letters_guide.png
+day_letters_idle.png
+day_letters_predict.png
+day_letters_shift.png
+day_letters_undo.png
+day_longpress_comma.png
+day_mosto_kaomoji.png
+day_mosto_yawn.png
+day_numbers.png
+day_numpad_press_5.png
+day_numpad.png
+day_plain_appex_pill.png
+day_plain_composing.png
+day_plain_forced_idle.png
+day_plain_idle.png
+day_plain_numbers.png
+day_plain_numpad.png
+day_plain_t9.png
+day_press_comma_numbers.png
+day_press_g.png
+day_press_q.png
+day_settings_full.png
+day_settings_noaccess.png
+day_settings.png
+day_smart_space.png
+day_strip_scrolled.png
+day_symbols.png
+day_t9_composing.png
+day_t9_idle.png
+night_app_atlas.png
+night_app_enable.png
+night_app_home0.png
+night_app_home1.png
+night_app_home3.png
+night_app_launch.png
+night_app_notices.png
+night_app_privacy.png
+night_app_xiaohe.png
+night_clear_armed.png
+night_cleared_undo.png
+night_cursor_drag.png
+night_delete_clutch.png
+night_emoji.png
+night_en_autocorrect.png
+night_forced_idle.png
+night_forced_light.png
+night_forget_word.png
+night_globe_letters.png
+night_globe_numbers.png
+night_globe_numpad.png
+night_globe_t9.png
+night_grid.png
+night_land_emoji.png
+night_land_letters.png
+night_land_numbers.png
+night_land_t9.png
+night_letters_composing.png
+night_letters_english.png
+night_letters_guide_chord.png
+night_letters_guide.png
+night_letters_idle.png
+night_letters_predict.png
+night_letters_shift.png
+night_letters_undo.png
+night_longpress_comma.png
+night_mosto_kaomoji.png
+night_mosto_yawn.png
+night_numbers.png
+night_numpad_press_5.png
+night_numpad.png
+night_plain_appex_pill.png
+night_plain_composing.png
+night_plain_forced_idle.png
+night_plain_idle.png
+night_plain_numbers.png
+night_plain_numpad.png
+night_plain_t9.png
+night_press_comma_numbers.png
+night_press_g.png
+night_press_q.png
+night_settings_full.png
+night_settings_noaccess.png
+night_settings.png
+night_smart_space.png
+night_strip_scrolled.png
+night_symbols.png
+night_t9_composing.png
+night_t9_idle.png
+ALL PASS (364 checks)
+PASS xiaohe.marked shows the keys
+PASS xiaohe.space commits 你好
+PASS xiaohe.odd keys: keyil → 可以了
+PASS xiaohe.delete takes back one key

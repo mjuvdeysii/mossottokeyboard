@@ -1,0 +1,38 @@
+preedit: ni hao da jia   (129.3 ms)
+-33.40 你好大家 taps=8 
+-39.34 你好大假 taps=8 
+-39.34 你好大驾 taps=8 
+-43.36 拟好大家 taps=8 
+-43.83 你好打架 taps=8 
+-11.00 你好 taps=4 
+-19.42 你号 taps=4 
+-20.96 拟好 taps=4 
+ -9.72 你 taps=2 
+-13.35 尼 taps=2 
+-13.87 泥 taps=2 
+-13.98 拟 taps=2 
+-14.17 逆 taps=2 
+-14.32 腻 taps=2 
+-15.57 匿 taps=2 
+
+== words: n=1500  perfect-keys top1 == intended text: 1452  avg decode 0.50 ms
+   (σ=0.22, correction on, top1 == intended text: 94.9%)
+touch σ=0.22 key | key error rate 2.7% | top1 correction OFF 85.7%  ON 97.9% | ON top3 99.8% | items with mistyped keys recovered 191/215 | clean items broken by correction 8/1285
+touch σ=0.30 key | key error rate 12.0% | top1 correction OFF 51.7%  ON 90.5% | ON top3 97.6% | items with mistyped keys recovered 588/725 | clean items broken by correction 6/775
+
+== sentences: n=305  perfect-keys top1 == intended text: 256  avg decode 1.20 ms
+   (σ=0.22, correction on, top1 == intended text: 78.0%)
+touch σ=0.22 key | key error rate 2.7% | top1 correction OFF 64.9%  ON 90.5% | ON top3 96.4% | items with mistyped keys recovered 87/108 | clean items broken by correction 8/197
+touch σ=0.30 key | key error rate 12.3% | top1 correction OFF 15.4%  ON 67.9% | ON top3 82.3% | items with mistyped keys recovered 163/259 | clean items broken by correction 2/46
+== 九宫格 words: top1 77.1%  top3 94.1%  5.57 ms
+== 九宫格 sentences: top1 54.4%  top3 72.8%  23.56 ms
+== 中英混输 sentences: top1 70.0% (n=80)
+== first three readings differing only in their last character: 5 pairs with one-character last words, 25 in all
+== two keys wrong (one too many or left out, in each half): sentences top1 26.2%  top3 35.1%  (n=305)
+== corrections that say what changed: 100.0% (302 of 302)
+== one key missing: sentences top1 34.1%
+== one key too many: sentences top1 71.5%  top3 73.1%  (n=305)
+== touch adaptation (thumbs off-centre): unseen words 88.0% → 93.0% after 1000 words (offset -0.07, 0.11)
+== 自造词: alone top1 100.0% (n=127) | inside its sentence 97.6% (n=127)
+== learning: picks/sentence 1.06 | typed again 98.7% | unseen after learning 85.6% (nothing learned 83.7%)
+== English: clean words kept 100.0% | touch σ=0.22: as typed 83.8%, with autocorrect 99.4% (fixed 234/243), suggestions top3 99.9% | 0.07 ms
