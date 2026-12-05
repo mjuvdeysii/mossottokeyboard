@@ -589,8 +589,8 @@ struct CompanionSpecStrip: View {
     @Environment(\.colorScheme) private var colorScheme
 
     private let metrics: [(value: String, label: String)] = [
-        ("8,105 字", "国标全量字库"),
-        ("29.6 万+", "严选规范词典"),
+        ("2.79 万字", "全量汉字字库"),
+        ("31.6 万+", "十年精校词典"),
         ("0 KB", "云端联网上传"),
     ]
 
@@ -1545,7 +1545,7 @@ private struct MostoStoryCard: View {
                 Text("为什么从零重写一把纯离线键盘")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(MossOttoStyle.inkPrimary)
-                Text("手机上陪伴时间最长的界面，是每天升起数百次的键盘。我们从零打磨触点几何纠错与 28 MB 零脏页本机离线引擎，只为把安静、准确与零联网边界还给每一次敲击。")
+                Text("手机上陪伴时间最长的界面，是每天升起数百次的键盘。我们从零打磨触点几何纠错与 28.5 MB 零脏页本机离线引擎，只为把安静、准确与零联网边界还给每一次敲击。")
                     .font(.caption)
                     .foregroundStyle(MossOttoStyle.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)

@@ -11,13 +11,13 @@
 
 由 **磨石工坊 · Mosto Works** 出品的纯离线 iOS 中英文自定义输入法：以 **标准全拼（26 键）与单手九宫格（T9）** 为主角、内置可选双拼方案，核心是 **按触点几何位置的整句自动纠错** —— 点偏到相邻键、漏按、多按或换位时，结合手指落点概率与本机双段语言模型，把首选自然扶正为最可能想打的词句。
 
-## 核心能力与工程基线（v1.0 / R135）
+## 核心能力与工程基线（v1.0 / R136）
 
 | 项目 | 说明 |
 |---|---|
 | 主角方案 | 开箱即用标准 **26 键全拼**（含简拼、半截音节、中英混输）与 **单手九宫格（T9）**；设置内提供可选双拼方案（兼容小鹤键位规则）及伴侣 App 键位练习；所有方案均共享触点自动纠错 |
 | 触点自动纠错 | 高斯触点模型 + 本机词库与语言模型联合解码；支持邻键误触、句中/句末多按、漏按与相邻键换位自动扶正；纠错生效时首选呈现轻量底色与 2pt 微光条，空格上屏后候选栏左侧保留 `↩` 一键撤回芯片（点它或立刻按退格即可还原原字母） |
-| 离线词库与语言模型 | 全部离线资源精炼至 **28 MB**（`Keyboard/Resources`，`MAP_SHARED` 零脏页内存映射）：单字底座 100% 遵循国家标准 **《通用规范汉字表》（GF 0011-2013，全量 8,105 字：一级 3,500 / 二级 3,000 / 三级 1,605）**；`lexicon.bin` **8.35 MiB**（`XHLX v4`，414 音节 / **296,462** 条严选 `1–4` 字词典词目与成语，`>= 5` 字词条为 `0`，覆盖 2024–2026 年度字词与时代新词）；`grammar.gram` **16.00 MiB** 8-bit 量化双段语言模型 `Mosto::GramV2`（整句统一经 `1–4` 字维特比动态切分）；`english.bin` **3.70 MiB** 英文词表 |
+| 离线词库与语言模型 | 全部离线资源精炼至 **28.5 MB**（`Keyboard/Resources`，`MAP_SHARED` 零脏页内存映射）：单字以国家标准 **《通用规范汉字表》（GF 0011-2013，8,105 字三级字表）** 为核心分级底座，并全量收录 iOS 原生可渲染扩展汉字共 **27,940 字**（涵盖姓名生僻字、方言字、化学元素字及俗字，编译期剔除缺字形死字，单音节输入直通全字）；`lexicon.bin` **8.83 MiB**（`XHLX v4`，414 音节 / **316,688** 条精校 `1–4` 字词条，`>= 5` 字词条为 `0`，完整覆盖 2016–2026 十年沉淀词汇、六大商用支柱与多音地名正俗双读，并对成人口语实施纠错与联想三隔离）；`grammar.gram` **16.00 MiB** 8-bit 量化双段语言模型 `Mosto::GramV2`；`english.bin` **3.70 MiB** 英文词表 |
 | 商用上置预编辑与展开网格 | 中文组字态在锁死总高（竖屏 `258 pt` / 横屏 `198 pt`）内切换为 `50 pt` / `46 pt` 双层顶栏：**实时输入字符紧贴第一候选词正上方**，下层全宽展示高密度候选条并支持原生惯性横滑、向下轻拉展开完整网格；展开态内置音节前缀筛选条、底部「全部 / 词组 / 单字」三态切换、等宽 7 列单字网格及长按多字词组「以词定字」 |
 | 个人习惯与衰减 | 本机记录选过的词组、多段句子衔接与每键独立触点偏移，配合 30 天时间衰减防止旧词长期霸榜；支持自造词完整拼写与声母简拼直出；长按候选词即可一键忘词 |
 | 8 格主控台与单手模式 | 顶栏齿轮直达 8 格（2x4）硬件主控台，一键切换输入方案、26/9 键、单手模式（84% 竖屏左右贴边，候选栏与面板同步对齐）、纯字母 ABC 零干预模式、模糊音、触感反馈与外观 |
@@ -46,7 +46,7 @@ Mosto键盘应用代码、解码算法与视觉资产为 **磨石工坊 · Mosto
 
 内置离线数据全部采用宽松开放许可或署名许可（零 Copyleft / GPL），完整许可文本见 `ThirdParty/`、官网 [notices.html](https://mostoworks.com/keyboard/notices.html) 与 App「关于 › 第三方致谢与合规声明」：
 
-- 国家标准汉字分级字库与 1–4 字规范词库：单字全量采用《通用规范汉字表》（国发〔2013〕23号 / GF 0011-2013，8,105 字三级字表），拼音校核采用 [mozillazg pinyin-data / phrase-pinyin-data](https://github.com/mozillazg/phrase-pinyin-data)（MIT），经 `Tools/build_lexicon.rb`、`Tools/build_grammar.rb` 与 `Tools/verify_lexicon.rb` 离线构建与二进制门禁校验；
+- 国家标准汉字分级底座与 27,940 字全量可渲染汉字词库：单字核心分级采用《通用规范汉字表》（国发〔2013〕23号 / GF 0011-2013，8,105 字三级字表）并扩展收录 Unicode Unihan / CLDR 可渲染汉字至 27,940 字，拼音校核采用 [mozillazg pinyin-data / phrase-pinyin-data](https://github.com/mozillazg/phrase-pinyin-data)（MIT），经 `Tools/build_unihan_ext.rb`、`Tools/build_commercial_r136.rb`、`Tools/build_lexicon.rb`、`Tools/build_grammar.rb` 与 `Tools/verify_lexicon.rb` 离线构建与二进制门禁校验；
 - 英文词表（中英混输与英文纠错）：来自 SymSpell `frequency_dictionary_en_82_765`（MIT，基于 Google Books Ngram CC BY 3.0 与 SCOWL），生成脚本见 `Tools/build_english.py` 与 `Tools/build_english_bin.py`；
 - 表情与检索词元数据：[Emojibase](https://github.com/milesj/emojibase)（MIT）与 [Unicode CLDR](https://github.com/unicode-org/cldr)（Unicode-3.0）。
 

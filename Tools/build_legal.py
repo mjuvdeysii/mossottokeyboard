@@ -36,11 +36,11 @@ VERBATIM_THIRD_PARTY_TEXTS = [
 NOTICE_COMPONENTS = [
     {
         "id": "tghz-2013",
-        "name": "通用规范汉字表（国家标准全量分级字库）",
-        "package_name": "GF 0011-2013 · 8,105 字三级字表",
+        "name": "通用规范汉字表与全量可渲染汉字库",
+        "package_name": "GF 0011-2013 · 8,105 字分级 + 27,940 全字库",
         "author": "国务院 · 教育部 · 国家语言文字工作委员会",
         "license_tag": "Public Standard",
-        "summary": "采用国家正式颁布的《通用规范汉字表》全量 8,105 字（一级 3,500 字、二级 3,000 字、三级 1,605 字）构建分级单字底座，并严格以规范词典 2 至 4 字词目及成语构建词库。",
+        "summary": "以国家正式颁布的《通用规范汉字表》8,105 字三级字表为分级底座，扩展覆盖 27,940 个 iOS 原生可渲染汉字，并构建 31.6 万+ 精校 1 至 4 字现代词库与成语。",
         "source_url": "https://www.moe.gov.cn/",
         "license_url": "https://www.gov.cn/zwgk/2013-08/19/content_2469793.htm",
         "verbatim_license": VERBATIM_THIRD_PARTY_TEXTS[0],
@@ -230,7 +230,7 @@ DOCS = [
                 [
                     "Mosto键盘坚持完全本机计算、不依赖云端词库。本应用的核心解码器、触点纠错模型与交互视觉为开发者原创作品；离线词库、语言统计与表情元数据基于以下宽松许可的开放数据项目合规整理与署名致谢（不含任何传染性开源许可数据）：",
                     [
-                                                "通用规范汉字表（国发〔2013〕23号 / GF 0011-2013，官方公报：https://www.gov.cn/zwgk/2013-08/19/content_2469793.htm）：提供全量 8,105 字三级国家标准规范汉字底座（一级常用字 3,500 字、二级次常用字 3,000 字、三级专门用字 1,605 字），词库严格收敛于 1 至 4 字规范词典词目与成语，配合 16.0 MB 8-bit 量化双段语言模型实现整句维特比切分。",
+                                                "通用规范汉字表（国发〔2013〕23号 / GF 0011-2013，官方公报：https://www.gov.cn/zwgk/2013-08/19/content_2469793.htm）：提供 8,105 字三级国家标准规范汉字分级底座（一级 3,500 字、二级 3,000 字、三级 1,605 字），并扩展覆盖 27,940 个 iOS 原生可渲染汉字与 31.6 万+ 精校 1 至 4 字词条，配合 16.0 MB 8-bit 量化双段语言模型实现整句维特比切分。",
                         "汉字与词语拼音数据（pinyin-data / phrase-pinyin-data，作者 mozillazg，源码：https://github.com/mozillazg/pinyin-data、https://github.com/mozillazg/phrase-pinyin-data）：提供标准单字与多音词组普通话拼音校核数据（MIT）。",
                         "SymSpell 英文词频表（frequency_dictionary_en_82_765，作者 Wolf Garbe，源码：https://github.com/wolfgarbe/SymSpell）：提供英文基础词频统计（MIT），其上游结合 Google Books Ngram（CC-BY-3.0：https://creativecommons.org/licenses/by/3.0/）与 SCOWL 词表（宽松许可），用于英文纠错与中英混输候选排序。",
                         "Emojibase（作者 Miles Johnson，源码：https://github.com/milesj/emojibase）：提供标准 Unicode Emoji 列表、分组与版本元数据（MIT）。",
@@ -672,7 +672,7 @@ def render_index_html():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mosto键盘 · 纯离线全拼九宫格精准中文输入法</title>
-<meta name="description" content="Mosto键盘是磨石工坊 · Mosto Works 出品的纯离线 iOS 中英文输入法，支持全拼、单手九宫格与可选双拼方案，内置国标 8,105 全量字库与 29.6 万+ 规范词典，零联网、零读剪贴板。">
+<meta name="description" content="Mosto键盘是磨石工坊 · Mosto Works 出品的纯离线 iOS 中英文输入法，支持全拼、单手九宫格与可选双拼方案，内置 2.79 万字全量汉字字库与 31.6 万+ 十年精校词典，零联网、零读剪贴板。">
 <link rel="canonical" href="https://mostoworks.com/keyboard/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="磨石工坊 · Mosto Works">
@@ -782,15 +782,15 @@ details p{{margin:8px 0 0;color:var(--sub);font-size:14.5px}}
         <span class="pill">全拼 · 九宫格 · 可选双拼方案 · 免完全访问</span>
       </div>
       <h1>把每天触碰最多次的屏幕，打磨到硬件级准度</h1>
-      <p>Mosto键盘由磨石工坊 · Mosto Works 打造，是一款 100% 本机离线的 iOS 输入法。开箱即用标准 26 键全拼与单手九宫格，严格采用国家标准《通用规范汉字表》全量 8,105 字三级字库、29.6 万+ 严选规范词典词目与成语及 16.0 MB 双段语言模型，支持触点纠错、候选下拉按音节筛选与长按以词定字，零联网、零读取剪贴板。</p>
+      <p>Mosto键盘由磨石工坊 · Mosto Works 打造，是一款 100% 本机离线的 iOS 输入法。开箱即用标准 26 键全拼与单手九宫格，内置 27,940 字全量可渲染汉字字库（含国标 8,105 字三级分级底座）、31.6 万+ 十年精校词典与成语及 16.0 MB 双段语言模型，支持触点纠错、候选下拉按音节筛选与长按以词定字，零联网、零读取剪贴板。</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="#support">三步启用指引与支持</a>
         <a class="btn btn-secondary" href="#features">查看核心能力</a>
         <a class="btn btn-secondary" href="privacy.html">隐私承诺</a>
       </div>
       <div class="spec-strip" aria-label="离线引擎规格">
-        <div class="spec-cell"><div class="spec-val">8,105 字</div><div class="spec-lbl">国标全量字库</div></div>
-        <div class="spec-cell"><div class="spec-val">29.6 万+</div><div class="spec-lbl">严选规范词典</div></div>
+        <div class="spec-cell"><div class="spec-val">2.79 万字</div><div class="spec-lbl">全量汉字字库</div></div>
+        <div class="spec-cell"><div class="spec-val">31.6 万+</div><div class="spec-lbl">十年精校词典</div></div>
         <div class="spec-cell"><div class="spec-val">0 KB</div><div class="spec-lbl">云端联网上传</div></div>
       </div>
     </div>
@@ -854,7 +854,7 @@ details p{{margin:8px 0 0;color:var(--sub);font-size:14.5px}}
     <article class="card">
       <div class="icon-box">纠</div>
       <h3>触点几何自动纠错</h3>
-      <p>结合真实落点偏移与 28 MB 精炼离线语言资源（国标 8,105 字三级全量字表、29.6 万条 1–4 字规范词典词库与 16.0 MB 双段量化模型），扶正邻键误触、多按、漏按与换位，空格后一键撤回。</p>
+      <p>结合真实落点偏移与 28.5 MB 精炼离线语言资源（27,940 字全量可渲染汉字字库、31.6 万+ 条 1–4 字十年精校词典与 16.0 MB 双段量化模型），扶正邻键误触、多按、漏按与换位，空格后一键撤回。</p>
     </article>
     <article class="card">
       <div class="icon-box">隐</div>

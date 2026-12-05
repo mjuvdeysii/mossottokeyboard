@@ -115,7 +115,7 @@ final class EngineHost {
                 && CTFontGetGlyphsForCharacters(fallback, utf16, &glyphs, utf16.count)
                 && !glyphs.isEmpty && glyphs[0] != 0
             Self.readingsLock.lock()
-            if Self._renderableGlyphCache.count < 2048 { Self._renderableGlyphCache[v] = ok }
+            if Self._renderableGlyphCache.count < 4096 { Self._renderableGlyphCache[v] = ok }
             Self.readingsLock.unlock()
             if !ok { return false }
         }

@@ -1388,7 +1388,7 @@ final class CandidateBarView: UIView, UIScrollViewDelegate, UIGestureRecognizerD
         var sum: CGFloat = 0
         for scalar in text.unicodeScalars {
             let v = scalar.value
-            if v >= 0x4E00 && v <= 0x9FFF {
+            if (v >= 0x3400 && v <= 0x9FFF) || (v >= 0x20000 && v <= 0x323AF) {
                 sum += table.cjk
             } else if v >= 0x20 && v <= 0x7E {
                 sum += table.ascii[Int(v - 0x20)]

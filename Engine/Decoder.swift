@@ -175,6 +175,17 @@ public final class Decoder {
     static func t9Code(_ letters: String) -> String { String(letters.map { Tap.t9Digit($0) }) }
     /// First readings whose fully spelled keys bring the live date / time / weekday (九宫格).
     static let t9LiveWords: [String: String] = ["日期": "riqi", "时间": "shijian", "星期": "xingqi"]
+    /// Explicit adult profanity & vulgar slang: unlocked on exact typing (`!corrected`),
+    /// strictly isolated from spatial/typo auto-correction (`corrected == true`) and proactive next-word predictions.
+    static let adultUncensoredWords: Set<String> = [
+        "卧槽", "我操", "我草", "牛逼", "傻逼", "煞笔", "妈的", "他妈的", "你妈的", "去你的",
+        "滚蛋", "滚犊子", "操蛋", "狗屁", "放屁", "放狗屁", "装逼", "苦逼", "撕逼", "二逼", "懵逼", "一脸懵逼",
+        "草泥马", "尼玛", "王八蛋", "混蛋", "混账", "畜生", "人渣", "贱人", "绿茶婊", "心机婊", "婊子",
+        "傻叉", "傻缺", "憨批", "妈蛋", "去死", "找死", "脑残", "智障",
+    ]
+    static let adultTabooChars: Set<String> = [
+        "屌", "屄", "肏", "婊", "娼", "妓", "尻", "𨳒", "𨳊",
+    ]
     /// 全拼: cost of a syllable typed as its initial only (简拼), and of a half-typed last syllable.
     public var abbreviationPenalty = 6.0
     public var prefixPenalty = 0.4
@@ -1494,7 +1505,17 @@ public final class Decoder {
         var result: [Candidate] = []
         var resultEdges: [[Edge]] = []
         var seen = Set<String>()
+        func hasCorrectedProfanity(_ c: Candidate, _ es: [Edge]) -> Bool {
+            guard c.corrected else { return false }
+            if Self.adultUncensoredWords.contains(c.text) || Self.adultTabooChars.contains(c.text) { return true }
+            for e in es where e.corrected {
+                let w = text(e)
+                if Self.adultUncensoredWords.contains(w) || Self.adultTabooChars.contains(w) { return true }
+            }
+            return false
+        }
         func add(_ c: Candidate, _ es: [Edge]) {
+            if hasCorrectedProfanity(c, es) { return }
             if seen.insert(c.text).inserted { result.append(c); resultEdges.append(es) }
         }
 
@@ -1793,6 +1814,28 @@ public final class Decoder {
                 for ei in list {
                     let e = edges[ei]
                     add(candidate([e], tapCount: end, corrected: e.corrected, score: e.score), [e])
+                }
+            }
+        }
+
+        // R136 Full-Hanzi Single-Syllable Pass-Through: when all taps spell an exact single syllable, expose
+        // every remaining renderable character of that syllable after the 120-cap lattice candidates so rare,
+        // naming, dialect, and archaic characters remain 100% reachable with zero multi-syllable Viterbi cost.
+        let exactSingleSpans = spansFrom[0]
+            .filter { $0.end == n && $0.kind == 0 && !$0.corrected }
+            .sorted { $0.spatial != $1.spatial ? $0.spatial > $1.spatial : syllableWeight[Int($0.id)] > syllableWeight[Int($1.id)] }
+        if !exactSingleSpans.isEmpty {
+            for sp in exactSingleSpans {
+                let spellKeys: [Character] = keypad ? [] : Array(spelling(of: sp.id))
+                for idx in lexicon.singles(sp.id) {
+                    let e = lexicon.entry(idx)
+                    let txt = lexicon.text(e)
+                    guard !seen.contains(txt) else { continue }
+                    var c = Candidate(text: txt, tapCount: n, syllables: [sp.id], corrected: false,
+                                      score: Double(e.score) / 100 - wordPenalty + sp.spatial)
+                    c.intendedKeys = spellKeys
+                    c.lastWordLength = 1
+                    add(c, [])
                 }
             }
         }
@@ -2397,6 +2440,7 @@ public final class Decoder {
             }
         }
         for (t, _) in scored.sorted(by: { $0.1 > $1.1 }) where !out.contains(t) { out.append(t) }
+        out.removeAll { Self.adultUncensoredWords.contains($0) || Self.adultTabooChars.contains($0) }
         return Array(out.prefix(limit))
     }
     public var predictionMinWord = 7.2

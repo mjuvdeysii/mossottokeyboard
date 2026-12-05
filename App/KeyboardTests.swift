@@ -198,6 +198,7 @@ enum KeyboardTests {
         r129T9NativePinyinBarAndNoInitialGuessingGate(window)
         r132NineKeyPolishGate(window)
         r135SkeletonLexiconAndTopPreeditGate(window)
+        r136CommercialFullHanziAndDecadeLexiconGate(window)
         fuzz(window)
         KeyboardSettings.shared.scheme = saved.0; KeyboardSettings.shared.pinyinGrid = saved.1; KeyboardSettings.shared.english = saved.2
         report.insert(failures == 0 ? "ALL PASS (\(report.count) checks)" : "FAILURES \(failures)", at: 0)
@@ -5746,9 +5747,9 @@ enum KeyboardTests {
         let tghzMisses = tghzProbes.filter { !uniqueSingles.contains($0) }
         let tiers = lex.standardCharCountsByTier
         let singlesOk = tiers.level1 == 3500 && tiers.level2 == 3000 && tiers.level3 == 1605
-            && uniqueSingles.count >= 8105 && uniqueSingles.count <= 8120 && tghzMisses.isEmpty
+            && uniqueSingles.count >= 27500 && tghzMisses.isEmpty
         log(singlesOk,
-            "r124.Lexicon enforces full national standard TGHZ-8105 3-tier inventory (3500/3000/1605)",
+            "r124.Lexicon enforces full national standard TGHZ-8105 3-tier inventory (3500/3000/1605) plus full renderable Unihan",
             "tiers=\(tiers) uniqueSingles=\(uniqueSingles.count) misses=\(tghzMisses)")
 
         // 2. Compulsory-education idioms & adult/workplace/life genuine 2/3/4/5-char words hit Top-1
@@ -6452,6 +6453,103 @@ enum KeyboardTests {
         } else {
             log(false, "r135.top-preedit controller setup", "engine did not load")
         }
+    }
+
+    // MARK: - R136: Full iOS-Renderable Unihan (27,900+ Chars), Profanity Three-Way Isolation & 2016-2026 Commercial Lexicon
+
+    static func r136CommercialFullHanziAndDecadeLexiconGate(_ window: UIWindow) {
+        _ = window
+        let bundle = KeyboardViewController.resourceBundle
+        guard let lexPath = bundle.path(forResource: "lexicon", ofType: "bin"),
+              let lex = try? Lexicon(path: lexPath) else {
+            log(false, "r136.setup", "lexicon load failed")
+            return
+        }
+        let dec = Decoder(lexicon: lex)
+        if let gPath = bundle.path(forResource: "grammar", ofType: "gram") {
+            dec.grammar = try? Grammar(path: gPath)
+        }
+        dec.scheme = .quanpin
+        func taps(_ s: String) -> [Tap] { s.map { Tap.exact($0) } }
+
+        // 1. Full iOS-renderable Unihan single-character reachability (> 27,500 chars; > 500 chars on single syllable 'yi')
+        var uniqueSingles = Set<String>()
+        for s in 0..<lex.syllables.count {
+            for idx in lex.singles(UInt16(s)) {
+                uniqueSingles.insert(lex.text(lex.entry(idx)))
+            }
+        }
+        let yiCands = dec.decode(taps("yi")).candidates.filter { $0.text.count == 1 && !$0.isEnglish }
+        let charProbes: [(String, String)] = [
+            ("ge", "嘅"), ("di", "哋"), ("zuo", "咗"), ("mao", "冇"), ("wen", "揾"),
+            ("xi", "係"), ("biao", "嫑"), ("biang", "𰻝"), ("cei", "烢"), ("ao", "鿫"),
+            ("tian", "鿬"), ("da", "龘"), ("zhe", "𪚥"), ("diao", "屌"), ("bi", "屄"), ("cao", "肏"),
+        ]
+        let charMisses = charProbes.compactMap { py, ch -> String? in
+            let found = dec.decode(taps(py)).candidates.contains { $0.text == ch }
+            return found ? nil : "\(py):\(ch)"
+        }
+        log(uniqueSingles.count >= 27500 && yiCands.count >= 500 && charMisses.isEmpty,
+            "r136.Full iOS-renderable Unihan inventory (27,900+ chars) & single-syllable pass-through hold",
+            "singles=\(uniqueSingles.count) yi=\(yiCands.count) charMiss=\(charMisses)")
+
+        // 2. Adult profanity Three-Way Isolation: exact typing works; typo autocorrection & proactive predictions never leak
+        let exactAdult: [(String, String)] = [
+            ("wocao", "卧槽"), ("niubi", "牛逼"), ("shabi", "傻逼"),
+            ("made", "妈的"), ("tamade", "他妈的"), ("gundan", "滚蛋"),
+        ]
+        let exactMisses = exactAdult.compactMap { py, want -> String? in
+            let top3 = dec.decode(taps(py)).candidates.prefix(3).map(\.text)
+            return top3.contains(want) ? nil : "\(py)->\(top3)"
+        }
+        let model = SpatialModel.standard()
+        func slip(_ intended: String, pos: Int, hit: Character) -> [Tap] {
+            let chars = Array(intended)
+            return chars.enumerated().map { idx, ch in
+                guard idx == pos, let (ix, iy) = model.center(of: ch), let (tx, ty) = model.center(of: hit) else {
+                    if let (cx, cy) = model.center(of: ch) { return model.tap(x: cx, y: cy, hitKey: ch) }
+                    return Tap.exact(ch)
+                }
+                return model.tap(x: ix + 0.75 * (tx - ix), y: iy + 0.75 * (ty - iy), hitKey: hit)
+            }
+        }
+        // Typing "shabu" with 'u' slipped toward 'i' or "wocai" with 'i' slipped toward 'o' must NEVER autocorrect to profanity
+        let slipShabu = dec.decode(slip("shabi", pos: 4, hit: "u")).candidates
+        let slipWocai = dec.decode(slip("wocao", pos: 4, hit: "i")).candidates
+        let noTypoProfanity = !slipShabu.contains(where: { $0.corrected && Decoder.adultUncensoredWords.contains($0.text) })
+            && !slipWocai.contains(where: { $0.corrected && Decoder.adultUncensoredWords.contains($0.text) })
+        let predLeak = ["你真", "真是", "他", "我"].flatMap { ctx in
+            dec.predictions(after: Array(ctx), limit: 12).filter {
+                Decoder.adultUncensoredWords.contains($0) || Decoder.adultTabooChars.contains($0)
+            }
+        }
+        log(exactMisses.isEmpty && noTypoProfanity && predLeak.isEmpty,
+            "r136.Adult colloquialisms work on exact keys while Three-Way Isolation blocks typo/prediction leaks",
+            "exactMiss=\(exactMisses) noTypo=\(noTypoProfanity) predLeak=\(predLeak)")
+
+        // 3. 2016-2026 decade vocabulary, 6 commercial pillars & polyphone dual-readings
+        let top1Cases: [(String, String)] = [
+            ("gongjiangjingshen", "工匠精神"), ("honghuangzhili", "洪荒之力"), ("chiguaqunzhong", "吃瓜群众"),
+            ("duansheli", "断舍离"), ("juexingniandai", "觉醒年代"), ("xuegaocike", "雪糕刺客"),
+            ("jingshenneihao", "精神内耗"), ("caotaibanzi", "草台班子"), ("aositawei", "奥司他韦"),
+            ("bawangchaji", "霸王茶姬"), ("biangbiangmian", "𰻝𰻝面"), ("fanggezi", "放鸽子"),
+            ("qinghuadaxue", "清华大学"), ("xieheyiyuan", "协和医院"), ("wulumuqi", "乌鲁木齐"),
+        ]
+        let top1Misses = top1Cases.compactMap { py, want -> String? in
+            let got = dec.decode(taps(py)).candidates.first?.text ?? ""
+            return got == want ? nil : "\(py)->\(got)"
+        }
+        let polyCases: [(String, String)] = [
+            ("luan", "六安"), ("liuan", "六安"), ("shanxian", "单县"), ("danxian", "单县"),
+            ("panyu", "番禺"), ("fanyu", "番禺"), ("dashilan", "大栅栏"), ("dazhalan", "大栅栏"),
+        ]
+        let polyMisses = polyCases.compactMap { py, want -> String? in
+            let top3 = dec.decode(taps(py)).candidates.prefix(3).map(\.text)
+            return top3.contains(want) ? nil : "\(py)->\(top3)"
+        }
+        log(top1Misses.isEmpty && polyMisses.isEmpty,
+            "r136.2016-2026 decade vocabulary, 6 commercial pillars & polyphone dual-readings hold",
+            "top1Miss=\(top1Misses) polyMiss=\(polyMisses)")
     }
 }
 

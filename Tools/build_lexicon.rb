@@ -2,28 +2,31 @@
 # encoding: UTF-8
 # frozen_string_literal: true
 
-# Mosto Keyboard — Clean-Room XHLX v4 Lexicon Compiler (Tools/build_lexicon.rb)
+# Mosto Keyboard — Clean-Room XHLX v4 Commercial Full-Hanzi Lexicon Compiler (Tools/build_lexicon.rb)
 #
 # Architecture & Standards:
-# 1. Single-character inventory: 100%《通用规范汉字表》(国发〔2013〕23号, 8,105 characters:
-#    Level 1 = 3,500, Level 2 = 3,000, Level 3 = 1,605) + 5 syllable-completeness anchors
-#    (〇, 𰻝, 𤭢, 覅, 挼). Zero unstandardized Xinhua ~19k rare glyph bloat.
-# 2. Multi-character inventory: strictly 2..4-character genuine dictionary headwords and
-#    established idioms composed 100% of TGHZ-8105 characters. Zero >= 5-char entries
-#    (longer expressions segment cleanly via Viterbi + Mosto::GramV2).
-# 3. Anti-garbage filter: purges web-scraped clause glue, pronoun+verb fragments,
-#    unlexicalized particle tails, and synthetic test probes.
-# 4. 2024–2026 annual characters & buzzwords integrated from Tools/data/annual_buzzwords_2026.tsv.
-# 5. Embedded 4-byte-aligned "TGHZ" binary metadata block for O(log N) tier & serial lookup.
+# 1. Single-character inventory (~27,939 iOS-renderable Hanzi, zero tofu & zero censorship):
+#    - 100%《通用规范汉字表》(国发〔2013〕23号, 8,105 characters: Level 1 = 3,500, Level 2 = 3,000, Level 3 = 1,605)
+#    - 19,834 extended iOS PingFang-renderable Unihan characters across BMP, CJK Ext A, and CJK Ext B..I
+#      (Tools/data/unihan_pingfang_ext.tsv: naming/household chars, Cantonese/Wu/SW dialect chars, chemical elements,
+#      archaic variants, and uncensored anatomical/vulgar single chars; dead LastResort tofu excluded at build time).
+# 2. Multi-character inventory: strictly 2..4-character genuine dictionary headwords, idioms, 2016–2026 settled
+#    decade vocabulary, six commercial IME pillars (geography, medical/meds, apps/brands/food, civic/universities,
+#    colloquialisms/sayings, polyphone dual-readings), and adult colloquialisms. Zero >= 5-char entries.
+# 3. Anti-garbage filter: purges web-scraped clause glue, pronoun+verb fragments, and synthetic test probes.
+# 4. Embedded 4-byte-aligned "TGHZ" binary metadata block for O(log N) tier & serial lookup.
 
 require "optparse"
 require "set"
 
 ROOT = File.expand_path("..", __dir__)
-DEFAULT_TGHZ_TSV  = File.join(ROOT, "Tools", "data", "tghz_2013_8105.tsv")
-DEFAULT_BUZZ_TSV  = File.join(ROOT, "Tools", "data", "annual_buzzwords_2026.tsv")
-DEFAULT_NBD2_REF  = "/Users/someone/Projects/newboard/Newboard/Resources/newboard_lexicon.nbdict"
-DEFAULT_OUT       = File.join(ROOT, "Keyboard", "Resources", "lexicon.bin")
+DEFAULT_TGHZ_TSV    = File.join(ROOT, "Tools", "data", "tghz_2013_8105.tsv")
+DEFAULT_EXT_TSV     = File.join(ROOT, "Tools", "data", "unihan_pingfang_ext.tsv")
+DEFAULT_BUZZ_TSV    = File.join(ROOT, "Tools", "data", "annual_buzzwords_2026.tsv")
+DEFAULT_DECADE_TSV  = File.join(ROOT, "Tools", "data", "decade_2016_2026_r136.tsv")
+DEFAULT_PILLARS_TSV = File.join(ROOT, "Tools", "data", "commercial_pillars_r136.tsv")
+DEFAULT_NBD2_REF    = "/Users/someone/Projects/newboard/Newboard/Resources/newboard_lexicon.nbdict"
+DEFAULT_OUT         = File.join(ROOT, "Keyboard", "Resources", "lexicon.bin")
 
 CANONICAL_SYLLABLES = %w[
   a ai an ang ao ba bai ban bang bao bei ben beng bi bian biang biao bie bin bing bo bu
@@ -51,17 +54,9 @@ CANONICAL_SYLLABLES = %w[
 raise "Expected 414 canonical syllables, got #{CANONICAL_SYLLABLES.size}" unless CANONICAL_SYLLABLES.size == 414
 SYL_TO_ID = CANONICAL_SYLLABLES.each_with_index.to_h.freeze
 
-SPECIAL_ANCHORS = [
-  ["〇", "ling", 920],
-  ["𰻝", "biang", 220],
-  ["𤭢", "cei", 220],
-  ["覅", "fiao", 220],
-  ["挼", "rua", 240],
-].freeze
-
 ORAL_AND_ANNUAL_CHAR_BOOSTS = {
   ["咦", "yi"] => 1485, ["喔", "wo"] => 1320, ["喔", "o"] => 1345, ["噢", "o"] => 1350,
-  ["哦", "o"] => 1400, ["唔", "wu"] => 1310, ["嗯", "en"] => 1450, ["嗯", "eng"] => 1080,
+  ["哦", "o"] => 1400, ["唔", "wu"] => 1310, ["唔", "en"] => 920, ["嗯", "en"] => 1450, ["嗯", "eng"] => 1080,
   ["啊", "a"] => 1480, ["呀", "ya"] => 1430, ["哇", "wa"] => 1380, ["嘛", "ma"] => 1390,
   ["呗", "bei"] => 1340, ["嘞", "lei"] => 1315, ["咯", "lo"] => 1350, ["咯", "luo"] => 1250,
   ["咯", "ge"] => 1240, ["哟", "yo"] => 1340, ["呦", "you"] => 1260, ["啧", "ze"] => 1290,
@@ -71,6 +66,24 @@ ORAL_AND_ANNUAL_CHAR_BOOSTS = {
   ["呐", "na"] => 1300, ["咱", "zan"] => 1360, ["啥", "sha"] => 1395, ["咋", "za"] => 1375,
   ["韧", "ren"] => 1185, ["智", "zhi"] => 1355, ["变", "bian"] => 1420, ["振", "zhen"] => 1225,
   ["稳", "wen"] => 1295, ["夯", "hang"] => 1125, ["融", "rong"] => 1255, ["新", "xin"] => 1520,
+}.freeze
+
+# Polyphone surname / place-name / colloquial readings on TGHZ characters
+EXTRA_TGHZ_CHAR_READINGS = {
+  ["拆", "cei"] => 245,
+  ["靓", "jing"] => 260,
+  ["单", "shan"] => 480,
+  ["仇", "qiu"] => 480,
+  ["区", "ou"] => 460,
+  ["查", "zha"] => 460,
+  ["朴", "piao"] => 480,
+  ["冼", "xian"] => 480,
+  ["曾", "zeng"] => 560,
+  ["解", "xie"] => 460,
+  ["六", "lu"] => 420,
+  ["番", "pan"] => 420,
+  ["斜", "xia"] => 250,
+  ["骑", "ji"] => 240,
 }.freeze
 
 GENUINE_DI_NOUNS = %w[
@@ -166,10 +179,8 @@ def garbage_fragment?(w, pys, curated: false)
   return true if len < 2 || len > 4
   return false if curated || LEXICALIZED_PARTICLE_WORDS.include?(w)
 
-  # Exclude adverbial `X+地(de)` disambiguation artifacts unless genuine noun/verb
   return true if w.end_with?("地") && pys.last == "de" && !GENUINE_DI_NOUNS.include?(w)
 
-  # Exclude pronoun+verb/glue web-scraped fragments (e.g. 我就, 你是, 他闭上, 我给你们)
   if w =~ /\A(我|你|他|她|它|您|咱|谁)[们]?(是|在|有|没|就|也|都|还|要|想|去|来|说|看|做|给|把|被|的|得|了|会|能|可)/
     return true
   end
@@ -180,8 +191,6 @@ def garbage_fragment?(w, pys, curated: false)
     return true
   end
 
-  # Multi-char unlexicalized particle tails & preposition heads (3..4 chars) — phonetic-aware so polyphones like
-  # 了解/忘不了(liao), 的确/众矢之的(di), 沉着/歪打正着(zhuo/zhao), 全军覆没(mo) are preserved intact.
   if len >= 3
     return true if (w.end_with?("的") && pys.last == "de") ||
                    (w.end_with?("了") && pys.last == "le") ||
@@ -197,7 +206,6 @@ def garbage_fragment?(w, pys, curated: false)
     return true if w =~ /\A[一二三四五六七八九十百千万两]+[个只条封把张篇章节次遍岁天年款种名位句件套间辆]/
   end
 
-  # 2-char particle glue (`的X` de, `了X` le, `X的` de, `X吗`, etc.) — preserving 了解(liao), 的确/目的(di), 酒吧/网吧, 毛呢(ni), 哎呀/好哇
   if len == 2
     return true if (w.start_with?("的") && pys.first == "de") || (w.start_with?("了") && pys.first == "le")
     return true if w.end_with?("的") && pys.last == "de"
@@ -272,7 +280,10 @@ end
 
 opts = {
   tghz: DEFAULT_TGHZ_TSV,
+  ext: DEFAULT_EXT_TSV,
   buzz: DEFAULT_BUZZ_TSV,
+  decade: DEFAULT_DECADE_TSV,
+  pillars: DEFAULT_PILLARS_TSV,
   nbd2_ref: DEFAULT_NBD2_REF,
   freq_ref: DEFAULT_OUT,
   out: DEFAULT_OUT,
@@ -280,13 +291,17 @@ opts = {
 
 OptionParser.new do |o|
   o.on("--tghz PATH", "Path to tghz_2013_8105.tsv") { |v| opts[:tghz] = v }
+  o.on("--ext PATH", "Path to unihan_pingfang_ext.tsv") { |v| opts[:ext] = v }
   o.on("--buzz PATH", "Path to annual_buzzwords_2026.tsv") { |v| opts[:buzz] = v }
+  o.on("--decade PATH", "Path to decade_2016_2026_r136.tsv") { |v| opts[:decade] = v }
+  o.on("--pillars PATH", "Path to commercial_pillars_r136.tsv") { |v| opts[:pillars] = v }
   o.on("--nbd2-ref PATH", "Path to newboard NBD2 reference dictionary") { |v| opts[:nbd2_ref] = v }
   o.on("--freq-ref PATH", "Fallback XHLX binary for frequency calibration") { |v| opts[:freq_ref] = v }
   o.on("-o", "--out PATH", "Output lexicon.bin path") { |v| opts[:out] = v }
 end.parse!
 
 abort "Missing TGHZ table: #{opts[:tghz]}" unless File.exist?(opts[:tghz])
+abort "Missing extended Unihan table: #{opts[:ext]}" unless File.exist?(opts[:ext])
 abort "Missing buzzword table: #{opts[:buzz]}" unless File.exist?(opts[:buzz])
 
 ref_char_scores, ref_word_scores =
@@ -314,7 +329,18 @@ unless tghz_meta.size == 8105 && tier_counts[1] == 3500 && tier_counts[2] == 300
   abort "TGHZ invariant failed: total=#{tghz_meta.size} tiers=#{tier_counts.inspect}"
 end
 
-# 2. Build Single-Character Entries (strictly 8,105 TGHZ + 5 special anchors; zero Xinhua rare glyph bloat)
+# 1b. Load Extended iOS-Renderable Unihan Single Characters (tier = 0)
+ext_meta = {}
+File.foreach(opts[:ext], encoding: "UTF-8") do |ln|
+  next if ln.start_with?("#") || ln.strip.empty?
+  ch, _cp_hex, py_s, sc_s = ln.chomp.split("\t")
+  next if tghz_meta.key?(ch)
+  pys = py_s.split(",").map { |p| norm_syl(p) }.select { |p| SYL_TO_ID.key?(p) }.uniq
+  next if pys.empty?
+  ext_meta[ch] = { pys: pys, base_sc: sc_s.to_i.clamp(75, 920) }
+end
+
+# 2. Build Full Single-Character Inventory (8,105 TGHZ + ~19,834 PingFang-rendered Unihan; zero tofu, zero censorship)
 entries_map = {}
 
 tghz_meta.each do |ch, info|
@@ -345,9 +371,19 @@ tghz_meta.each do |ch, info|
   end
 end
 
-SPECIAL_ANCHORS.each do |ch, py, sc|
+EXTRA_TGHZ_CHAR_READINGS.each do |(ch, py), sc|
+  next unless tghz_meta.key?(ch) && SYL_TO_ID.key?(py)
   sid = SYL_TO_ID.fetch(py)
-  entries_map[[ch, [sid]]] ||= sc
+  entries_map[[ch, [sid]]] = [entries_map[[ch, [sid]]] || 0, sc].max
+end
+
+ext_meta.each do |ch, info|
+  base_sc = info[:base_sc]
+  info[:pys].each_with_index do |py, r_idx|
+    sid = SYL_TO_ID.fetch(py)
+    sc = [base_sc - (r_idx * 18), 75].max
+    entries_map[[ch, [sid]]] = [entries_map[[ch, [sid]]] || 0, sc].max
+  end
 end
 
 ORAL_AND_ANNUAL_CHAR_BOOSTS.each do |(ch, py), boost|
@@ -376,7 +412,7 @@ still_missing = (0...CANONICAL_SYLLABLES.size).reject do |sid|
 end
 abort "Syllables still missing single-char anchor: #{still_missing}" unless still_missing.empty?
 
-# 3. Genuine 2..4-Character Dictionary Headwords & Idioms (100% TGHZ-8105 composed, strict anti-garbage)
+# 3. Genuine 2..4-Character Dictionary Headwords & Idioms (uncurated bulk stays TGHZ-8105 pure with strict anti-garbage)
 ref_word_scores.each do |(w, py_str), ref_sc|
   chars = w.chars
   len = chars.size
@@ -386,7 +422,6 @@ ref_word_scores.each do |(w, py_str), ref_sc|
   next unless pys.size == len && pys.all? { |p| SYL_TO_ID.key?(p) }
   next if garbage_fragment?(w, pys, curated: false)
 
-  # Filter low-frequency Level-3 rare compounds while retaining genuine dictionary words & idioms
   has_l3 = chars.any? { |c| tghz_meta[c][:tier] == 3 }
   min_sc =
     if has_l3
@@ -407,7 +442,7 @@ ref_word_scores.each do |(w, py_str), ref_sc|
   entries_map[[w, sids]] = sc if old.nil? || sc > old
 end
 
-# 4. Curated Domain & Idiom Headword Tables + 2024–2026 Annual Buzzwords (strictly 2..4 chars, TGHZ-pure)
+# 4. Curated Domain, Idiom, 2016–2026 Decade & Commercial Pillar Tables (strictly 2..4 chars, 100% renderable Hanzi)
 curated_tsvs = [
   File.join(ROOT, "Tools", "data", "idioms_r116.tsv"),
   File.join(ROOT, "Tools", "data", "gba_shenzhen_r117.tsv"),
@@ -416,13 +451,17 @@ curated_tsvs = [
   File.join(ROOT, "Tools", "data", "living_everyday_r120.tsv"),
   File.join(ROOT, "Tools", "data", "adult_society_r124.tsv"),
   File.join(ROOT, "Tools", "data", "modern_vocab.tsv"),
+  opts[:decade],
+  opts[:pillars],
   opts[:buzz],
-].uniq.select { |p| File.exist?(p) }
+].uniq.select { |p| p && File.exist?(p) }
 
-buzz_added = 0
-buzz_boosted = 0
+explicit_curated_paths = [opts[:buzz], opts[:decade], opts[:pillars]].compact.to_set
+curated_added = 0
+curated_boosted = 0
+
 curated_tsvs.each do |tsv_path|
-  is_buzz = (tsv_path == opts[:buzz])
+  is_explicit = explicit_curated_paths.include?(tsv_path)
   File.foreach(tsv_path, encoding: "UTF-8") do |ln|
     ln = ln.strip
     next if ln.empty? || ln.start_with?("#")
@@ -434,22 +473,23 @@ curated_tsvs.each do |tsv_path|
     chars = w.chars
     len = chars.size
     if len < 2 || len > 4 || pys.size != len
-      abort "Invalid length in annual_buzzwords_2026.tsv: #{w}" if is_buzz
+      abort "Invalid length in #{File.basename(tsv_path)}: #{w}" if is_explicit
       next
     end
-    unless chars.all? { |c| tghz_meta.key?(c) } && pys.all? { |p| SYL_TO_ID.key?(p) }
-      abort "Invalid TGHZ char or syllable in annual_buzzwords_2026.tsv: #{w}" if is_buzz
+    unless chars.all? { |c| tghz_meta.key?(c) || ext_meta.key?(c) } && pys.all? { |p| SYL_TO_ID.key?(p) }
+      abort "Unrenderable char or invalid syllable in #{File.basename(tsv_path)}: #{w}" if is_explicit
       next
     end
     next if BANNED_WORDS.include?(w)
-    next if !is_buzz && garbage_fragment?(w, pys, curated: false)
+    next if !is_explicit && garbage_fragment?(w, pys, curated: false)
+    sc = [sc, HOMOPHONE_SCORE_CAPS[w]].min if HOMOPHONE_SCORE_CAPS.key?(w)
     sids = pys.map { |p| SYL_TO_ID.fetch(p) }
     if (old = entries_map[[w, sids]])
       entries_map[[w, sids]] = [old, sc].max
-      buzz_boosted += 1 if is_buzz
+      curated_boosted += 1 if is_explicit
     else
       entries_map[[w, sids]] = sc
-      buzz_added += 1 if is_buzz
+      curated_added += 1 if is_explicit
     end
   end
 end
@@ -517,7 +557,7 @@ all_entries.sort! do |a, b|
   end
 end
 
-# 6. Serialize XHLX v4 Binary with 4-Byte-Aligned "TGHZ" 8,105-Char Tier Table + "PAIR" Follower Index
+# 6. Serialize XHLX v4 Binary with 4-Byte-Aligned "TGHZ" Lookup Table + "PAIR" Follower Index
 syl_count = CANONICAL_SYLLABLES.size
 entry_count = all_entries.size
 
@@ -576,7 +616,7 @@ pad_bytes = ((text_off + text_len + 3) & ~3) - (text_off + text_len)
 
 tghz_sorted = {}
 tghz_meta.each { |ch, info| tghz_sorted[ch.ord] = [info[:tier], info[:idx]] }
-SPECIAL_ANCHORS.each { |ch, _py, _sc| tghz_sorted[ch.ord] ||= [0, 0] }
+ext_meta.each_key { |ch| tghz_sorted[ch.ord] ||= [0, 0] }
 tghz_records = tghz_sorted.sort_by(&:first)
 
 tghz_bin = String.new(encoding: Encoding::BINARY)
@@ -600,10 +640,14 @@ out_bin << [pair_count, "PAIR"].pack("Va4")
 File.binwrite(opts[:out], out_bin)
 
 len_hist = Hash.new(0)
-all_entries.each { |sids, _, _, _| len_hist[sids.size] += 1 }
+unique_singles = Set.new
+all_entries.each do |sids, _, w, _|
+  len_hist[sids.size] += 1
+  unique_singles.add(w) if sids.size == 1
+end
 puts format(
-  "Built XHLX v4 lexicon: %s (%.2f MiB, %d B) | entries=%d %s | TGHZ=8105 (L1=%d L2=%d L3=%d, anchors=%d) | buzz=+%d/^%d",
+  "Built XHLX v4 lexicon: %s (%.2f MiB, %d B) | entries=%d %s | unique_singles=%d (TGHZ=8105: L1=%d L2=%d L3=%d, ext_unihan=%d) | r136_curated=+%d/^%d",
   opts[:out], out_bin.bytesize / 1048576.0, out_bin.bytesize, entry_count,
-  len_hist.sort.to_h.inspect, tier_counts[1], tier_counts[2], tier_counts[3],
-  tghz_records.size - 8105, buzz_added, buzz_boosted
+  len_hist.sort.to_h.inspect, unique_singles.size, tier_counts[1], tier_counts[2], tier_counts[3],
+  ext_meta.size, curated_added, curated_boosted
 )

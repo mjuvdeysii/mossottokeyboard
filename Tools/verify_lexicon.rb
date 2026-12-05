@@ -2,13 +2,15 @@
 # encoding: UTF-8
 # frozen_string_literal: true
 
-# Clean-room binary integrity and quality gate for Keyboard/Resources/lexicon.bin (XHLX v4 + TGHZ-8105)
+# Clean-room binary integrity and quality gate for Keyboard/Resources/lexicon.bin
+# (XHLX v4: TGHZ-8105 3-tier + Full iOS-Renderable Unihan Single Chars + 2016-2026 Commercial Lexicon)
 # and Keyboard/Resources/grammar.gram (Mosto::GramV2).
 
 ROOT = File.expand_path("..", __dir__)
 LEX_PATH = ARGV[0] || File.join(ROOT, "Keyboard", "Resources", "lexicon.bin")
 GRAM_PATH = ARGV[1] || File.join(ROOT, "Keyboard", "Resources", "grammar.gram")
 TGHZ_TSV = File.join(ROOT, "Tools", "data", "tghz_2013_8105.tsv")
+EXT_TSV  = File.join(ROOT, "Tools", "data", "unihan_pingfang_ext.tsv")
 
 def fail_gate(msg)
   warn "FAIL verify_lexicon: #{msg}"
@@ -18,6 +20,7 @@ end
 fail_gate("Missing #{LEX_PATH}") unless File.exist?(LEX_PATH)
 fail_gate("Missing #{GRAM_PATH}") unless File.exist?(GRAM_PATH)
 fail_gate("Missing #{TGHZ_TSV}") unless File.exist?(TGHZ_TSV)
+fail_gate("Missing #{EXT_TSV}") unless File.exist?(EXT_TSV)
 
 tghz_tiers = {}
 File.readlines(TGHZ_TSV, encoding: "UTF-8").each do |line|
@@ -26,6 +29,14 @@ File.readlines(TGHZ_TSV, encoding: "UTF-8").each do |line|
   tghz_tiers[ch] = [idx_s.to_i, level_s.to_i]
 end
 fail_gate("TGHZ TSV count #{tghz_tiers.size} != 8105") unless tghz_tiers.size == 8105
+
+ext_chars = {}
+File.readlines(EXT_TSV, encoding: "UTF-8").each do |line|
+  next if line.start_with?("#") || line.strip.empty?
+  ch, _cp_hex, _py, _sc = line.chomp.split("\t")
+  ext_chars[ch] = true unless tghz_tiers.key?(ch)
+end
+fail_gate("Extended Unihan TSV too small (#{ext_chars.size})") unless ext_chars.size >= 19_500
 
 buf = File.binread(LEX_PATH)
 size = buf.bytesize
@@ -71,26 +82,37 @@ end
 fail_gate("Level-1 count #{tier_counts[1]} != 3500") unless tier_counts[1] == 3500
 fail_gate("Level-2 count #{tier_counts[2]} != 3000") unless tier_counts[2] == 3000
 fail_gate("Level-3 count #{tier_counts[3]} != 1605") unless tier_counts[3] == 1605
+fail_gate("Extended tier-0 count #{tier_counts[0]} < 19500") unless tier_counts[0] >= 19_500
 
-# Walk all entries and verify 1..4 char strictness + 100% TGHZ multi-char purity + zero garbage
-ANCHOR_EXTRAS = { "〇" => true, "𰻝" => true, "𤭢" => true, "覅" => true, "挼" => true }.freeze
 BANNED_WORDS = %w[
   都是 这是 你的 我的 他的 我是 是个 有个 一辈子打 他闭上 睡前可以 挨个的
   不帅了 诧异地问 不要活在 这篇文章 我们可以 可以通过 作为一个 铵根离子
   会更换 会拉着 一直在叫 一定要投 一把杀 三封信
 ].each_with_object({}) { |w, h| h[w] = true }.freeze
 
-REQUIRED_ANNUAL = %w[
-  韧 智 变 振 稳 夯 融 新
-  词元 词元经济 手搓 友好型 新大众 夯爆 夯爆了 不烧心 开箱 购物开箱 大结果
-  一人公司 微短剧 漫剧 深度求索 具身智能 苏超 票根经济 育儿补贴 拉布布
-  谷子 谷子经济 活人感 情绪价值 村咖 来财 主理人 邪修 魔丸 灵珠 高雅人士
-  误闯天家 拼好饭 新质 生产力 低空经济 首发经济 银发经济 数智化 智能向善
-  未来产业 水灵灵 班味 松弛感 硬控 偷感 小孩哥 小孩姐 智驾 大模型 智能体 多模态 算力 提示词
+REQUIRED_FULL_CHARS = %w[
+  〇 𰻝 覅 挼 嫑 烢 喆 淼 鑫 垚 犇 彧 昀 祺 祎
+  嘅 哋 咗 咩 唔 冇 睇 揾 俾 係 乜 佢 啲 嘢 嚟 攞 嗰 𨋢 𡃁
+  屌 屄 肏 尻 婊 娼 妓 屎 尿 屁
+  鿫 鿬 鿭 龘 𪚥 鱻 猋 骉 羴
+].freeze
+
+REQUIRED_DECADE_AND_COMMERCIAL = %w[
+  工匠精神 洪荒之力 吃瓜群众 佛系 尬聊 扎心 锦鲤 杠精 官宣 真香 断舍离 柠檬精 硬核 区块链 垃圾分类
+  逆行者 后浪 打工人 内卷 凡尔赛 尾款人 爷青回 社死 觉醒年代 元宇宙 躺平 破防 绝绝子 碳中和 碳达峰
+  雪糕刺客 精神内耗 电子榨菜 大冤种 沉浸式 特种兵 显眼包 多巴胺 情绪价值 搭子 遥遥领先 纯爱战神
+  草台班子 班味 松弛感 水灵灵 硬控 偷感 小孩哥 小孩姐 谷子经济 低空经济 首发经济 银发经济
+  词元 词元经济 手搓 一人公司 微短剧 漫剧 深度求索 具身智能 票根经济 育儿补贴 活人感 主理人
+  乌鲁木齐 呼和浩特 西双版纳 香格里拉 景德镇 六安 单县 番禺 亳州 涪陵 大栅栏
+  奥司他韦 蒙脱石散 氯雷他定 二甲双胍 甘油三酯 转氨酶 荨麻疹 协和医院 华西医院 湘雅医院 瑞金医院
+  霸王茶姬 茶颜悦色 蜜雪冰城 胖东来 锅包肉 肉夹馍 胡辣汤 螺蛳粉 佛跳墙 煲仔饭 折耳根 𰻝𰻝面
+  清华大学 北京大学 复旦大学 浙江大学 放鸽子 背黑锅 马后炮 画大饼 埋单 搞掂 巴适 靠谱
+  卧槽 牛逼 傻逼 妈的 他妈的 滚蛋 狗屁
 ].freeze
 
 len_hist = Hash.new(0)
 seen_words = {}
+unique_singles = {}
 
 entry_count.times do |i|
   rec_off = entries_off + i * 12
@@ -103,10 +125,11 @@ entry_count.times do |i|
   fail_gate("Banned web-scraped fragment leaked into lexicon: '#{word}'") if BANNED_WORDS[word]
 
   if ch_len == 1
-    fail_gate("Non-standard single char leaked: '#{word}' (U+#{word.ord.to_s(16).upcase})") unless tghz_tiers.key?(word) || ANCHOR_EXTRAS[word]
+    fail_gate("Unverified/tofu single char leaked: '#{word}' (U+#{word.ord.to_s(16).upcase})") unless tghz_tiers.key?(word) || ext_chars[word]
+    unique_singles[word] = true
   else
     word.each_char do |ch|
-      fail_gate("Multi-char entry '#{word}' contains non-TGHZ char '#{ch}'") unless tghz_tiers.key?(ch)
+      fail_gate("Multi-char entry '#{word}' contains unrenderable char '#{ch}'") unless tghz_tiers.key?(ch) || ext_chars[ch]
     end
   end
 
@@ -114,15 +137,18 @@ entry_count.times do |i|
   seen_words[word] = true
 end
 
-missing_annual = REQUIRED_ANNUAL.reject { |w| seen_words[w] }
-fail_gate("Missing required 2024-2026 annual chars/words: #{missing_annual.join(', ')}") unless missing_annual.empty?
+fail_gate("Unique single chars #{unique_singles.size} < 27500") unless unique_singles.size >= 27_500
 
-# Verify userword.alone synthetic probes stay out of base lexicon
+missing_chars = REQUIRED_FULL_CHARS.reject { |c| unique_singles[c] }
+fail_gate("Missing required rare/dialect/uncensored single chars: #{missing_chars.join(', ')}") unless missing_chars.empty?
+
+missing_words = REQUIRED_DECADE_AND_COMMERCIAL.reject { |w| seen_words[w] }
+fail_gate("Missing required 2016-2026 / commercial words: #{missing_words.join(', ')}") unless missing_words.empty?
+
 %w[摸索台灯 莫斯托].each do |synthetic_probe|
   fail_gate("Synthetic user-word probe '#{synthetic_probe}' must not be hardcoded in base lexicon") if seen_words[synthetic_probe]
 end
 
-# Check single-syllable coverage: every syllable must have >= 1 single-char entry
 empty_syls = 0
 syl_count.times do |sid|
   r_start, r_end = buf.byteslice(index_off + sid * 8, 8).unpack("VV")
@@ -132,7 +158,6 @@ syl_count.times do |sid|
 end
 fail_gate("Empty single-char syllables: #{empty_syls} (expected 0)") unless empty_syls == 0
 
-# Verify grammar.gram header and compact size budget (<= 18 MiB vs legacy 48.20 MiB)
 gram_size = File.size(GRAM_PATH)
 gram_hdr = File.binread(GRAM_PATH, 64)
 fail_gate("grammar.gram too small") if gram_hdr.nil? || gram_hdr.bytesize < 64
@@ -140,10 +165,13 @@ fail_gate("grammar.gram invalid magic") unless gram_hdr.byteslice(0, 14) == "Mos
 fail_gate("grammar.gram bloated (#{gram_size} bytes > 18 MiB cap)") if gram_size > 18 * 1024 * 1024
 
 puts format(
-  "PASS verify_lexicon: lexicon=%.2f MiB (%d entries: 1c=%d, 2c=%d, 3c=%d, 4c=%d, >=5c=0) | " \
-  "TGHZ=%d (L1=%d, L2=%d, L3=%d, anchors=%d) | syllables=%d (empty=0) | " \
-  "annual_2024_2026=%d/%d | grammar=%.2f MiB",
-  size / 1048576.0, entry_count, len_hist[1], len_hist[2], len_hist[3], len_hist[4],
+  "PASS verify_lexicon: lexicon=%.2f MiB (%d entries: 1c=%d [unique=%d], 2c=%d, 3c=%d, 4c=%d, >=5c=0) | " \
+  "TGHZ=%d (L1=%d, L2=%d, L3=%d, ext_unihan=%d) | syllables=%d (empty=0) | " \
+  "r136_probes=%d/%d | grammar=%.2f MiB",
+  size / 1048576.0, entry_count, len_hist[1], unique_singles.size, len_hist[2], len_hist[3], len_hist[4],
   tier_counts[1] + tier_counts[2] + tier_counts[3], tier_counts[1], tier_counts[2], tier_counts[3], tier_counts[0],
-  syl_count, REQUIRED_ANNUAL.size, REQUIRED_ANNUAL.size, gram_size / 1048576.0
+  syl_count,
+  REQUIRED_FULL_CHARS.size + REQUIRED_DECADE_AND_COMMERCIAL.size,
+  REQUIRED_FULL_CHARS.size + REQUIRED_DECADE_AND_COMMERCIAL.size,
+  gram_size / 1048576.0
 )
