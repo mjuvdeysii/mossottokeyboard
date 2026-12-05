@@ -151,17 +151,17 @@ Thank you for reviewing Mosto Keyboard (Mosto键盘).
 
 | 平台类别 | 苹果官方最大尺寸（竖屏） | 苹果官方最大尺寸（横屏） | 格式与硬性合规要求 | 本项目是否必填 |
 | ----- | ----- | ----- | ----- | ----- |
-| **iPhone 6.9"（配备灵动岛大屏）** | **`1320 x 2868 px`** | `2868 x 1320 px` | PNG（不透明扁平 `RGB`），**严禁 Alpha 透明通道**，sRGB | **必填（R124 已生成 6 张存于 `docs/store-assets/iphone-6.9-1320x2868/`）** |
+| **iPhone 6.9"（配备灵动岛大屏）** | **`1320 x 2868 px`** | `2868 x 1320 px` | PNG（不透明扁平 `RGB`），**严禁 Alpha 透明通道**，sRGB | **必填（R135 RC 已更新 6 张存于 `docs/store-assets/iphone-6.9-1320x2868/`）** |
 | iPhone 6.5" / 6.3" | `1284 x 2778` / `1206 x 2622` | 横屏同比例 | 上传 6.9" `1320 x 2868` 后自动适配，无需重复上传 | 可选 |
 | iPad 13" 显示屏 | `2064 x 2752 px` | `2752 x 2064 px` | 仅当 `TARGETED_DEVICE_FAMILY` 包含 iPad 时必填（当前为 `1` 即纯 iPhone） | 无需 |
 
-### R124 最新 6 张 `1320 x 2868 px` 纯 RGB 市场图清单（`docs/store-assets/iphone-6.9-1320x2868/`）
+### R135 RC 最新 6 张 `1320 x 2868 px` 纯 RGB 市场图清单（`docs/store-assets/iphone-6.9-1320x2868/`）
 
-| 序号 | 文件名 | 尺寸与色彩模式 | 主标题 | 副标题 | 实机渲染依据（R124 CI 快照） |
+| 序号 | 文件名 | 尺寸与色彩模式 | 主标题 | 副标题 | 实机渲染依据（R135 RC 基线） |
 | ----- | ----- | ----- | ----- | ----- | ----- |
-| 1 | `01_plain_native_autocorrect_1320x2868.png` | `1320x2868` RGB sRGB | 顺手就准，偏键自动扶正 | 40.2 万+ 离线真词库（含 3 万+ 成语）与 48.2 MB 模型 | `day_plain_composing.png` + `night_plain_composing.png` |
-| 2 | `02_candidate_grid_extract_1320x2868.png` | `1320x2868` RGB sRGB | 下拉按音节筛选，长按以词定字 | 等宽单字网格优先呈现精准读音，选字不费眼 | `day_grid.png` + `night_grid.png` |
-| 3 | `03_t9_onehand_deck_1320x2868.png` | `1320x2868` RGB sRGB | 单手九宫格与 8 格硬件主控台 | 左侧实时拼音微调，竖屏单手模式随手切 | `day_t9_composing.png` + `day_settings.png` |
-| 4 | `04_dual_materials_craft_1320x2868.png` | `1320x2868` RGB sRGB | 日光暖瓷与夜灯炭紫双材质 | 零重影雕塑键帽，自然适配日夜双态外观 | `day_letters_composing.png` + `night_letters_composing.png` |
-| 5 | `05_offline_privacy_zero_access_1320x2868.png` | `1320x2868` RGB sRGB | 不开完全访问，照常完整打字 | 64 MB 纯本机离线，零联网零读剪贴板 | `day_app_privacy.png` + `day_settings_noaccess.png` |
-| 6 | `06_industrial_companion_1320x2868.png` | `1320x2868` RGB sRGB | 工业精工伴侣，开箱三步验通 | 双皮肤实时试触、手势图谱与可选双拼练习 | `day_app_home0.png` + `night_app_home0.png` |
+| 1 | `01_plain_native_autocorrect_1320x2868.png` | `1320x2868` RGB sRGB | 顺手就准，偏键自动扶正 | 国标 8,105 字 · 29.6 万+ 规范词典与 16.0 MB 模型 | `day_plain_composing.png` + `night_plain_composing.png` |
+| 2 | `02_candidate_grid_extract_1320x2868.png` | `1320x2868` RGB sRGB | 按音节速筛，选字不费眼 | 等宽单字网格精准读音前置 · 多段组合随时撤回 | `day_grid.png` + `night_grid.png` |
+| 3 | `03_t9_onehand_deck_1320x2868.png` | `1320x2868` RGB sRGB | 九宫格顺手切，8 格一键控 | 顶部实时拼音筛选 · 84% 单手贴边与纯字母 ABC | `day_t9_composing.png` + `day_settings.png` |
+| 4 | `04_dual_materials_craft_1320x2868.png` | `1320x2868` RGB sRGB | 日光暖瓷与夜灯炭紫双材质 | 随系统自动切换日夜外观 · 细腻微扁平触感 | `day_letters_composing.png` + `night_letters_composing.png` |
+| 5 | `05_offline_privacy_zero_access_1320x2868.png` | `1320x2868` RGB sRGB | 不开完全访问，照常完整打字 | 28 MB 纯本机离线 · 零联网零读取剪贴板 | `day_app_privacy.png` + `day_settings_noaccess.png` |
+| 6 | `06_industrial_companion_1320x2868.png` | `1320x2868` RGB sRGB | 工业质感伴侣，三步开箱验通 | 双皮肤实时试触 · 手势图谱与可选双拼键位练习 | `day_app_home0.png` + `night_app_home0.png` |
